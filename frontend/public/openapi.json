@@ -1,0 +1,285 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Bolivia Blue public data API",
+    "version": "1.0.0",
+    "description": "USDT/BOB P2P reference for the parallel dollar in Bolivia. Quotes exclude fees and do not represent cash offers. Historical platform coverage varies. No API key required for these public endpoints."
+  },
+  "servers": [
+    {
+      "url": "https://www.boliviablue.com"
+    }
+  ],
+  "externalDocs": {
+    "url": "https://www.boliviablue.com/api-docs?lang=en"
+  },
+  "paths": {
+    "/api/blue-rate": {
+      "get": {
+        "operationId": "getBlueRate",
+        "summary": "Latest available P2P observation and separate BCB reference",
+        "responses": {
+          "200": {
+            "description": "Latest available P2P observation and separate BCB reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated_at_iso": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true,
+                      "description": "Observation time. Check is_stale before displaying."
+                    },
+                    "generated_at_iso": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true,
+                      "description": "Response creation time, independent of observation time."
+                    },
+                    "is_stale": {
+                      "type": "boolean"
+                    },
+                    "buy_bob_per_usd": {
+                      "type": "number",
+                      "nullable": true,
+                      "description": "Bolivianos paid to buy one USDT."
+                    },
+                    "sell_bob_per_usd": {
+                      "type": "number",
+                      "nullable": true,
+                      "description": "Bolivianos received for selling one USDT."
+                    },
+                    "sources_used": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "An empty list means unknown source composition."
+                    },
+                    "official_status": {
+                      "type": "string"
+                    },
+                    "official_mid": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "official_source_date": {
+                      "type": "string",
+                      "nullable": true,
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Data service unavailable"
+          }
+        }
+      }
+    },
+    "/api/historical-data.csv": {
+      "get": {
+        "operationId": "downloadHistory",
+        "summary": "Download observations in ascending time order as CSV",
+        "responses": {
+          "200": {
+            "description": "Download observations in ascending time order as CSV",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "X-Data-Truncated": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Whether the export was truncated."
+              }
+            }
+          },
+          "500": {
+            "description": "Data service unavailable"
+          },
+          "400": {
+            "description": "Invalid range or limit"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/range"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ]
+      }
+    },
+    "/api/historical-data.json": {
+      "get": {
+        "operationId": "getHistory",
+        "summary": "Read historical observations with coverage metadata",
+        "responses": {
+          "200": {
+            "description": "Read historical observations with coverage metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "range": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "t": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "buy": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "sell": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "mid": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "official_buy": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "official_sell": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "official_mid": {
+                            "type": "number",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Data-Truncated": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Whether the export was truncated."
+              }
+            }
+          },
+          "500": {
+            "description": "Data service unavailable"
+          },
+          "400": {
+            "description": "Invalid range or limit"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/range"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check service availability and latest stored time",
+        "responses": {
+          "200": {
+            "description": "Check service availability and latest stored time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "updated_at_iso": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history_points": {
+                      "type": "integer"
+                    },
+                    "host": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Data service unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "range": {
+        "name": "range",
+        "in": "query",
+        "description": "Both ranges are capped at the latest 4,000 observations. Check truncation before analysis.",
+        "schema": {
+          "type": "string",
+          "default": "30d",
+          "enum": [
+            "30d",
+            "all"
+          ]
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "Values above 4,000 are capped.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 4000
+        }
+      }
+    }
+  }
+}

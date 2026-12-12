@@ -145,3 +145,17 @@ test('production build includes the API contract in its HTML before any JavaScri
   assert.equal(main(html), main(renderApiDocumentationHtml(template)));
   assert.deepEqual(schema(html), [getApiDocumentation().apiSchema]);
 });
+
+test('public OpenAPI and both localized guides expose the same four read-only operations', () => {
+  const spec = JSON.parse(readFileSync(new URL('../frontend/public/openapi.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(spec.paths), expectedPaths);
+  assert.equal(spec.servers[0].url, 'https://www.boliviablue.com');
+  for (const path of expectedPaths) assert.deepEqual(Object.keys(spec.paths[path]), ['get']);
+  assert.deepEqual(spec.components.parameters.range.schema.enum, ['30d', 'all']);
+  assert.equal(spec.components.parameters.limit.schema.default, MAX_ROWS);
+  for (const language of ['es','en']) {
+    const page = getApiDocumentation(language);
+    assert.deepEqual(page.endpoints.map(endpoint => endpoint.path), expectedPaths);
+    assert.match(renderApiDocumentationHtml(template, '?lang=' + language), /href="\/openapi.json"/);
+  }
+});

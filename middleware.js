@@ -3,6 +3,8 @@ import { renderQrCardHtml, renderSantaCruzHtml } from './seo/paymentToolsSeo.js'
 import { TRAVELER_GUIDE_PATHS, renderTravelerGuideHtml } from './seo/travelerGuideSeo.js';
 import { aboutPageForSearch, renderAboutHtml } from './seo/aboutSeo.js';
 import { buildDollarRateSearchCopy, DOLLAR_SEARCH_PAGES, normalizeDollarRatePayload, normalizeHomeRatePayload } from './frontend/src/utils/dollarRateSearchCopy.js';
+import { neighborConfig, renderNeighborHtml } from './seo/neighborSeo.js';
+import { neighborQuote } from './frontend/src/utils/neighborQuote.js';
 import { renderDollarRateHtml } from './seo/dollarRateSeo.js';
 import { dataDocumentationPageForSearch, renderDataDocumentationHtml, renderSourceCompositionPressLink } from './seo/dataDocumentationSeo.js';
 import { apiDocumentationPageForSearch, renderApiDocumentationHtml } from './seo/apiDocumentationSeo.js';
@@ -646,15 +648,16 @@ export default async function middleware(request) {
   const path = normalizePath(url.pathname);
   // EUR observations can age independently of USD. Serve the same dated reading
   // to browsers and bots, and never reuse the deploy-time quote after API failure.
-  if (path === '/euro-a-boliviano') {
+  const neighbor = neighborConfig(path);
+  if (neighbor || path === '/euro-a-boliviano') {
     try {
-      const shell = await fetch(new URL('/euro-a-boliviano/index.html', url.origin), {
+      const shell = await fetch(new URL(`${path}/index.html`, url.origin), {
         headers: { [SKIP_HEADER]: '1', Accept: 'text/html' }, signal: withTimeout(HTML_TIMEOUT_MS),
       });
-      if (!shell.ok) throw new Error('EUR shell unavailable');
+      if (!shell.ok) throw new Error('Currency shell unavailable');
       const shellHtml = await shell.text();
       // Protected previews can redirect an internal asset fetch to a 200 login page.
-      if (!shellHtml.includes('<div id="root">')) throw new Error('EUR app shell unavailable');
+      if (!shellHtml.includes('<div id="root">')) throw new Error('Currency app shell unavailable');
       let rate = null;
       try {
         const response = await fetch(new URL('/api/blue-rate', url.origin), {
@@ -663,7 +666,7 @@ export default async function middleware(request) {
         if (response.ok) rate = await response.json();
       } catch { /* Render unavailable rather than retaining a build-time quote. */ }
       const now = Date.now();
-      const model = euroRateModel(rate, now);
+      const model = neighbor ? neighborQuote(neighbor, rate, 'es', now) : euroRateModel(rate, now);
       const fresh = model.available && !model.stale;
       const headers = new Headers(shell.headers);
       headers.set('content-type', 'text/html; charset=utf-8');
@@ -673,7 +676,10 @@ export default async function middleware(request) {
       headers.delete('etag');
       headers.delete('last-modified');
       headers.delete('age');
-      return new Response(request.method === 'HEAD' ? null : renderEuroRateHtml(shellHtml, url.search, rate, now), { status: 200, headers });
+      const body = request.method === 'HEAD' ? null : neighbor
+        ? renderNeighborHtml(shellHtml, neighbor, url.search, rate, now)
+        : renderEuroRateHtml(shellHtml, url.search, rate, now);
+      return new Response(body, { status: 200, headers });
     } catch {
       const language = url.searchParams.get('lang') === 'en' ? 'en' : 'es';
       const title = language === 'es' ? 'Página temporalmente no disponible' : 'Page temporarily unavailable';

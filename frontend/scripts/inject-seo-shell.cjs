@@ -1017,6 +1017,11 @@ async function main() {
 
   // A built EUR quote would age until the next deploy. Request-time middleware
   // supplies the dated observation; the static fallback must stay unavailable.
+  const { renderNeighborHtml, NEIGHBOR_FIAT_LIST } = await import('../../seo/neighborSeo.js');
+  for (const config of NEIGHBOR_FIAT_LIST) {
+    const file = path.join(DIST, config.path.slice(1), 'index.html');
+    fs.writeFileSync(file, renderNeighborHtml(originalHtml, config), 'utf8');
+  }
   const { renderEuroRateHtml } = await import('../../seo/euroRateSeo.js');
   const euroDir = path.join(DIST, 'euro-a-boliviano');
   fs.mkdirSync(euroDir, { recursive: true });

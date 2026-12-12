@@ -27,7 +27,7 @@ ${endpoint.parameters.length ? `<h4 class="font-semibold">${esc(c.parametersHead
 <p class="break-all">${link(endpoint.example.url, endpoint.example.url)}</p>
 </article>`).join('');
   const shell = `<main data-seo-shell="api-docs" class="max-w-5xl mx-auto px-4 py-8 space-y-8 text-gray-900 dark:text-white">
-<header class="space-y-4"><h1 class="text-3xl sm:text-4xl font-bold">${esc(c.heading)}</h1>${paragraph(c.introduction)}</header>
+<header class="space-y-4"><h1 class="text-3xl sm:text-4xl font-bold">${esc(c.heading)}</h1>${paragraph(c.introduction)}<a class="text-blue-700 underline" href="/openapi.json">${page.language === 'es' ? 'Ver especificación OpenAPI (JSON)' : 'View OpenAPI specification (JSON)'}</a></header>
 ${section(c.interpretationHeading, page.notes.map(paragraph).join(''))}
 ${section(c.endpointsHeading, endpoints)}
 ${section(c.limitsHeading, paragraph(c.additionalAccess) + paragraph(es ? 'Los datos son solo informativos, no constituyen asesoramiento financiero' : 'Data is for informational purposes only, not financial advice'))}

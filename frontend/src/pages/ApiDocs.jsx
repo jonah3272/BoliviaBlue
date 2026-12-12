@@ -63,6 +63,9 @@ function ApiDocs() {
           <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             {copy.introduction}
           </p>
+          <a className="inline-block mt-3 text-blue-700 dark:text-blue-300 underline" href="/openapi.json">
+            {language === 'es' ? 'Ver especificación OpenAPI (JSON)' : 'View OpenAPI specification (JSON)'}
+          </a>
         </div>
 
         {/* Quick Start */}
@@ -76,7 +79,7 @@ function ApiDocs() {
                 {language === 'es' ? 'Obtener tasa actual:' : 'Get current rate:'}
               </p>
               <code className="block bg-gray-100 dark:bg-gray-700 p-3 rounded text-sm font-mono text-blue-600 dark:text-blue-400 break-all">
-                curl https://boliviablue.com/api/blue-rate
+                curl https://www.boliviablue.com/api/blue-rate
               </code>
             </div>
             <div className="bg-white dark:bg-gray-800 rounded-lg p-4">
@@ -245,7 +248,7 @@ function ApiDocs() {
               <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
                 <pre className="text-green-400 text-sm font-mono">
 {`async function getBlueRate() {
-  const response = await fetch('https://boliviablue.com/api/blue-rate');
+  const response = await fetch('https://www.boliviablue.com/api/blue-rate');
   const data = await response.json();
   console.log('Buy:', data.buy_bob_per_usd, 'BOB');
   console.log('Sell:', data.sell_bob_per_usd, 'BOB');
@@ -263,7 +266,7 @@ function ApiDocs() {
 {`import requests
 
 def get_blue_rate():
-    response = requests.get('https://boliviablue.com/api/blue-rate')
+    response = requests.get('https://www.boliviablue.com/api/blue-rate')
     data = response.json()
     print(f"Buy: {data['buy_bob_per_usd']} BOB")
     print(f"Sell: {data['sell_bob_per_usd']} BOB")
@@ -277,7 +280,7 @@ def get_blue_rate():
               <h3 className="font-semibold text-gray-900 dark:text-white mb-3">cURL</h3>
               <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
                 <pre className="text-green-400 text-sm font-mono">
-{`curl https://boliviablue.com/api/blue-rate`}
+{`curl https://www.boliviablue.com/api/blue-rate`}
                 </pre>
               </div>
             </div>

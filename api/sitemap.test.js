@@ -30,7 +30,9 @@ describe('sitemap xml', () => {
 
   it('uses only verified edit dates and includes the QR tool', () => {
     const xml = buildSitemapXml(new Date('2026-10-22T15:00:00Z'));
-    assert.equal(lastmodFor(xml, '/'), '2026-10-22');
+    for (const path of ['/', '/dolar-blue-hoy', '/cotiza-dolar-paralelo', '/sol-a-boliviano', '/peso-argentino-a-boliviano', '/peso-chileno-a-boliviano']) {
+      assert.equal(lastmodFor(xml, path), '2026-12-12');
+    }
     assert.equal(lastmodFor(xml, '/comparar-qr-tarjeta'), '2026-10-22');
     assert.equal(lastmodFor(xml, '/euro-a-boliviano'), undefined);
     assert.equal((xml.match(/<loc>/g) || []).length, PAGES.length + BLOG.length + 1);

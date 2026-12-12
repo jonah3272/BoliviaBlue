@@ -1,7 +1,7 @@
+import { currencyHtml } from './currencyHtml.js';
 import { validObservationTime } from '../frontend/src/utils/observationTime.js';
 import { sanitizeLangSearch } from '../frontend/src/utils/urlLang.js';
 
-const BASE = 'https://www.boliviablue.com';
 const PATH = '/euro-a-boliviano';
 const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const validRate = value => typeof value === 'number' && Number.isFinite(value) && value >= 1;
@@ -23,7 +23,6 @@ export function renderEuroRateHtml(html, search = '', rate = null, now = Date.no
   const language = new URLSearchParams(sanitizeLangSearch(search)).get('lang') === 'en' ? 'en' : 'es';
   const es = language === 'es';
   const suffix = es ? '' : '?lang=en';
-  const canonical = BASE + PATH + suffix;
   const model = euroRateModel(rate, now);
   const heading = es ? 'Euro Blue Bolivia – EUR a BOB' : 'Euro Blue Bolivia – EUR to BOB';
   const title = model.available
@@ -53,22 +52,5 @@ ${status ? `<p class="text-sm text-amber-700 dark:text-amber-300" data-euro-stal
 ${when ? `<p class="text-sm text-gray-600 dark:text-gray-400">${es ? 'Lectura EUR' : 'EUR observation'}: <time datetime="${esc(model.observedAt)}">${esc(when)}</time> (${es ? 'hora de Bolivia' : 'Bolivia time'}).</p>` : ''}
 <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="${es ? 'Enlaces relacionados' : 'Related links'}">${links.map(([path, label]) => `<a href="${path + suffix}" class="text-blue-600 dark:text-blue-400 font-medium">${esc(label)}</a>`).join('')}</nav>
 </div></main>`;
-  const noindex = /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
-  // Replace only page identity and the crawl shell; keep app, styles, verification and security tags.
-  let out = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
-    .replace(/<meta\b[^>]*(?:name=["'](?:title|description|keywords|robots|language|twitter:[^"']+)["']|property=["']og:[^"']+["'])[^>]*>/gi, '')
-    .replace(/<link\b[^>]*(?:rel=["']canonical["']|hreflang=)[^>]*>/gi, '')
-    .replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<html\b([^>]*)\blang=["'][^"']*["']/i, `<html$1lang="${language}"`);
-  const schema = { '@context': 'https://schema.org', '@type': 'WebPage', name: heading, description, url: canonical, inLanguage: es ? 'es-BO' : 'en-US' };
-  const tags = [
-    `<title>${esc(title)}</title>`,
-    `<link rel="canonical" href="${canonical}" data-rh="true" />`,
-    ...[['es', BASE + PATH], ['en', BASE + PATH + '?lang=en'], ['x-default', BASE + PATH]].map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}" data-rh="true" />`),
-    ...[['title', title], ['description', description], ['robots', noindex ? 'noindex, nofollow' : 'index, follow'], ['language', es ? 'Spanish' : 'English'], ['twitter:card', 'summary_large_image'], ['twitter:url', canonical], ['twitter:title', title], ['twitter:description', description], ['twitter:image', BASE + '/header-og-image.jpg']].map(([name, content]) => `<meta name="${name}" content="${esc(content)}" data-rh="true" />`),
-    ...[['og:type', 'website'], ['og:url', canonical], ['og:title', title], ['og:description', description], ['og:locale', es ? 'es_BO' : 'en_US'], ['og:locale:alternate', es ? 'en_US' : 'es_BO'], ['og:site_name', 'Bolivia Blue'], ['og:image', BASE + '/header-og-image.jpg']].map(([property, content]) => `<meta property="${property}" content="${esc(content)}" data-rh="true" />`),
-    `<script type="application/ld+json" data-rh="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`,
-  ];
-  out = out.replace('</head>', () => tags.join('\n') + '\n</head>');
-  return out.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*(?:<script|<\/body>))/, (_match, open, close) => open + shell + close);
+  return currencyHtml(html, { path: PATH, language, heading, title, description, shell });
 }

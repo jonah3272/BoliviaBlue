@@ -151,7 +151,7 @@ describe('documentation middleware isolation and failure semantics', () => {
         }
       }
     } finally { globalThis.fetch = previous; }
-    assert.equal(config.matcher.length, 7);
+    assert.equal(config.matcher.length, 13);
     for (const path of DATA_DOCUMENTATION_PATHS) assert.equal(config.matcher.filter((route) => route.includes('|' + path.slice(1) + '|')).length, 3);
   });
   it('returns localized no-store 503 for failed, empty or malformed assets rather than an empty 200', async () => {

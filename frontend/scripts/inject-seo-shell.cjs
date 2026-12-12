@@ -297,7 +297,7 @@ function buildStaticJsonLd(routePath, routeName, pageName, pageDescription, extr
 const SHELL_HOME = `
 <main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="home">
   <div class="text-center space-y-4 mb-8">
-    <h1 data-home-heading class="font-bold text-gray-900">Dólar blue en Bolivia hoy</h1>
+    <h1 data-home-heading class="font-bold text-gray-900">Dólar blue y paralelo en Bolivia hoy</h1>
     <p class="text-base text-gray-600">Bolivian Blue · dólar blue hoy en Bolivia</p>
     <p data-home-rate-line class="font-bold text-gray-900 tabular-nums">
       <span>Compra <span data-live-buy>—</span></span> <span>· Venta <span data-live-sell>—</span></span>
@@ -319,6 +319,11 @@ const SHELL_HOME = `
       <a href="/binance-p2p-bolivia" class="text-blue-600 font-medium">Binance P2P</a>
       <a href="/guia-dinero-bolivia" class="text-blue-600 font-medium">Guía de dinero para viajeros</a>
       <a href="/euro-a-boliviano" class="text-blue-600 font-medium">Euro blue</a>
+      <a href="/real-a-boliviano">Real brasileño a boliviano</a>
+      <a href="/peso-a-boliviano">Peso colombiano a boliviano</a>
+      <a href="/peso-argentino-a-boliviano">Peso argentino a boliviano</a>
+      <a href="/peso-chileno-a-boliviano">Peso chileno a boliviano</a>
+      <a href="/sol-a-boliviano">Sol peruano a boliviano</a>
     </nav>
     <nav class="flex flex-wrap justify-center gap-3 mt-3" aria-label="Cotización por ciudad">
       <a href="/dolar-blue-santa-cruz" class="text-blue-600 font-medium">Santa Cruz</a>
@@ -352,7 +357,7 @@ const ROUTES = {
     shell: `
 <main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="dolar-blue-hoy">
   <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Cotización del Dólar Blue Hoy – Bolivia</h1>
+    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Dólar blue hoy en Bolivia: gráfico y evolución</h1>
     <p class="text-base text-gray-600">Cotización del dólar blue hoy: compra <span data-live-buy>—</span> · venta <span data-live-sell>—</span> Bs por USD. Referencia P2P (USDT).</p>
     <p class="text-sm text-gray-700 max-w-2xl mx-auto">Lectura: <time data-live-when datetime="">—</time> (hora de Bolivia). Metodología: <a href="/fuente-de-datos">fuente de datos</a>.</p>
     <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Enlaces relacionados">
@@ -363,7 +368,7 @@ const ROUTES = {
     </nav>
   </div>
 </main>`.replace(/\n/g, '').trim(),
-    getJsonLd: () => buildStaticJsonLd('/dolar-blue-hoy', 'Dólar Blue Hoy', 'Cotización del Dólar Blue Hoy – Bolivia', 'Esta es la cotización del dólar blue hoy en Bolivia, actualizada cada 15 minutos.', [])
+    getJsonLd: () => buildStaticJsonLd('/dolar-blue-hoy', 'Dólar Blue Hoy', 'Dólar blue hoy en Bolivia: gráfico y evolución', 'Esta es la cotización del dólar blue hoy en Bolivia, actualizada cada 15 minutos.', [])
   },
   '/dolar-paralelo-bolivia-en-vivo': {
     title: 'Dólar Paralelo Bolivia EN VIVO | Cotización Ahora',
@@ -451,7 +456,7 @@ const ROUTES = {
     shell: `
 <main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="cotiza-dolar-paralelo">
   <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Cotiza el Dólar Paralelo en Bolivia</h1>
+    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Cómo cotizar el dólar paralelo en Bolivia</h1>
     <p class="text-base text-gray-600">Cotización del dólar paralelo (dólar blue): compra <span data-live-buy>—</span> · venta <span data-live-sell>—</span> Bs por USD. Actualizada cada 15 minutos con datos P2P (USDT).</p>
     <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Enlaces relacionados">
       <a href="/" class="text-blue-600 font-medium">Inicio</a>
@@ -884,7 +889,7 @@ async function main() {
     return;
   }
 
-  const { normalizeHomeRatePayload } = await import('../src/utils/dollarRateSearchCopy.js');
+  const { normalizeHomeRatePayload, DOLLAR_SEARCH_PAGES } = await import('../src/utils/dollarRateSearchCopy.js');
   let dollarSnapshot = null;
   try {
     const live = await fetchLiveRate();
@@ -1088,7 +1093,7 @@ async function main() {
     fs.writeFileSync(file, renderTravelerGuideHtml(fs.readFileSync(file, 'utf8'), route, null).html, 'utf8');
   }
   const { renderDollarRateHtml } = await import('../../seo/dollarRateSeo.js');
-  for (const route of ['/', '/dolar-blue-hoy', '/cuanto-esta-dolar-bolivia', '/bolivian-blue']) {
+  for (const route of Object.keys(DOLLAR_SEARCH_PAGES)) {
     const file = path.join(DIST, route === '/' ? 'index.html' : `${route.slice(1)}/index.html`);
     fs.writeFileSync(file, renderDollarRateHtml(fs.readFileSync(file, 'utf8'), route, dollarSnapshot), 'utf8');
   }

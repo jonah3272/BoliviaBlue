@@ -12,14 +12,14 @@ const html = '<html><head><title>Old</title><meta name="description" content="Ol
 for (const language of ['es','en']) {
   test(`homepage identity and same-record evidence: ${language}`, () => {
     const m = buildLiveRateSeoMeta({...normalizeDollarRatePayload(rate), page: 'home', language, now});
-    assert.equal(m.title, language === 'es' ? 'Dólar blue y paralelo Bolivia hoy | Bolivia Blue' : 'Bolivia blue dollar today: P2P buy and sell | Bolivia Blue');
+    assert.equal(m.title, language === 'es' ? 'Dólar blue Bolivia hoy | Precio del dólar paralelo' : 'Bolivia blue dollar today: P2P buy and sell | Bolivia Blue');
     assert.doesNotMatch(m.title + m.description, /10\.13|10\.38/);
     assert.match(m.answer, /Binance P2P/);
     assert.match(m.answer, /10\.13/);
     assert.doesNotMatch(m.answer, /no está confirmada|not confirmed/);
     const initial = renderDollarRateHtml(html, '/', normalizeDollarRatePayload(rate), language, now);
     assert.ok(initial.includes(m.answer));
-    assert.match(initial, language === 'es' ? />Dólar blue en Bolivia hoy<\/h1>/ : />Blue dollar in Bolivia today<\/h1>/);
+    assert.match(initial, language === 'es' ? />Dólar blue y paralelo en Bolivia hoy<\/h1>/ : />Blue dollar in Bolivia today<\/h1>/);
     for (const invalid of [null, ...[['binance'], {toString:null,valueOf:null}, '__proto__', 'constructor', 'toString'].map(id => ({...rate.source_observation, platforms:[{id,buy:10.125,sell:10.375}]})), {...rate.source_observation, observed_at: '2026-10-07T12:00:00Z'}, {...rate.source_observation, platforms:[{id:'unknown',buy:10.125,sell:10.375}]}, {...rate.source_observation, platforms:[{id:'binance',buy:20,sell:30}]}]) {
       const input = normalizeDollarRatePayload({...rate,source_observation:invalid});
       const missing = buildLiveRateSeoMeta({...input, page:'home',language,now});
@@ -46,6 +46,15 @@ for (const language of ['es','en']) {
 }
 test('homepage mobile and desktop headings use the same search intent', () => {
  const source=readFileSync(new URL('../frontend/src/pages/Home.jsx',import.meta.url),'utf8');
- assert.equal(source.split("'Dólar blue en Bolivia hoy' : 'Blue dollar in Bolivia today'").length-1,2);
+ assert.equal(source.split("'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'").length-1,1);
  assert.match(source,/answerOverride=\{liveSeo.answer\}/);
+});
+
+test('the sell calculator never converts missing amounts or quotes to zero', async () => {
+ const { estimateSale } = await import('../frontend/src/utils/estimateSale.js');
+ assert.equal(estimateSale('100', 11.92), '1192.00');
+ for (const value of [null, undefined, false, '', ' ', 'bad', 0, -1, Infinity]) {
+   assert.equal(estimateSale(value, 11.92), null);
+   assert.equal(estimateSale(100, value), null);
+ }
 });

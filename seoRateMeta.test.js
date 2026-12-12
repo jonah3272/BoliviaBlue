@@ -20,7 +20,7 @@ describe('buildLiveRateSeoMeta', () => {
       language: 'es',
       page: 'dolar-blue-hoy',
     });
-    assert.equal(meta.title, 'Dólar Blue Hoy Bolivia | Bolivia Blue');
+    assert.equal(meta.title, 'Dólar blue hoy en Bolivia | Gráfico y evolución');
     assert.doesNotMatch(meta.title, /20\d\d/);
     assert.equal(meta.analyticsTitle, 'Dólar Blue Hoy Bolivia | Bolivia Blue');
   });
@@ -32,7 +32,7 @@ describe('buildLiveRateSeoMeta', () => {
       language: 'es',
       page: 'home',
     });
-    assert.equal(meta.title, 'Dólar blue y paralelo Bolivia hoy | Bolivia Blue');
+    assert.equal(meta.title, 'Dólar blue Bolivia hoy | Precio del dólar paralelo');
     assert.match(meta.description, /USDT\/BOB/);
     assert.doesNotMatch(meta.description, /para la compra/);
   });
@@ -45,7 +45,7 @@ describe('buildLiveRateSeoMeta', () => {
       page: 'home',
     });
     assert.doesNotMatch(meta.title, /0\.00/);
-    assert.equal(meta.title, 'Dólar blue y paralelo Bolivia hoy | Bolivia Blue');
+    assert.equal(meta.title, 'Dólar blue Bolivia hoy | Precio del dólar paralelo');
   });
 
   it('uses 1.000 COP in Bs for the peso page (per-peso rate is < 1)', () => {

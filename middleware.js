@@ -352,12 +352,7 @@ export function wantsHtmlDocument(request) {
 }
 
 /** Search landings whose first HTML must not keep the last deploy’s rate. */
-const ALWAYS_LIVE_PATHS = new Set([
-  '/',
-  '/dolar-blue-hoy',
-  '/cuanto-esta-dolar-bolivia',
-  '/bolivian-blue',
-]);
+const ALWAYS_LIVE_PATHS = new Set(Object.keys(DOLLAR_SEARCH_PAGES));
 
 export function shouldTransformPath(path, userAgent) {
   if (ALWAYS_LIVE_PATHS.has(path) || TRAVELER_GUIDE_PATHS.has(path)) return true;

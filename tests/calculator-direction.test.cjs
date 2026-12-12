@@ -83,7 +83,7 @@ describe('calculator P2P direction', () => {
   it('matches the homepage sell reference and both USDT trade directions before fees', async () => {
     mount(); await result('1197.00', '100');
     const home = readFileSync(path.join(repo, 'frontend/src/pages/Home.jsx'), 'utf8');
-    assert.match(home, /Number\(quickUsd\) \* Number\(currentRate\.sell\)/);
+    assert.match(home, /estimateSale\(quickUsd, currentRate\?\.sell_bob_per_usd \?\? currentRate\?\.sell\)/);
     assert.equal(Number(bob().value), 100 * fixture.sell_bob_per_usd);
     click('USDT'); await result('1197.00', '100');
     change(bob(), '1201'); await result('1201', '100.0000');

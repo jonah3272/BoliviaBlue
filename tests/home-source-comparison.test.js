@@ -129,3 +129,12 @@ test('future P2P and BCB evidence cannot be displayed as current values', () => 
  assert.equal(document.querySelector('table'),null);
  assert.doesNotMatch(document.querySelector('[data-home-official-reference]').textContent,/11\.88/);
 });
+
+test('only compare current, same-day P2P and BCB evidence', () => {
+  assert.match(renderHomeSourceComparison(rate,'en',now), /data-home-gap[^>]*>P2P midpoint vs. BCB: \+0\.84%/);
+  for (const changes of [{is_stale:true}, {official_observation:null}, {source_observation:null},
+    {official_observation:{...rate.official_observation,status:'stale'}},
+    {official_observation:{...rate.official_observation,source_date:'2026-10-23'}}]) {
+    assert.doesNotMatch(renderHomeSourceComparison({...rate,...changes},'es',now), /data-home-gap/);
+  }
+});

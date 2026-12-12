@@ -1,3 +1,4 @@
+import { estimateSale } from '../utils/estimateSale.js';
 import HomeMarketSummary from '../components/HomeMarketSummary';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
 import Header from '../components/Header';
@@ -102,6 +103,8 @@ function Home() {
     }],
   };
 
+  const quickResult = rateError || liveSeo.isStale || !liveSeo.observedAt ? null
+    : estimateSale(quickUsd, currentRate?.sell_bob_per_usd ?? currentRate?.sell);
   const rateDateModified = liveSeo.observedAt;
 
   // WebPage schema: authority, freshness, canonical (dateModified only when rate timestamp available)
@@ -157,7 +160,7 @@ function Home() {
           />
           <div className="relative">
             <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
-              {language === 'es' ? 'Dólar blue en Bolivia hoy' : 'Blue dollar in Bolivia today'}
+              {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'}
             </h1>
             <p className="hidden md:block mt-3 text-sm text-gray-600 dark:text-gray-300">
               {language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}
@@ -169,6 +172,29 @@ function Home() {
               error={rateError}
               language={language}
             />
+            <div className="google-anno-skip mt-4 w-full min-w-0 max-w-md mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white/80 dark:bg-gray-800/80 p-3">
+              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1" htmlFor="home-quick-usd">
+                {language === 'es' ? 'Vender USDT → recibir bolivianos (antes de comisiones)' : 'Sell USDT → receive bolivianos (before fees)'}
+              </label>
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+                <input
+                  id="home-quick-usd"
+                  type="number"
+                  step="any"
+                  min="0"
+                  inputMode="decimal"
+                  value={quickUsd}
+                  onChange={(e) => setQuickUsd(e.target.value)}
+                  className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
+                />
+                <div className="flex min-w-0 items-center px-2 rounded-lg bg-sky-50 dark:bg-sky-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] break-all justify-end">
+                  {quickResult === null ? '—' : `${quickResult} Bs`}
+                </div>
+              </div>
+              <Link to={language === 'es' ? '/calculadora' : '/calculadora?lang=en'} className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
+                {language === 'es' ? 'Convertir dólares a bolivianos →' : 'Convert dollars to bolivianos →'}
+              </Link>
+            </div>
             <AiCitationBlock
               answerOverride={liveSeo.answer}
               summaryLabel={language === 'es' ? 'Referencia P2P · Bolivia Blue' : 'P2P reference · Bolivia Blue'}
@@ -180,6 +206,10 @@ function Home() {
               citePath="/"
               className="mt-4 max-w-3xl mx-auto text-left"
             />
+            <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-sky-700 dark:text-sky-300 underline">
+              <Link to={language === 'es' ? '/dolar-blue-hoy' : '/dolar-blue-hoy?lang=en'}>{language === 'es' ? 'Gráfico del dólar blue hoy' : 'Today’s blue dollar chart'}</Link>
+              <Link to={language === 'es' ? '/cotiza-dolar-paralelo' : '/cotiza-dolar-paralelo?lang=en'}>{language === 'es' ? 'Cómo comparar ofertas' : 'Compare quotes'}</Link>
+            </div>
             <div className="mt-4"><ShareRate compact placement="home_hero" /></div>
             <div className="hidden md:flex flex-wrap items-center justify-center gap-3 mt-4" data-home-secondary-actions>
               <Link
@@ -213,6 +243,19 @@ function Home() {
         <HomeMarketSummary language={language} />
         <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
 
+        {/* Chart */}
+        <section>
+          <DeferredSection
+            id="home-history"
+            title={t('historicalPriceChart')}
+            description={language === 'es' ? 'Explorá el historial de compra y venta P2P por período.' : 'Explore historical P2P buy and sell rates by period.'}
+            language={language}
+            className="min-h-[440px] sm:min-h-[480px] md:min-h-[600px]"
+          >
+            <BlueChart showOfficial={showOfficial} />
+          </DeferredSection>
+        </section>
+
         {/* Rates + buy CTA — first composition */}
         <div className="relative rounded-2xl px-1 py-4 sm:px-4 sm:py-6 -mx-1 sm:mx-0 bg-gradient-to-b from-sky-50/90 via-transparent to-transparent dark:from-sky-950/40 dark:via-transparent">
           <section>
@@ -235,30 +278,7 @@ function Home() {
               <RateBinanceCta placement="home_after_rates" midRate={midRate} />
             </div>
 
-            <div className="google-anno-skip mt-4 w-full min-w-0 max-w-md mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white/80 dark:bg-gray-800/80 p-3">
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1" htmlFor="home-quick-usd">
-                {language === 'es' ? 'Convertir USD → BOB (venta P2P)' : 'Convert USD → BOB (P2P sell)'}
-              </label>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
-                <input
-                  id="home-quick-usd"
-                  type="number"
-                  min="0"
-                  inputMode="decimal"
-                  value={quickUsd}
-                  onChange={(e) => setQuickUsd(e.target.value)}
-                  className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
-                />
-                <div className="flex min-w-0 items-center px-2 rounded-lg bg-sky-50 dark:bg-sky-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] break-all justify-end">
-                  {Number.isFinite(Number(quickUsd)) && Number.isFinite(Number(currentRate?.sell))
-                    ? `${(Number(quickUsd) * Number(currentRate.sell)).toFixed(2)} Bs`
-                    : '—'}
-                </div>
-              </div>
-              <Link to="/calculadora" className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
-                {language === 'es' ? 'Convertir dólares a bolivianos →' : 'Convert dollars to bolivianos →'}
-              </Link>
-              {Number.isFinite(Number(quickUsd)) && Number.isFinite(Number(currentRate?.sell)) && (
+              {quickResult !== null && (
                 <FinancialOfferButton
                   placement="home_quick_convert"
                   className="mt-2 h-11 w-full justify-center text-sm"
@@ -266,39 +286,41 @@ function Home() {
                   {language === 'es' ? 'Crear mi cuenta El Dorado' : 'Create my El Dorado account'}
                 </FinancialOfferButton>
               )}
-            </div>
             <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center max-w-md mx-auto">
               {language === 'es'
                 ? 'Referencia P2P, no una orden. USDT es un criptoactivo, no efectivo USD. Confirmá precio, costos y requisitos en El Dorado. Enlace de referido; podemos recibir una comisión.'
                 : 'P2P reference, not an order. USDT is a cryptoasset, not USD cash. Confirm price, costs and requirements in El Dorado. Referral link; we may earn a commission.'}
             </p>
             <p className="mt-3 text-center flex flex-wrap justify-center gap-2">
+              <Link to={language === 'es' ? '/real-a-boliviano' : '/real-a-boliviano?lang=en'} className="rounded-lg bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                {language === 'es' ? 'Real brasileño (BRL a BOB) →' : 'Brazilian real (BRL to BOB) →'}
+              </Link>
               <Link
-                to="/euro-a-boliviano"
+                to={language === 'es' ? '/euro-a-boliviano' : '/euro-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/10 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300"
               >
                 {language === 'es' ? 'Ver euro blue (EUR a BOB) →' : 'See euro blue (EUR to BOB) →'}
               </Link>
               <Link
-                to="/peso-a-boliviano"
+                to={language === 'es' ? '/peso-a-boliviano' : '/peso-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/10 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-500/20 dark:text-purple-300"
               >
                 {language === 'es' ? 'Ver peso colombiano (COP a BOB) →' : 'See Colombian peso (COP to BOB) →'}
               </Link>
               <Link
-                to="/sol-a-boliviano"
+                to={language === 'es' ? '/sol-a-boliviano' : '/sol-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
               >
                 {language === 'es' ? 'Sol peruano (PEN a BOB) →' : 'Peruvian sol (PEN to BOB) →'}
               </Link>
               <Link
-                to="/peso-argentino-a-boliviano"
+                to={language === 'es' ? '/peso-argentino-a-boliviano' : '/peso-argentino-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-4 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-500/20 dark:text-sky-300"
               >
                 {language === 'es' ? 'Peso argentino (ARS a BOB) →' : 'Argentine peso (ARS to BOB) →'}
               </Link>
               <Link
-                to="/peso-chileno-a-boliviano"
+                to={language === 'es' ? '/peso-chileno-a-boliviano' : '/peso-chileno-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-500/20 dark:text-rose-300"
               >
                 {language === 'es' ? 'Peso chileno (CLP a BOB) →' : 'Chilean peso (CLP to BOB) →'}
@@ -345,19 +367,6 @@ function Home() {
         <section className="max-w-3xl mx-auto space-y-4 text-gray-700 dark:text-gray-200" data-rate-reading-guide>
           <h2 className="text-2xl font-bold">{rateReadingGuide(language).heading}</h2>
           {rateReadingGuide(language).items.map(([question, answer]) => <div key={question}><h3 className="font-semibold">{question}</h3><p className="text-sm">{answer}</p></div>)}
-        </section>
-
-        {/* Chart */}
-        <section>
-          <DeferredSection
-            id="home-history"
-            title={t('historicalPriceChart')}
-            description={language === 'es' ? 'Explorá el historial de compra y venta P2P por período.' : 'Explore historical P2P buy and sell rates by period.'}
-            language={language}
-            className="min-h-[440px] sm:min-h-[480px] md:min-h-[600px]"
-          >
-            <BlueChart showOfficial={showOfficial} />
-          </DeferredSection>
         </section>
 
         {/* Combined Sentiment + News Card — after chart on mobile */}

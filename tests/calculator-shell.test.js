@@ -111,7 +111,7 @@ describe('calculator middleware', () => {
         else assertPage(html, getCalculatorPage(language));
       }
     } finally { globalThis.fetch = previous; }
-    assert.equal(config.matcher.length, 7);
+    assert.equal(config.matcher.length, 13);
     assert.equal(config.matcher.filter((route) => route.includes('|calculadora|')).length, 3);
   });
   it('fails truthfully in the selected locale and skips recursion and non-document requests', async () => {

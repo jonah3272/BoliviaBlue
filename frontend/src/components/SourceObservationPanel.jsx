@@ -17,6 +17,7 @@ function HomeSourceComparison({ rate, language, loading, error }) {
       <h3 className="font-semibold">{c.officialHeading}</h3>
       {m.singleOfficial ? <>
         <p className="font-semibold tabular-nums">{m.officialValue} Bs/USD</p>
+        {!error && m.gapLabel && <p data-home-gap className="text-sm font-semibold">{m.gapLabel}</p>}
         {m.official.stale && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{c.officialStale}</p>}
         <p className="text-xs">{c.officialDate}: <time dateTime={m.official.official_source_date}>{m.official.official_source_date}</time></p>
         <p className="text-xs">{c.officialRetrieved}: <time dateTime={m.official.official_observed_at}>{m.officialObservation}</time></p>

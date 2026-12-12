@@ -149,8 +149,8 @@ describe('applyLiveSeo', () => {
     assert.match(html, /compra Bs 12\.34, venta Bs 12\.56/);
     assert.match(html, /Referencia P2P USDT\/BOB/);
     assert.match(html, new RegExp(`og:title" content="${meta.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
-    assert.match(html, /twitter:description" content="Dólar blue y paralelo en Bolivia/);
-    assert.match(html, /Compará efectivo y tarjeta con comisiones/);
+    assert.match(html, /twitter:description" content="Consultá el dólar paralelo en Bolivia hoy/);
+    assert.match(html, /Compará compra y venta P2P/);
   });
 
   it('marks a missing rate honestly instead of retaining a build quote', () => {
@@ -168,7 +168,7 @@ describe('request gating helpers', () => {
     assert.equal(shouldTransformPath('/dolar-blue-hoy', 'Mozilla/5.0'), true);
     assert.equal(shouldTransformPath('/cuanto-esta-dolar-bolivia', 'Mozilla/5.0'), true);
     assert.equal(shouldTransformPath('/bolivian-blue', 'Mozilla/5.0'), true);
-    assert.equal(shouldTransformPath('/cotiza-dolar-paralelo', 'Mozilla/5.0'), false);
+    assert.equal(shouldTransformPath('/cotiza-dolar-paralelo', 'Mozilla/5.0'), true);
     assert.equal(shouldTransformPath('/dolar-blue-hoy', 'Googlebot'), true);
     assert.equal(shouldTransformPath('/cotiza-dolar-paralelo', 'bingbot'), true);
   });

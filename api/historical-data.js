@@ -48,6 +48,8 @@ module.exports = async function handler(req, res) {
       'X-Data-Start': metadata.returned_start || '',
       'X-Data-End': metadata.returned_end || '',
       'X-Data-Provenance': metadata.source_provenance,
+      'X-Data-Reviewed-P2P-Skipped': String(metadata.reviewed_p2p_rows_skipped_during_scan),
+      'X-Data-Reviewed-BCB-Masked': String(metadata.reviewed_bcb_rows_masked),
       'X-Official-Provenance': 'legacy-values-unverified; per-row-status-in-json',
     };
     for (const [key, value] of Object.entries(coverageHeaders)) res.setHeader(key, value);

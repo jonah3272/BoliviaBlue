@@ -2,6 +2,8 @@ import { supabase } from './supabase';
 import logger from './logger';
 import { sourceObservationModel } from './sourceObservation';
 import { officialPayload } from './officialRate';
+import historicalQuality from '../../../shared/historicalQuality.cjs';
+const { excludedP2P, maskExcludedOfficial } = historicalQuality;
 
 /**
  * Retry wrapper for API calls
@@ -455,17 +457,17 @@ export async function fetchBlueHistory(range = '1W', currency = 'USD') {
   // Determine which fields to select based on currency
   let selectFields = 't, buy, sell, mid, official_buy, official_sell, official_mid, official_observation';
   if (currency === 'BRL') {
-    selectFields = 't, buy_bob_per_brl, sell_bob_per_brl, mid_bob_per_brl';
+    selectFields = 't, buy, sell, buy_bob_per_brl, sell_bob_per_brl, mid_bob_per_brl';
   } else if (currency === 'EUR') {
-    selectFields = 't, buy_bob_per_eur, sell_bob_per_eur, mid_bob_per_eur';
+    selectFields = 't, buy, sell, buy_bob_per_eur, sell_bob_per_eur, mid_bob_per_eur';
   } else if (currency === 'COP') {
-    selectFields = 't, buy_bob_per_cop, sell_bob_per_cop, mid_bob_per_cop';
+    selectFields = 't, buy, sell, buy_bob_per_cop, sell_bob_per_cop, mid_bob_per_cop';
   } else if (currency === 'PEN') {
-    selectFields = 't, buy_bob_per_pen, sell_bob_per_pen, mid_bob_per_pen';
+    selectFields = 't, buy, sell, buy_bob_per_pen, sell_bob_per_pen, mid_bob_per_pen';
   } else if (currency === 'ARS') {
-    selectFields = 't, buy_bob_per_ars, sell_bob_per_ars, mid_bob_per_ars';
+    selectFields = 't, buy, sell, buy_bob_per_ars, sell_bob_per_ars, mid_bob_per_ars';
   } else if (currency === 'CLP') {
-    selectFields = 't, buy_bob_per_clp, sell_bob_per_clp, mid_bob_per_clp';
+    selectFields = 't, buy, sell, buy_bob_per_clp, sell_bob_per_clp, mid_bob_per_clp';
   }
   
   let points = [];
@@ -639,6 +641,10 @@ export async function fetchBlueHistory(range = '1W', currency = 'USD') {
     }
   }
   
+  // Remove reviewed erroneous USD observations before chart thinning, range
+  // statistics, and currency conversion. Mask rejected BCB sides independently.
+  points = points.filter(point => !excludedP2P(point)).map(maskExcludedOfficial);
+
   // Map currency-specific fields to generic buy/sell/mid for chart compatibility
   points = points.map(point => {
     if (currency === 'USD') {
@@ -693,7 +699,7 @@ export async function fetchBlueHistory(range = '1W', currency = 'USD') {
       };
     }
     return point;
-  }).filter(point => point.buy !== null && point.sell !== null); // Filter out null rates
+  }).filter(point => Number.isFinite(point.buy) && point.buy > 0 && Number.isFinite(point.sell) && point.sell > 0); // Only plot positive numeric pairs
 
   // Hide stuck linear-fill rows (RLS blocks anon DELETE); real DPH backfill remains.
   const beforeStrip = points.length;

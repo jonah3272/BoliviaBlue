@@ -95,7 +95,7 @@ describe('primary dollar search copy', () => {
     }
     assert.equal(renderDollarRateHtml('unchanged', '/euro-a-boliviano', normalizeRates(payload)), 'unchanged');
     const euro = buildLiveRateSeoMeta({ buy: 13.3, sell: 13.4, page: 'euro', language: 'en' });
-    assert.equal(euro.description, 'Euro blue / parallel in Bolivia: buy Bs 13.30, sell Bs 13.40. Parallel vs official EUR to BOB. Binance P2P.'); // This candidate must not silently rewrite other pages.
+    assert.equal(euro.description, 'Euro blue / parallel in Bolivia: buy Bs 13.30, sell Bs 13.40. Estimate via USDT before fees.'); // This candidate must not silently rewrite other pages.
   });
   it('does not invent a build observation from build-clock time', async () => {
     const previous = [process.env.BUILD_RATE_BUY, process.env.BUILD_RATE_SELL];

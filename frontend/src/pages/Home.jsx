@@ -1,3 +1,4 @@
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { estimateSale } from '../utils/estimateSale.js';
 import HomeMarketSummary from '../components/HomeMarketSummary';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
@@ -194,6 +195,9 @@ function Home() {
               <Link to={language === 'es' ? '/calculadora' : '/calculadora?lang=en'} className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
                 {language === 'es' ? 'Convertir dólares a bolivianos →' : 'Convert dollars to bolivianos →'}
               </Link>
+              <a href={comparisonPaths[language]} className="mt-2 block text-sm font-semibold text-sky-700 dark:text-sky-300 hover:underline">
+                {language === 'es' ? 'Bolivianos a dólares y euros →' : 'Bolivianos to dollars and euros →'}
+              </a>
             </div>
             <AiCitationBlock
               answerOverride={liveSeo.answer}

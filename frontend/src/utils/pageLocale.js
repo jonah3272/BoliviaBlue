@@ -1,3 +1,4 @@
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { sanitizeLangSearch } from './urlLang.js';
 import { blogLocaleForSlug } from './blogLocale.js';
 
@@ -12,6 +13,9 @@ function blogLocaleForPath(pathname) {
 
 export function languageForPath(pathname = '/') {
   pathname = normalizeLocalePath(pathname);
+  // These paths render full documents outside the two-language React app.
+  const comparison = Object.keys(comparisonPaths).find(lang => comparisonPaths[lang] === pathname);
+  if (comparison) return comparison;
   if (pathname === '/bolivia-money-guide') return 'en';
   if (pathname === '/guia-dinero-bolivia') return 'es';
   return blogLocaleForPath(pathname)?.language || null;

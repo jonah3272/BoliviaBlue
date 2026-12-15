@@ -10,7 +10,14 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-# LLM / AI guidance: https://boliviablue.com/llms.txt
+# Public search and user-requested pages
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# https://www.boliviablue.com/llms.txt
 
 # Sitemap location
 Sitemap: https://www.boliviablue.com/sitemap.xml

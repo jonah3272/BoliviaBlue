@@ -1,3 +1,4 @@
+import { bolivianoRates, comparisonLanguage, renderComparison } from './seo/boliviano.js';
 import { renderPressStories } from './frontend/src/data/pressStories.js';
 import { renderQrCardHtml, renderSantaCruzHtml } from './seo/paymentToolsSeo.js';
 import { TRAVELER_GUIDE_PATHS, renderTravelerGuideHtml } from './seo/travelerGuideSeo.js';
@@ -29,6 +30,7 @@ export const config = {
   // Keep this list tiny. Expanding every SEO path into 3 matcher entries
   // (40+) can fail Vercel ingest before a build starts.
   matcher: [
+    '/:locale(es|en|pt|fr|de|it)/:currencyPath',
     '/',
     '/index.html',
     '/comparar-qr-tarjeta',
@@ -37,8 +39,7 @@ export const config = {
     '/efectivo-o-tarjeta-bolivia',
     '/efectivo-o-tarjeta-bolivia/',
     '/efectivo-o-tarjeta-bolivia/index.html',
-    '/blog/:slug',
-    '/noticias/:slug',
+    '/:section(blog|noticias)/:slug',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)/',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)/index.html',
@@ -646,6 +647,31 @@ export default async function middleware(request) {
 
   const url = new URL(request.url);
   const path = normalizePath(url.pathname);
+  const lang = comparisonLanguage(path);
+  if (lang) {
+    let raw = null;
+    try {
+      const response = await fetch(new URL('/api/blue-rate', url.origin), {
+        headers: { Accept: 'application/json' }, signal: withTimeout(RATE_TIMEOUT_MS),
+      });
+      if (response.ok) raw = await response.json();
+    } catch { /* Leave missing readings unavailable during an upstream outage. */ }
+    const model = bolivianoRates(raw);
+    const values = Object.values(model.rates);
+    const available = values.length > 0;
+    const fresh = values.length === 2 && values.every(r => !r.stale);
+    const production = ['www.boliviablue.com', 'boliviablue.com'].includes(url.hostname);
+    const headers = {
+      'content-type': 'text/html; charset=utf-8',
+      'content-language': lang,
+      'cache-control': fresh ? 'public, max-age=0, s-maxage=60, must-revalidate' : 'no-store',
+      'x-bb-live-seo': fresh ? '1' : '0',
+    };
+    if (!available) headers['retry-after'] = '60';
+    return new Response(request.method === 'HEAD' ? null : renderComparison(lang, model, production), {
+      status: available ? 200 : 503, headers,
+    });
+  }
   // EUR observations can age independently of USD. Serve the same dated reading
   // to browsers and bots, and never reuse the deploy-time quote after API failure.
   const neighbor = neighborConfig(path);
@@ -957,7 +983,16 @@ export default async function middleware(request) {
 
     const headers = new Headers(htmlRes.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
-    headers.set('cache-control', TRAVELER_GUIDE_PATHS.has(path)
+    if (DOLLAR_SEARCH_PAGES[path]) {
+      headers.delete('etag');
+      headers.delete('last-modified');
+      headers.delete('age');
+    }
+    const observed = Date.parse(rates?.updatedAt);
+    const freshDollar = applied.live && !rates?.isStale && observed <= Date.now() + 60000 && Date.now() - observed <= 1200000;
+    headers.set('cache-control', DOLLAR_SEARCH_PAGES[path]
+      ? (freshDollar ? 'public, max-age=0, s-maxage=60, must-revalidate' : 'no-store')
+      : TRAVELER_GUIDE_PATHS.has(path)
       ? (applied.live ? 'public, s-maxage=300, must-revalidate' : 'no-store')
       : 'public, s-maxage=300, stale-while-revalidate=900');
     headers.set('x-bb-live-seo', applied.live ? '1' : '0');

@@ -3,12 +3,16 @@
  * A request or deployment is not evidence that the underlying rates changed.
  */
 
+const comparisonPaths = require('../../shared/bolivianoPaths.cjs');
+const englishPages = new Set(['/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',
+  '/efectivo-o-tarjeta-bolivia', '/cuanto-esta-dolar-bolivia', '/fuente-de-datos', '/datos-historicos', '/api-docs']);
 const BASE = 'https://www.boliviablue.com';
 
 // Set lastmod only for a verified significant edit; ordinary deploys must not bump it.
 // The methodology gained a reproducible source-composition example on 2026-10-10.
 const PAGES = [
-  { path: '/', lastmod: '2026-12-12', changefreq: 'hourly', priority: '1.0' },
+  ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
+  { path: '/', lastmod: '2026-12-14', changefreq: 'hourly', priority: '1.0' },
   { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
   { path: '/efectivo-o-tarjeta-bolivia', lastmod: '2026-10-22', changefreq: 'daily', priority: '0.9' },
   { path: '/dolar-blue-hoy', lastmod: '2026-12-12', changefreq: 'hourly', priority: '1.0' },
@@ -28,7 +32,7 @@ const PAGES = [
   { path: '/plataformas', changefreq: 'weekly', priority: '0.85' },
   { path: '/binance-p2p-bolivia', changefreq: 'daily', priority: '0.85' },
   { path: '/usdt-bolivia', changefreq: 'daily', priority: '0.85' },
-  { path: '/euro-a-boliviano', changefreq: 'hourly', priority: '0.95' },
+  { path: '/euro-a-boliviano', lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.95' },
   { path: '/real-a-boliviano', changefreq: 'hourly', priority: '0.9' },
   { path: '/peso-a-boliviano', changefreq: 'hourly', priority: '0.9' },
   { path: '/sol-a-boliviano', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.9' },
@@ -63,7 +67,10 @@ function urlEntry(locPath, lastmod, changefreq, priority) {
   const esPath = isGuide ? '/guia-dinero-bolivia' : basePath;
   const enPath = isGuide ? '/bolivia-money-guide' : `${basePath}?lang=en`;
   // Blog translations use different slugs; do not invent query-string translations.
-  const alternates = locPath.startsWith('/blog/') ? '' : `
+  const alternates = Object.values(comparisonPaths).includes(basePath)
+    ? Object.entries({ ...comparisonPaths, 'x-default': comparisonPaths.es }).map(([lang, url]) =>
+      `    <xhtml:link rel="alternate" hreflang="${lang}" href="${BASE}${url}" />`).join('\n')
+    : locPath.startsWith('/blog/') ? '' : `
     <xhtml:link rel="alternate" hreflang="es" href="${BASE}${esPath}" />
     <xhtml:link rel="alternate" hreflang="en" href="${BASE}${enPath}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${esPath}" />`;
@@ -85,7 +92,7 @@ function buildSitemapXml() {
 `;
   for (const page of PAGES) {
     xml += urlEntry(page.path, page.lastmod, page.changefreq, page.priority);
-    if (page.path === '/efectivo-o-tarjeta-bolivia') xml += urlEntry(`${page.path}?lang=en`, page.lastmod, page.changefreq, page.priority);
+    if (englishPages.has(page.path)) xml += urlEntry(`${page.path}?lang=en`, page.lastmod, page.changefreq, page.priority);
   }
   for (const article of BLOG) {
     xml += urlEntry(article.path, article.lastmod, 'monthly', '0.7');
@@ -95,7 +102,7 @@ function buildSitemapXml() {
 }
 
 module.exports = {
-  BASE,
+  BASE, englishPages,
   PAGES,
   BLOG,
   buildSitemapXml,

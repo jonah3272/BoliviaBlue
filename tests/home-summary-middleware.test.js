@@ -19,7 +19,7 @@ test('optional evidence lookup succeeds, fails closed, and enforces timeout with
   assert.ok(Date.now()-start<250);
  } finally {globalThis.fetch=original;}
 });
-test('homepage awaits delayed summary in both locales without changing caching or newer sections',async()=>{
+test('homepage awaits delayed summary in both locales without caching a missing quote or losing newer sections',async()=>{
  const original=globalThis.fetch;
  try {
   for(const language of ['es','en']) {
@@ -37,7 +37,7 @@ test('homepage awaits delayed summary in both locales without changing caching o
    assert.match(html,/comparar-qr-tarjeta/);
    assert.match(html,/efectivo-o-tarjeta-bolivia/);
    assert.match(html,/<details><summary/);
-   assert.equal(response.headers.get('cache-control'),'public, s-maxage=300, stale-while-revalidate=900');
+   assert.equal(response.headers.get('cache-control'),'no-store');
   }
  }finally{globalThis.fetch=original;}
 });

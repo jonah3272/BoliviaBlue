@@ -1,3 +1,4 @@
+import comparisonPaths from '../shared/bolivianoPaths.cjs';
 import { getCalculatorPage } from '../frontend/src/data/calculatorPage.js';
 import { renderContextualDiscoveryLink } from './contextualDiscoverySeo.js';
 import { sanitizeLangSearch } from '../frontend/src/utils/urlLang.js';
@@ -19,6 +20,7 @@ export function renderCalculatorHtml(html, search = '') {
   const es = language === 'es';
   const shell = `<main data-seo-shell="calculadora" class="google-anno-skip max-w-3xl mx-auto px-4 py-8 space-y-6 text-gray-900 dark:text-white">
 <header class="space-y-3"><h1 class="text-3xl font-bold">${esc(page.heading)}</h1><p>${esc(page.introduction)}</p></header>
+<a class="${linkClass}" href="${comparisonPaths[language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
 <noscript><p>${esc(page.interactiveNote)}</p></noscript>
 ${renderContextualDiscoveryLink(page.realGuidance)}
 <section aria-labelledby="calculator-presets-heading" class="space-y-3"><h2 id="calculator-presets-heading" class="text-xl font-semibold">${esc(page.presetsHeading)}</h2>

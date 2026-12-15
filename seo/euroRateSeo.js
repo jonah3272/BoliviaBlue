@@ -1,23 +1,11 @@
 import { currencyHtml } from './currencyHtml.js';
-import { validObservationTime } from '../frontend/src/utils/observationTime.js';
+import { euroRateModel, euroExamples } from '../frontend/src/utils/euroRateModel.js';
+import comparisonPaths from '../shared/bolivianoPaths.cjs';
+export { euroRateModel };
 import { sanitizeLangSearch } from '../frontend/src/utils/urlLang.js';
 
 const PATH = '/euro-a-boliviano';
 const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const validRate = value => typeof value === 'number' && Number.isFinite(value) && value >= 1;
-
-/** EUR can be carried forward independently of USD. Never borrow the USD timestamp. */
-export function euroRateModel(rate, now = Date.now()) {
-  const observedAt = validObservationTime(rate?.eur_updated_at_iso);
-  const available = validRate(rate?.buy_bob_per_eur) && validRate(rate?.sell_bob_per_eur)
-    && Boolean(observedAt) && Date.parse(observedAt) <= now + 60000;
-  const stale = available && (rate.is_stale === true || rate.eur_derivation === 'usdt-cross-last-valid'
-    || now - Date.parse(observedAt) > 20 * 60000);
-  return { available, stale, observedAt: available ? observedAt : null,
-    buy: available ? rate.buy_bob_per_eur.toFixed(2) : null,
-    sell: available ? rate.sell_bob_per_eur.toFixed(2) : null };
-}
-
 /** Initial HTML only: React keeps its existing converter, history and next-step links. */
 export function renderEuroRateHtml(html, search = '', rate = null, now = Date.now()) {
   const language = new URLSearchParams(sanitizeLangSearch(search)).get('lang') === 'en' ? 'en' : 'es';
@@ -39,6 +27,7 @@ export function renderEuroRateHtml(html, search = '', rate = null, now = Date.no
     : '';
   const qualification = es ? 'Derivado vía USDT; no es una cotización de efectivo ni el tipo oficial.' : 'Derived via USDT; not a cash quote or the official rate.';
   const description = [quote, status, when ? `${es ? 'Lectura EUR' : 'EUR observation'}: ${when} (Bolivia).` : '', qualification].filter(Boolean).join(' ');
+  const examples = euroExamples(rate, model, language);
   const links = [
     ['/fuente-de-datos', es ? 'Metodología' : 'Methodology'], ['/calculadora', es ? 'Calculadora' : 'Calculator'],
     ['/', es ? 'Dólar blue' : 'Blue dollar'], ['/dolar-blue-hoy', es ? 'Dólar blue hoy' : 'Blue dollar today'],
@@ -50,6 +39,8 @@ export function renderEuroRateHtml(html, search = '', rate = null, now = Date.no
 ${status ? `<p class="text-sm text-amber-700 dark:text-amber-300" data-euro-stale>${esc(status)}</p>` : ''}
 <p class="text-sm text-gray-600 dark:text-gray-400">${esc(qualification)}</p>
 ${when ? `<p class="text-sm text-gray-600 dark:text-gray-400">${es ? 'Lectura EUR' : 'EUR observation'}: <time datetime="${esc(model.observedAt)}">${esc(when)}</time> (${es ? 'hora de Bolivia' : 'Bolivia time'}).</p>` : ''}
+<div class="max-w-2xl mx-auto space-y-3">${examples.map(([q,a]) => `<section><h2 class="font-semibold">${esc(q)}</h2><p>${esc(a)}</p></section>`).join('')}
+<a class="text-blue-700 underline" href="${comparisonPaths[language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a></div>
 <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="${es ? 'Enlaces relacionados' : 'Related links'}">${links.map(([path, label]) => `<a href="${path + suffix}" class="text-blue-600 dark:text-blue-400 font-medium">${esc(label)}</a>`).join('')}</nav>
 </div></main>`;
   return currencyHtml(html, { path: PATH, language, heading, title, description, shell });

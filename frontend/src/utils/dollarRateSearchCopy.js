@@ -82,7 +82,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   // Search engines may cache a snippet much longer than the quote remains valid.
   // Keep transient prices in the timestamped page answer, not its title.
   const title = page === 'home'
-    ? (es ? 'Dólar blue Bolivia hoy | Precio del dólar paralelo' : 'Bolivia blue dollar today: P2P buy and sell | Bolivia Blue')
+    ? (es ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate')
     : page === 'dolar-blue-hoy'
       ? (es ? 'Dólar blue hoy en Bolivia | Gráfico y evolución' : 'Bolivia blue dollar today | Chart and price movements')
       : analyticsTitle;

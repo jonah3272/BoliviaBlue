@@ -150,7 +150,7 @@ describe('primary dollar search copy', () => {
       }
     } finally { globalThis.fetch = original; }
   });
-  it('does not change hero, conversion math or other consumers of the citation component', () => {
+  it('keeps the 100 USDT purchase on the buy side and preserves other citation consumers', () => {
     for (const name of ['DolarBlueHoy', 'CuantoEstaDolarBolivia', 'BolivianBlue']) {
       const source = readFileSync(new URL(`../frontend/src/pages/${name}.jsx`, import.meta.url), 'utf8');
       assert.doesNotMatch(source, /lastUpdated|setLastUpdated/);
@@ -160,7 +160,7 @@ describe('primary dollar search copy', () => {
     assert.match(citation, /answerOverride \?\? buildRateAnswerParagraph/);
     assert.match(citation, /summaryLabel \?\?/);
     const hero = readFileSync(new URL('../frontend/src/components/MobileHeroRates.jsx', import.meta.url), 'utf8');
-    assert.match(hero, /const conversion = live\.times\(100\)/);
+    assert.match(hero, /estimateSale\(100, rate\?\.buy_bob_per_usd \?\? rate\?\.buy\) \?\? live\.times\(100\)/);
   });
 });
 

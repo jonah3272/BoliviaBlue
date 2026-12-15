@@ -1,5 +1,6 @@
+import RateAlertFab from '../components/RateAlertFab';
 import ReportLinks from '../components/ReportLinks';
-import DollarComparison from '../components/DollarComparison';
+import { amountValue, estimatePurchase, homeExchange } from '../utils/homeExchange.js';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { estimateSale } from '../utils/estimateSale.js';
 import HomeMarketSummary from '../components/HomeMarketSummary';
@@ -62,7 +63,10 @@ function Home() {
   const currentRate = contextRate;
   const [isNewsExpanded, setIsNewsExpanded] = useState(false);
   const [isArticlesExpanded, setIsArticlesExpanded] = useState(false);
-  const [quickUsd, setQuickUsd] = useState('100');
+  const [amount, setAmount] = useState('100');
+  const [fromBob, setFromBob] = useState(false);
+  const normalizedAmount = amountValue(amount);
+  const exchange = homeExchange(currentRate, language);
 
   useEffect(() => {
     const revealNewsTarget = () => {
@@ -106,8 +110,13 @@ function Home() {
     }],
   };
 
-  const quickResult = rateError || liveSeo.isStale || !liveSeo.observedAt ? null
-    : estimateSale(quickUsd, currentRate?.sell_bob_per_usd ?? currentRate?.sell);
+  const needsRate = Boolean(rateError || liveSeo.isStale || !liveSeo.observedAt);
+  const quickResult = needsRate ? null
+    : fromBob ? estimatePurchase(normalizedAmount, currentRate?.buy_bob_per_usd ?? currentRate?.buy)
+    : estimateSale(normalizedAmount, currentRate?.sell_bob_per_usd ?? currentRate?.sell);
+  const fullCalculator = normalizedAmount
+    ? `/calculadora?${fromBob ? 'bob' : 'usd'}=${normalizedAmount}${language === 'es' ? '' : '&lang=en'}`
+    : exchange.main;
   const rateDateModified = liveSeo.observedAt;
 
   // WebPage schema: authority, freshness, canonical (dateModified only when rate timestamp available)
@@ -153,58 +162,79 @@ function Home() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10 pb-[max(5rem,calc(3.5rem+env(safe-area-inset-bottom)))] md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {/* The same primary USD/BOB answer leads on mobile and desktop. */}
-        <section data-home-rate-hero className="relative text-center md:overflow-hidden md:rounded-3xl md:border md:border-sky-200/60 md:dark:border-sky-800/40 md:px-6 md:py-6">
-          <div
-            className="hidden md:block pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 90% 70% at 50% -20%, rgba(56,189,248,0.22), transparent 55%), radial-gradient(ellipse 50% 40% at 100% 80%, rgba(245,197,24,0.12), transparent 50%)',
-            }}
-          />
-          <div className="relative">
-            <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
-              {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'}
-            </h1>
-            <p className="hidden md:block mt-3 text-sm text-gray-600 dark:text-gray-300">
-              {language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}
-            </p>
-            <MobileHeroRates
-              live={live}
-              rate={currentRate}
-              loading={rateLoading}
-              error={rateError}
-              language={language}
-            />
-            <DollarComparison rate={currentRate} language={language} home />
-            <HomeMarketSummary language={language} />
-            <div className="google-anno-skip mt-4 w-full min-w-0 max-w-md mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white/80 dark:bg-gray-800/80 p-3">
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1" htmlFor="home-quick-usd">
-                {language === 'es' ? 'Vender USDT → recibir bolivianos (antes de comisiones)' : 'Sell USDT → receive bolivianos (before fees)'}
-              </label>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
-                <input
-                  id="home-quick-usd"
-                  type="number"
-                  step="any"
-                  min="0"
-                  inputMode="decimal"
-                  value={quickUsd}
-                  onChange={(e) => setQuickUsd(e.target.value)}
-                  className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
-                />
-                <div className="flex min-w-0 items-center px-2 rounded-lg bg-sky-50 dark:bg-sky-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] break-all justify-end">
-                  {quickResult !== null ? `${quickResult} Bs` : liveSeo.isStale
-                    ? (language === 'es' ? 'Dato anterior' : 'Stale quote')
-                    : (language === 'es' ? 'Ingresá un monto' : 'Enter amount')}
+        <section data-home-rate-hero className="bb-home">
+          <div className="bb-title">
+            <div className="bb-heading">
+              <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
+                {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'}
+              </h1>
+              <RateAlertFab inline />
+            </div>
+            <div className="bb-jumps">
+              <Link to={language === 'es' ? '/dolar-blue-hoy' : '/dolar-blue-hoy?lang=en'}>{language === 'es' ? 'Gráfico del dólar blue hoy' : 'Today’s blue dollar chart'} <span aria-hidden>↗</span></Link>
+              <Link to={language === 'es' ? '/cotiza-dolar-paralelo' : '/cotiza-dolar-paralelo?lang=en'}>{language === 'es' ? 'Cómo comparar ofertas' : 'Compare quotes'} <span aria-hidden>↗</span></Link>
+            </div>
+          </div>
+          <div className="bb-deck" data-dollar-comparison>
+            <div className="bb-market">
+              <div className="bb-landscape">
+                <span>USDT / BOB</span>
+                <small>{exchange.unit}</small>
+                <span className="sr-only">{language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}</span>
+              </div>
+              <MobileHeroRates live={live} rate={currentRate} loading={rateLoading} error={rateError} language={language} />
+              {exchange.board && <div className="bb-board">
+                <span>{exchange.board}</span>
+                {exchange.gap && <span title={exchange.gapTitle}>{exchange.gapTitle} <b>{exchange.gap}</b></span>}
+              </div>}
+              {exchange.warning && <strong className="bb-warning">{exchange.warning}</strong>}
+            </div>
+            <div className="bb-convert google-anno-skip">
+              <div className="bb-convert-title">
+                <h2>{exchange.title}</h2>
+                <a href={comparisonPaths[language]}>{exchange.euro} <span aria-hidden>↗</span></a>
+              </div>
+              <div className="bb-fields grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <label htmlFor="home-quick-usd">
+                  <span>{exchange.input} · {fromBob ? 'BOB' : 'USDT'}</span>
+                  <input id="home-quick-usd" type="text" inputMode="decimal" autoComplete="off" maxLength={17}
+                    value={amount} onChange={e => setAmount(e.target.value)}
+                    aria-invalid={Boolean(amount && !normalizedAmount)} onFocus={e => e.target.select()} />
+                </label>
+                <button className="bb-swap" type="button" title={exchange.swap} aria-label={exchange.swap}
+                  onClick={() => {
+                    setFromBob(!fromBob);
+                    setAmount(quickResult ? String(Number(quickResult)) : fromBob ? '100' : '1000');
+                  }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M4 8h16l-4-4M20 16H4l4 4" />
+                  </svg>
+                </button>
+                <div className="bb-receive">
+                  <span id="home-receive">{exchange.output} · {fromBob ? 'USDT' : 'BOB'}</span>
+                  <output htmlFor="home-quick-usd" aria-labelledby="home-receive" data-empty={!quickResult}>{quickResult ?? (needsRate ? exchange.noPrice : normalizedAmount ? exchange.tooSmall : exchange.missing)}</output>
                 </div>
               </div>
-              <Link to={language === 'es' ? '/calculadora' : '/calculadora?lang=en'} className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
-                {language === 'es' ? 'Convertir dólares a bolivianos →' : 'Convert dollars to bolivianos →'}
-              </Link>
-              <a href={comparisonPaths[language]} className="mt-2 block text-sm font-semibold text-sky-700 dark:text-sky-300 hover:underline">
-                {language === 'es' ? 'Bolivianos a dólares y euros →' : 'Bolivianos to dollars and euros →'}
-              </a>
+              <div className="bb-presets">
+                {exchange.presets?.map(preset => {
+                  const bob = preset.key === 'bob';
+                  const value = String(preset.amount);
+                  return <a key={preset.href} href={preset.href} aria-label={preset.label + (bob ? ' → USDT' : ' → BOB')}
+                    aria-current={bob === fromBob && Number(normalizedAmount) === Number(value) ? 'true' : undefined}
+                    onClick={e => {
+                      if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button !== 0 || needsRate) return;
+                      e.preventDefault();
+                      setAmount(value);
+                      setFromBob(bob);
+                    }}>{preset.label}</a>;
+                })}
+              </div>
+              <p className="bb-hint">{quickResult && <b>{fromBob ? exchange.buy : exchange.sell} · {fromBob ? live.buyStr : live.sellStr} &nbsp;</b>}{exchange.hint}</p>
+              <a className="bb-primary" href={fullCalculator}>{exchange.more}<span aria-hidden>→</span></a>
             </div>
+          </div>
+          <HomeMarketSummary language={language} />
+          <div className="bb-tools">
             <AiCitationBlock
               answerOverride={liveSeo.answer}
               summaryLabel={language === 'es' ? 'Referencia P2P · Bolivia Blue' : 'P2P reference · Bolivia Blue'}
@@ -214,13 +244,9 @@ function Home() {
               updatedAt={currentRate?.updated_at_iso}
               sourcesUsed={currentRate?.sources_used}
               citePath="/"
-              className="mt-4 max-w-3xl mx-auto text-left"
+              className="bb-why text-left"
             />
-            <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-sky-700 dark:text-sky-300 underline">
-              <Link to={language === 'es' ? '/dolar-blue-hoy' : '/dolar-blue-hoy?lang=en'}>{language === 'es' ? 'Gráfico del dólar blue hoy' : 'Today’s blue dollar chart'}</Link>
-              <Link to={language === 'es' ? '/cotiza-dolar-paralelo' : '/cotiza-dolar-paralelo?lang=en'}>{language === 'es' ? 'Cómo comparar ofertas' : 'Compare quotes'}</Link>
-            </div>
-            <div className="mt-4"><ShareRate compact placement="home_hero" /></div>
+            <div className="bb-share"><ShareRate compact placement="home_hero" /></div>
             <div className="hidden md:flex flex-wrap items-center justify-center gap-3 mt-4" data-home-secondary-actions>
               <Link
                 to="/efectivo-o-tarjeta-bolivia"
@@ -250,8 +276,10 @@ function Home() {
             </div>
           </div>
         </section>
-        <ReportLinks language={language} />
-        <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
+        <div className="bb-evidence">
+          <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
+          <ReportLinks language={language} />
+        </div>
 
         {/* Chart */}
         <section>

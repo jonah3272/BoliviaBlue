@@ -19,11 +19,11 @@ export function dollarComparison(rate, language, home, now = Date.now()) {
     ? `${m.official.label} · ${m.officialValue} Bs/USD · ${m.official.official_source_date}` : null;
   const presets = [['usd', 50], ['usd', 100], ['usd', 500], ['bob', 1000]].map(([key, amount]) => ({
     href: `/calculadora?${key}=${amount}${es ? '' : '&lang=en'}`,
-    label: `${amount} ${key.toUpperCase()}`,
+    key, amount, label: `${amount} ${key.toUpperCase()}`,
   }));
   return {
     warning: m.sources.stale ? (es ? 'Última lectura disponible, actualización pendiente.' : 'Last available reading, update pending.') : null,
-    label: home ? null : label, directions, board, gap: m.gapLabel, presets,
+    label: home ? null : label, directions, board, gapPercent: m.gapPercent, gap: m.gapLabel, presets,
     back: home ? null : { href: es ? '/' : '/?lang=en', label: es ? 'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today' },
   };
 }

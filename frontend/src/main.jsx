@@ -6,6 +6,7 @@ import { startInitialApp } from './utils/startInitialApp';
 import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import './styles/ui-enhancements.css';
+import './styles/homeExchange.css';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';

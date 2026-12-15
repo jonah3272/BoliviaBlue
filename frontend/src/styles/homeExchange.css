@@ -85,9 +85,9 @@
 .bb-home .bb-swap {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:3px solid var(--surface);background:#215bca;color:#fff;border-radius:50%;box-shadow:0 3px 10px #0b368c29;display:grid;place-items:center;width:44px;height:44px}
 .bb-home button.bb-swap:hover {background:#19469e}
 .bb-presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.bb-presets a,.bb-primary {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font-size:.81rem;font-weight:650}
-.bb-presets a {background:var(--field);border:1px solid var(--edge);color:var(--ink)}
-.bb-presets a:hover,.bb-presets a[aria-current=true] {border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.bb-presets :is(a,button),.bb-primary {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font-size:.81rem;font-weight:650}
+.bb-presets :is(a,button) {background:var(--field);border:1px solid var(--edge);color:var(--ink)}
+.bb-presets :is(a,button):hover,.bb-presets :is(a,button):is([aria-current=true],[aria-pressed=true]) {border-color:var(--accent);color:var(--accent);background:var(--soft)}
 .bb-hint {font-size:.79rem;line-height:1.4;color:var(--muted)}
 .bb-primary {justify-content:space-between;color:white;background:#1e59cf;font-size:.95rem;min-height:49px;padding:0 18px}
 .bb-primary span {font-size:1.3rem}
@@ -124,7 +124,7 @@
   .bb-board{font-size:.78rem}
   .bb-convert{padding:12px 15px 16px}
   .bb-convert-title h2{font-size:1.12rem}
-  .bb-presets a{font-size:.72rem}
+  .bb-presets :is(a,button){font-size:.72rem}
 }
 @media(max-width:850px){
   .bb-deck{grid-template-columns:1fr}
@@ -162,8 +162,72 @@
   .bb-market{--inset:14px}
   .bb-home .bb-title h1{font-size:1.32rem}
   .bb-convert-title h2 {font-size:1rem}
-  .bb-convert-title a,.bb-fields>:is(label,div)>span,.bb-presets a {font-size:.68rem}
+  .bb-convert-title a,.bb-fields>:is(label,div)>span,.bb-presets :is(a,button) {font-size:.68rem}
   .bb-fields :is(input,output,b) {font-size:1.04rem}
   .bb-fields .bb-receive {padding-left:18px;padding-right:6px}
   .bb-convert{padding-inline:10px}
+}
+
+/* One switch for the illustrated quote and its calculator. */
+.bb-market[data-market] {justify-content:flex-start}
+.bb-market[data-market] .bb-landscape {min-height:78px;padding-block:16px 10px}
+.bb-market[data-market] .bb-landscape::before {height:112px;width:min(78%,300px)}
+.bb-tabs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));isolation:isolate;
+  margin:0 var(--inset) 18px;padding:3px;gap:3px;flex-shrink:0;
+  background:#061c4c99;border:1px solid #ffffff36;border-radius:14px;
+}
+.bb-tabs button,.bb-fees button {
+  color:#dfebff;border-radius:10px;min-height:44px;font-size:.92rem;font-weight:650;
+  touch-action:manipulation;transition:color .15s,background .15s;
+}
+.bb-tabs button:hover,.bb-fees button:hover {background:#ffffff18}
+.bb-tabs button[aria-selected=true],.bb-fees button[aria-pressed=true] {
+  color:#123985;background:white;box-shadow:0 2px 5px #00113229;
+}
+.bb-tabs button:focus-visible,.bb-fees button:focus-visible,.bb-market a:focus-visible {outline:2px solid #88ffe0;outline-offset:1px}
+.bb-market [role=tabpanel] {flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.bb-market [role=tabpanel]:focus-visible {outline:2px solid #88ffe0;outline-offset:-3px}
+.bb-market [role=tabpanel] [data-home-hero-rates] {margin-block:auto}
+.bb-market [role=tabpanel] [data-home-hero-rates]:last-child {padding-bottom:20px}
+.bb-market [role=tabpanel] [data-home-rate-line] strong {font-size:clamp(2.15rem,4.3vw,4rem)}
+.bb-market [role=tabpanel] [data-home-rate-line].bb-small-unit strong {font-size:clamp(1.48rem,6.6vw,2.9rem)}
+.bb-market .bb-single {display:flex;flex-direction:column;gap:3px}
+.bb-single small {color:#deecff;font-weight:600;font-size:.95rem}
+.bb-single strong {font-weight:730;font-size:clamp(2.9rem,4.4vw,4rem);line-height:1.05;letter-spacing:-.05em}
+.bb-single strong span {font-size:.40em;color:#c6dbff;letter-spacing:-.01em;font-weight:500}
+.bb-board a {color:#adede6;text-decoration:underline;text-underline-offset:3px}
+.bb-board.bb-fees {display:grid;grid-template-columns:auto 1fr;padding-block:8px;column-gap:10px}
+.bb-fees>div {display:flex;gap:5px;justify-content:flex-end}
+.bb-fees button {font-size:.84rem;border:1px solid #ffffff42;min-width:clamp(46px,4.4vw,72px)}
+.bb-fees small {color:#cbdefe;font-size:.75rem;font-weight:400}
+.bb-market .bb-warning {display:block}
+.bb-empty {min-height:135px;display:grid;align-items:center;color:#fff;font-weight:550}
+.bb-market .bb-change {font-size:.71rem;color:#cbe5ff;letter-spacing:0;font-weight:550}
+@media(max-width:850px){
+  .bb-market[data-market] {min-height:318px}
+  .bb-home .bb-convert {gap:8px;padding-bottom:12px}
+  .bb-market[data-market] .bb-landscape {min-height:60px;padding-block:10px 6px}
+  .bb-market[data-market] .bb-landscape::before {height:79px;width:min(74%,264px)}
+  .bb-tabs {margin-bottom:11px;border-radius:13px;padding:2px}
+  .bb-tabs button {font-size:.84rem}
+  .bb-market [role=tabpanel] [data-home-rate-line] strong {font-size:clamp(2.08rem,10.2vw,3rem)}
+  .bb-single strong {font-size:2.6rem}
+  .bb-single small {font-size:.84rem}
+  .bb-board.bb-fees {padding-block:6px;gap:2px 8px}
+  .bb-fees small {font-size:.72rem}
+  .bb-market[data-market] [data-home-hero-rates] {gap:5px}
+  .bb-market[data-market] .bb-board {font-size:.72rem;column-gap:7px}
+  .bb-market[data-market] .bb-board {margin-top:9px}
+  .bb-market[data-market] .bb-board:not(.bb-fees) {padding-block:9px}
+  .bb-market .bb-change {font-size:.64rem}
+}
+@media(max-width:365px){
+  .bb-tabs button {font-size:.78rem}
+  .bb-fees button {min-width:42px;font-size:.77rem}
+  .bb-market [role=tabpanel] [data-home-rate-line] small {gap:4px}
+  .bb-market[data-market] [data-home-conversion] {font-size:.78rem}
+  .bb-market[data-market] [data-home-observation] {font-size:.68rem}
+  .bb-market[data-market] .bb-board {font-size:.69rem}
+  .bb-market[data-market] .bb-landscape small {font-size:.66rem}
 }

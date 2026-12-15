@@ -11,7 +11,9 @@ import { rateReadingGuide } from '../data/rateReadingGuide';
 import MobileHeroRates from '../components/MobileHeroRates';
 import MobileMoneyActions from '../components/MobileMoneyActions';
 import Footer from '../components/Footer';
-import BlueRateCards from '../components/BlueRateCards';
+import { HomeRateTabs, HomeReference } from '../components/HomeRateTabs';
+import useHomeQuotes from '../hooks/useHomeQuotes';
+import { formatRate } from '../utils/formatters';
 import RateBinanceCta from '../components/RateBinanceCta';
 import RateTrioStrip from '../components/RateTrioStrip';
 import TravelersGuideTeaser from '../components/TravelersGuideTeaser';
@@ -35,7 +37,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { articlesEs, articlesEn } from '../data/featuredArticleSummaries';
 import { useRate } from '../contexts/RateContext';
-import { getWebPage, getBreadcrumbList, getOrganizationSchema, getWebSiteSchema } from '../utils/seoSchema';
+import { getExchangeRateSpecification, getWebPage, getBreadcrumbList, getOrganizationSchema, getWebSiteSchema } from '../utils/seoSchema';
 import { buildLiveRateSeoMeta, liveBobParts } from '../utils/seoRateMeta';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
 import AdSenseAutoAds from '../components/AdSenseAutoAds';
@@ -58,7 +60,6 @@ function Home() {
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
-  const [showOfficial, setShowOfficial] = useState(false);
   const { rateData: contextRate, error: rateError, isLoading: rateLoading } = useRate();
   const currentRate = contextRate;
   const [isNewsExpanded, setIsNewsExpanded] = useState(false);
@@ -67,6 +68,13 @@ function Home() {
   const [fromBob, setFromBob] = useState(false);
   const normalizedAmount = amountValue(amount);
   const exchange = homeExchange(currentRate, language);
+  const { quote, select, setFeeId, cardRate, cardUpdatedAt } = useHomeQuotes(currentRate, language);
+  const es = language === 'es';
+  const showOfficial = quote.mode === 'official';
+  const isCard = quote.mode === 'card';
+  const dollar = quote.mode === 'blue' && quote.currency === 'USD';
+  const cross = quote.mode === 'blue' && !dollar;
+  const currency = quote.currency;
 
   useEffect(() => {
     const revealNewsTarget = () => {
@@ -110,13 +118,25 @@ function Home() {
     }],
   };
 
-  const needsRate = Boolean(rateError || liveSeo.isStale || !liveSeo.observedAt);
+  const needsRate = !quote.available || quote.stale || (quote.mode === 'blue' && Boolean(rateError)) ||
+    (dollar && (liveSeo.isStale || !liveSeo.observedAt));
   const quickResult = needsRate ? null
-    : fromBob ? estimatePurchase(normalizedAmount, currentRate?.buy_bob_per_usd ?? currentRate?.buy)
-    : estimateSale(normalizedAmount, currentRate?.sell_bob_per_usd ?? currentRate?.sell);
-  const fullCalculator = normalizedAmount
-    ? `/calculadora?${fromBob ? 'bob' : 'usd'}=${normalizedAmount}${language === 'es' ? '' : '&lang=en'}`
-    : exchange.main;
+    : fromBob ? estimatePurchase(normalizedAmount, quote.buy)
+    : estimateSale(normalizedAmount, quote.sell);
+  const calculatorLink = (bob, value) => {
+    const query = new URLSearchParams();
+    if (value) query.set(bob ? 'bob' : 'usd', value);
+    if (showOfficial) query.set('rate', 'official');
+    if (!es) query.set('lang', 'en');
+    return '/calculadora' + (query.size ? '?' + query : '');
+  };
+  const action = isCard ? { href: '#home-payment', label: es ? 'Comparar efectivo y tarjeta' : 'Compare cash and card' }
+    : cross ? { href: '#home-history', label: es ? `Ver histórico de ${currency}` : `See ${currency} history` }
+    : { href: calculatorLink(fromBob, normalizedAmount), label: exchange.more };
+  const selectedSide = fromBob ? exchange.buy : exchange.sell;
+  const appliedRate = formatRate(fromBob ? quote.buy : quote.sell, currency);
+  const hasMovement = dollar && !quote.stale &&
+    [currentRate?.buy_change_24h, currentRate?.sell_change_24h].some(n => n != null && Number.isFinite(Number(n)));
   const rateDateModified = liveSeo.observedAt;
 
   // WebPage schema: authority, freshness, canonical (dateModified only when rate timestamp available)
@@ -136,6 +156,8 @@ function Home() {
   // Page-specific schema only — brand Organization/WebSite come from PageMeta
   const allStructuredData = [...brandSchemas, webPageSchema, breadcrumbSchema, faqSchema];
 
+  const schema = getExchangeRateSpecification(currentRate, language);
+  if (schema && !liveSeo.isStale) allStructuredData.push(schema);
   const live = liveBobParts(currentRate);
   
   return (
@@ -176,18 +198,28 @@ function Home() {
             </div>
           </div>
           <div className="bb-deck" data-dollar-comparison>
-            <div className="bb-market">
+            <div className="bb-market" data-market={quote.mode}>
               <div className="bb-landscape">
-                <span>USDT / BOB</span>
-                <small>{exchange.unit}</small>
-                <span className="sr-only">{language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}</span>
+                <span>{quote.unit} / BOB</span>
+                <small>{quote.heading}{hasMovement && ' · Δ 24 h'}</small>
+                {dollar && <span className="sr-only">{language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}</span>}
               </div>
-              <MobileHeroRates live={live} rate={currentRate} loading={rateLoading} error={rateError} language={language} />
-              {exchange.board && <div className="bb-board">
-                <span>{exchange.board}</span>
-                {exchange.gap && <span title={exchange.gapTitle}>{exchange.gapTitle} <b>{exchange.gap}</b></span>}
-              </div>}
-              {exchange.warning && <strong className="bb-warning">{exchange.warning}</strong>}
+              <HomeRateTabs language={language} mode={quote.mode} select={select} />
+              <div id="home-quote" role="tabpanel" aria-labelledby={`home-tab-${quote.mode}`} tabIndex={0}>
+                {dollar ? (
+                  <>
+                    <MobileHeroRates live={live} rate={currentRate} loading={rateLoading} error={rateError} language={language} />
+                    {exchange.board && <div className="bb-board">
+                      <span title={exchange.board}>{exchange.boardShort ?? exchange.board}</span>
+                      {exchange.gap && <span title={exchange.gapTitle}>{es ? 'Brecha' : 'P2P gap'} <b>{exchange.gap}</b></span>}
+                    </div>}
+                    {exchange.warning && <strong className="bb-warning">{exchange.warning}</strong>}
+                  </>
+                ) : (
+                  <HomeReference quote={quote} language={language} setFeeId={setFeeId} loading={rateLoading}
+                    mid={liveSeo.isStale || rateError ? null : midRate} />
+                )}
+              </div>
             </div>
             <div className="bb-convert google-anno-skip">
               <div className="bb-convert-title">
@@ -196,7 +228,7 @@ function Home() {
               </div>
               <div className="bb-fields grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <label htmlFor="home-quick-usd">
-                  <span>{exchange.input} · {fromBob ? 'BOB' : 'USDT'}</span>
+                  <span>{isCard ? (es ? 'Monto' : 'Amount') : exchange.input} · {fromBob ? 'BOB' : quote.unit}</span>
                   <input id="home-quick-usd" type="text" inputMode="decimal" autoComplete="off" maxLength={17}
                     value={amount} onChange={e => setAmount(e.target.value)}
                     aria-invalid={Boolean(amount && !normalizedAmount)} onFocus={e => e.target.select()} />
@@ -211,26 +243,33 @@ function Home() {
                   </svg>
                 </button>
                 <div className="bb-receive">
-                  <span id="home-receive">{exchange.output} · {fromBob ? 'USDT' : 'BOB'}</span>
+                  <span id="home-receive">{isCard ? (es ? 'Equivale' : 'Equivalent') : exchange.output} · {fromBob ? quote.unit : 'BOB'}</span>
                   <output htmlFor="home-quick-usd" aria-labelledby="home-receive" data-empty={!quickResult}>{quickResult ?? (needsRate ? exchange.noPrice : normalizedAmount ? exchange.tooSmall : exchange.missing)}</output>
                 </div>
               </div>
               <div className="bb-presets">
-                {exchange.presets?.map(preset => {
-                  const bob = preset.key === 'bob';
-                  const value = String(preset.amount);
-                  return <a key={preset.href} href={preset.href} aria-label={preset.label + (bob ? ' → USDT' : ' → BOB')}
-                    aria-current={bob === fromBob && Number(normalizedAmount) === Number(value) ? 'true' : undefined}
-                    onClick={e => {
-                      if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button !== 0 || needsRate) return;
-                      e.preventDefault();
-                      setAmount(value);
-                      setFromBob(bob);
-                    }}>{preset.label}</a>;
+                {[50, 100, 500, 1000].map(value => {
+                  const bob = value === 1000;
+                  const label = `${value} ${bob ? 'BOB' : currency}`;
+                  const active = bob === fromBob && Number(normalizedAmount) === value;
+                  const choose = () => { setAmount(String(value)); setFromBob(bob); };
+                  return isCard || cross
+                    ? <button key={value} type="button" aria-pressed={active} onClick={choose}>{label}</button>
+                    : <a key={value} href={calculatorLink(bob, value)}
+                      aria-label={label + (bob ? ` → ${quote.unit}` : ' → BOB')}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={e => {
+                        if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button !== 0) return;
+                        e.preventDefault();
+                        choose();
+                      }}>{label}</a>;
                 })}
               </div>
-              <p className="bb-hint">{quickResult && <b>{fromBob ? exchange.buy : exchange.sell} · {fromBob ? live.buyStr : live.sellStr} &nbsp;</b>}{exchange.hint}</p>
-              <a className="bb-primary" href={fullCalculator}>{exchange.more}<span aria-hidden>→</span></a>
+              <p className="bb-hint" aria-live="polite">
+                {quickResult && !isCard && <b>{showOfficial ? 'BCB' : selectedSide} · {appliedRate} &nbsp;</b>}
+                {dollar ? exchange.hint : quote.hint}
+              </p>
+              <a className="bb-primary" href={action.href}>{action.label}<span aria-hidden>→</span></a>
             </div>
           </div>
           <HomeMarketSummary language={language} />
@@ -297,9 +336,11 @@ function Home() {
         {/* Rates + buy CTA — first composition */}
         <div className="relative rounded-2xl px-1 py-4 sm:px-4 sm:py-6 -mx-1 sm:mx-0 bg-gradient-to-b from-sky-50/90 via-transparent to-transparent dark:from-sky-950/40 dark:via-transparent">
           <section>
-            <BlueRateCards showOfficial={showOfficial} setShowOfficial={setShowOfficial} showTimestampInCards={false} showCrossSourceBadge={false} />
-            <div className="mt-4 max-w-5xl mx-auto">
+            <div className="mt-4 max-w-5xl mx-auto scroll-mt-44" id="home-payment">
               <RateTrioStrip
+                compact
+                cardRate={cardRate}
+                cardUpdatedAt={cardUpdatedAt}
                 showOfficialReference={false}
                 buy={currentRate?.buy ?? currentRate?.buy_bob_per_usd}
                 sell={currentRate?.sell ?? currentRate?.sell_bob_per_usd}

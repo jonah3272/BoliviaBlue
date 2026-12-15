@@ -23,6 +23,8 @@ export function dollarComparison(rate, language, home, now = Date.now()) {
   }));
   return {
     warning: m.sources.stale ? (es ? 'Última lectura disponible, actualización pendiente.' : 'Last available reading, update pending.') : null,
+    boardShort: board && !m.official.stale
+      ? `BCB · ${m.officialValue} Bs/USD · ${m.official.official_source_date}` : null,
     label: home ? null : label, directions, board, gapPercent: m.gapPercent, gap: m.gapLabel, presets,
     back: home ? null : { href: es ? '/' : '/?lang=en', label: es ? 'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today' },
   };

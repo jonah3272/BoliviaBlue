@@ -64,22 +64,25 @@ function CurrencyCalculator({ presetRequest }) {
     CLP: null
   });
 
-  const applyPreset = useCallback((usd, bob) => {
+  const applyPreset = useCallback((usd, bob, official = false) => {
     if (usd && /^\d+(\.\d+)?$/.test(usd) && Number.isFinite(Number(usd))) {
       setSelectedCurrency('USD');
-      setUseOfficial(false);
+      setUseOfficial(official);
       setUsdAmount(usd);
       setConvertFromBOB(false);
     } else if (bob && /^\d+(\.\d+)?$/.test(bob) && Number.isFinite(Number(bob))) {
       setSelectedCurrency('USD');
-      setUseOfficial(false);
+      setUseOfficial(official);
       setBobAmount(bob);
       setConvertFromBOB(true);
     }
   }, []);
 
   useEffect(() => {
-    applyPreset(searchParams.get('usd'), searchParams.get('bob'));
+    const official = searchParams.get('rate') === 'official';
+    const usd = searchParams.get('usd');
+    const bob = searchParams.get('bob');
+    applyPreset(official && !usd && !bob ? '100' : usd, bob, official);
   }, [searchParams, applyPreset]);
 
   // A deliberate scenario click also applies when its URL is already active.

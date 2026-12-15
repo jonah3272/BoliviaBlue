@@ -92,7 +92,7 @@ test('homepage owns one comparison; the summary, QR/card/share flows and other s
  assert.equal((home.match(/<SourceObservationPanel/g)||[]).length,1);
  assert.ok(home.indexOf('<HomeMarketSummary')<home.indexOf('<SourceObservationPanel'));
  assert.ok(home.indexOf('<SourceObservationPanel')<home.indexOf('<RateTrioStrip'));
- for(const marker of ['<ShareRate compact','<BlueRateCards','<RateTrioStrip','showOfficialReference={false}','/comparar-qr-tarjeta']) assert.ok(home.includes(marker),marker);
+ for(const marker of ['<ShareRate compact','<HomeRateTabs','<RateTrioStrip','showOfficialReference={false}','/comparar-qr-tarjeta']) assert.ok(home.includes(marker),marker);
  for(const path of ['/bolivian-blue','/cuanto-esta-dolar-bolivia']) assert.doesNotMatch(renderDollarRateHtml(template,path,normalizeHomeRatePayload(rate),'en',now),/data-home-source-comparison/);
 });
 

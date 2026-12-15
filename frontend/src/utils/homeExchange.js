@@ -9,7 +9,7 @@ export function amountValue(raw) {
 
 export function estimatePurchase(bob, buy) {
   const amount = amountValue(bob);
-  if (!amount || !Number.isFinite(buy) || buy < 1) return null;
+  if (!amount || !Number.isFinite(buy) || buy <= 0) return null;
   const result = Number(amount) / buy;
   return result >= 0.00005 ? result.toFixed(4) : null;
 }

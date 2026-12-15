@@ -34,7 +34,10 @@ for (const language of ['es', 'en']) for (const state of ['ready', 'stale', 'una
 }
 test('one promoted source panel retains every detailed rate mode, disclosure and ad hook', () => {
   const home = readFileSync(new URL('../frontend/src/pages/Home.jsx', import.meta.url), 'utf8');
+  assert.equal((home.match(/<HomeRateTabs/g) || []).length, 1);
+  assert.doesNotMatch(home, /<BlueRateCards/);
+  assert.ok(home.indexOf('<HomeRateTabs') < home.indexOf('<MobileHeroRates'));
   assert.equal((home.match(/<AiCitationBlock/g) || []).length, 1);
-  for (const marker of ['<BlueRateCards', '<RateTrioStrip', '<RateBinanceCta', '<SourceObservationPanel', '<AdSenseAutoAds', 'useAdsenseReady();', 'USDT es un criptoactivo, no efectivo USD.', 'Podemos recibir una comisión']) assert.ok(home.includes(marker), marker);
+  for (const marker of ['<HomeRateTabs', '<RateTrioStrip', '<RateBinanceCta', '<SourceObservationPanel', '<AdSenseAutoAds', 'useAdsenseReady();', 'USDT es un criptoactivo, no efectivo USD.', 'Podemos recibir una comisión']) assert.ok(home.includes(marker), marker);
   assert.doesNotMatch(home, /Actualizado cada 15 min|Updated every 15 min/);
 });

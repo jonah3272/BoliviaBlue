@@ -1,5 +1,6 @@
 const { officialMetadata } = require('../../shared/officialProvenance.cjs');
 const { sourcePayload } = require('../../shared/rateProvenance.cjs');
+const { excludedP2P, excludedOfficial, maskExcludedOfficial } = require('../../shared/historicalQuality.cjs');
 const MAX_ROWS = 4000;
 const PAGE_SIZE = 1000;
 const COLUMNS = 't,buy,sell,mid,official_buy,official_sell,official_mid';
@@ -34,6 +35,7 @@ function exportOptions(query = {}, now = new Date()) {
 async function fetchHistoricalExport(supabase, options) {
   const collected = [];
   let offset = 0;
+  let excludedP2PCount = 0;
   while (collected.length <= options.limit) {
     let query = supabase.from('rates').select(`${COLUMNS},source_observation,official_observation`)
       .lte('t', options.requested_end).order('t', { ascending: false })
@@ -43,12 +45,18 @@ async function fetchHistoricalExport(supabase, options) {
     const { data, error } = await query;
     if (error) throw error;
     const page = data || [];
-    collected.push(...page.filter(isObservedRow));
+    for (const row of page) {
+      if (!isObservedRow(row)) continue;
+      if (excludedP2P(row)) { excludedP2PCount++; continue; }
+      collected.push(row);
+    }
     if (page.length < PAGE_SIZE) break;
     offset += page.length;
   }
   const truncated = collected.length > options.limit;
-  const points = collected.slice(0, options.limit).reverse().map(row => ({ ...row, ...sourcePayload(row), ...officialMetadata(row) }));
+  const selected = collected.slice(0, options.limit).reverse();
+  const maskedOfficialCount = selected.filter(excludedOfficial).length;
+  const points = selected.map(maskExcludedOfficial).map(row => ({ ...row, ...sourcePayload(row), ...officialMetadata(row) }));
   const recorded = points.filter(row => row.source_observation).length;
   return {
     range: options.range, count: points.length, points,
@@ -65,6 +73,8 @@ async function fetchHistoricalExport(supabase, options) {
       csv_provenance: 'not_included_use_json',
       official_provenance: 'per_row_in_json; legacy_values_unverified',
       excluded_interpolated_gap: true,
+      reviewed_p2p_rows_skipped_during_scan: excludedP2PCount,
+      reviewed_bcb_rows_masked: maskedOfficialCount,
       attribution: 'https://www.boliviablue.com/fuente-de-datos',
       generated_at: options.requested_end,
     },

@@ -226,3 +226,21 @@ it('shows the selected euro pair and keeps both reference tabs in dollars', asyn
     expect(document.querySelector('.bb-fields output')).toHaveTextContent('1191.50');
   } finally { mocks.rate = old; }
 });
+
+it('uses the same bank sides as the full calculator when official buy and sell differ', async () => {
+  const old = mocks.rate;
+  const t = new Date(Date.now() - 2000).toISOString();
+  mocks.rate = {
+    ...old, updated_at_iso: t, official_buy: 6.86, official_sell: 6.96, official_mid: 6.91,
+    official_observation: { version: 1, status: 'verified', source: 'bcb', source_url: 'https://www.bcb.gob.bo/',
+      buy: 6.86, sell: 6.96, mid: 6.91, observed_at: t, source_date: new Date(Date.parse(t) - 14400000).toISOString().slice(0,10) },
+  };
+  try {
+    await mount();
+    const deck = document.querySelector('.bb-deck');
+    fireEvent.click(within(deck).getByRole('tab', { name: 'Official' }));
+    expect(deck.querySelector('output')).toHaveTextContent('686.00');
+    fireEvent.click(deck.querySelector('.bb-presets a:last-child'));
+    expect(deck.querySelector('output').textContent).toBe((1000 / 6.96).toFixed(4));
+  } finally { mocks.rate = old; }
+});

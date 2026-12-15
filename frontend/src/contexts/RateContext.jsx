@@ -1,6 +1,7 @@
 import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { fetchBlueRate } from '../utils/api';
+import { siteDollarQuote, withQuoteBackup } from '../utils/quoteBackup';
 import { isStale } from '../utils/formatters';
 import logger from '../utils/logger';
 import { officialPayload } from '../utils/officialRate';
@@ -29,7 +30,7 @@ export function RateProvider({ children }) {
   const loadRate = useCallback(async () => {
     try {
       setError(null);
-      const data = checkedUpdate(await fetchBlueRate(), lastValidRef.current);
+      const data = checkedUpdate(await withQuoteBackup(fetchBlueRate, siteDollarQuote), lastValidRef.current);
 
       const official = officialPayload(data);
       const standardized = {

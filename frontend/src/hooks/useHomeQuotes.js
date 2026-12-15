@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { fetchCardRates } from '../utils/api';
+import { siteCardQuote, withQuoteBackup } from '../utils/quoteBackup';
 import { trackOfficialRateToggle, trackRateCardView, trackRateUpdate } from '../utils/analytics';
 import { homeQuote, cardBase } from '../utils/homeQuote';
 import useCardFee from './useCardFee';
 
-async function loadCardQuote() {
-  const row = await fetchCardRates().catch(() => null);
-  if (cardBase(row) && Number.isFinite(Date.parse(row.t))) return row;
-  // The first-party endpoint is also available when the browser cannot reach Supabase.
-  const response = await fetch('/api/card-rate', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error('Card quote unavailable');
-  const latest = await response.json();
-  if (!cardBase(latest) || !Number.isFinite(Date.parse(latest.t ?? latest.updated_at_iso))) throw new Error('Invalid card quote');
-  return { ...latest, t: latest.t ?? latest.updated_at_iso };
+function checkedCard(row) {
+  const t = row?.t ?? row?.updated_at_iso;
+  if (!cardBase(row) || !Number.isFinite(Date.parse(t)) || Date.parse(t) > Date.now() + 60000) {
+    throw new Error('Invalid card quote');
+  }
+  return { ...row, t };
+}
+
+function loadCardQuote() {
+  return withQuoteBackup(
+    async () => checkedCard(await fetchCardRates()),
+    async () => checkedCard(await siteCardQuote()),
+  );
 }
 
 export default function useHomeQuotes(rate, language) {

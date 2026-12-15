@@ -16,7 +16,7 @@
     "build:payment-embed": "vite build --config vite.payment-embed.config.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.81.1",
+    "@supabase/supabase-js": "2.120.0",
     "date-fns": "^3.0.0",
     "dotenv": "^16.4.5",
     "framer-motion": "^12.23.24",

@@ -83,7 +83,7 @@ describe('calculator P2P direction', () => {
   it('matches the homepage sell reference and both USDT trade directions before fees', async () => {
     mount(); await result('1197.00', '100');
     const home = readFileSync(path.join(repo, 'frontend/src/pages/Home.jsx'), 'utf8');
-    assert.match(home, /estimateSale\(normalizedAmount, quote\.sell\)/);
+    assert.match(home, /estimateSale\(normalizedAmount, quote\[side\]\)/);
     assert.equal(Number(bob().value), 100 * fixture.sell_bob_per_usd);
     click('USDT'); await result('1197.00', '100');
     change(bob(), '1201'); await result('1201', '100.0000');
@@ -112,6 +112,15 @@ describe('calculator P2P direction', () => {
     click('$500'); await result('5985.00', '500'); await historySize(2);
     change(bob(), '1201'); await result('1201', '100.0000'); await historySize(3);
     click('1,000 Bs'); await result('1000', '83.2639'); await historySize(4);
+  });
+  it('never shows the default USD input as the answer to a BOB handoff while quotes load', async () => {
+    let resolve;
+    rateResponse = () => new Promise(done => { resolve = done; });
+    mount('/calculadora?bob=1000&rate=official');
+    await result('1000', '');
+    assert.equal(history().length, 0);
+    await React.act(async () => resolve(fixture));
+    await result('1000', (1000 / fixture.official_sell).toFixed(4));
   });
   it('opens the official handoff with the chosen amount and returns to parallel on regular presets', async () => {
     mount('/calculadora?usd=50&rate=official'); await result('343.00', '50');

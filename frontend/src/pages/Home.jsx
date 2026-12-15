@@ -120,9 +120,11 @@ function Home() {
 
   const needsRate = !quote.available || quote.stale || (quote.mode === 'blue' && Boolean(rateError)) ||
     (dollar && (liveSeo.isStale || !liveSeo.observedAt));
+  // BCB quotes are from the bank's perspective, P2P quotes from the visitor's.
+  const side = fromBob !== showOfficial ? 'buy' : 'sell';
   const quickResult = needsRate ? null
-    : fromBob ? estimatePurchase(normalizedAmount, quote.buy)
-    : estimateSale(normalizedAmount, quote.sell);
+    : fromBob ? estimatePurchase(normalizedAmount, quote[side])
+    : estimateSale(normalizedAmount, quote[side]);
   const calculatorLink = (bob, value) => {
     const query = new URLSearchParams();
     if (value) query.set(bob ? 'bob' : 'usd', value);
@@ -134,7 +136,7 @@ function Home() {
     : cross ? { href: '#home-history', label: es ? `Ver histórico de ${currency}` : `See ${currency} history` }
     : { href: calculatorLink(fromBob, normalizedAmount), label: exchange.more };
   const selectedSide = fromBob ? exchange.buy : exchange.sell;
-  const appliedRate = formatRate(fromBob ? quote.buy : quote.sell, currency);
+  const appliedRate = formatRate(quote[side], currency);
   const hasMovement = dollar && !quote.stale &&
     [currentRate?.buy_change_24h, currentRate?.sell_change_24h].some(n => n != null && Number.isFinite(Number(n)));
   const rateDateModified = liveSeo.observedAt;

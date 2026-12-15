@@ -1,11 +1,26 @@
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
 /** Mobile FAB — scrolls to #price-alerts on Home / rate hubs */
-export default function RateAlertFab() {
+export default function RateAlertFab({ inline = false }) {
   const { language } = useLanguage();
   const es = language === 'es';
   const { pathname } = useLocation();
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    if (inline || pathname !== '/') return;
+    const checkPosition = () => setPastHero(window.scrollY > window.innerHeight * 0.85);
+    checkPosition();
+    window.addEventListener('scroll', checkPosition, { passive: true });
+    window.addEventListener('resize', checkPosition);
+    return () => {
+      window.removeEventListener('scroll', checkPosition);
+      window.removeEventListener('resize', checkPosition);
+    };
+  }, [inline, pathname]);
+  // Home keeps the shortcut in its heading until the converter scrolls away.
+  if (!inline && pathname === '/' && !pastHero) return null;
   const hasBuyCta = pathname.replace(/\/+$/, '') === '/comprar-dolares';
   const bottomClass = hasBuyCta
     ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--bb-buy-cta-height,4.75rem)+0.75rem+var(--bb-ad-reserved-bottom,0px))] sm:bottom-[calc(3.75rem+env(safe-area-inset-bottom)+var(--bb-ad-reserved-bottom,0px))]'
@@ -24,7 +39,7 @@ export default function RateAlertFab() {
     <button
       type="button"
       onClick={scrollToAlerts}
-      className={`${bottomClass} md:hidden fixed z-[35] right-4 flex h-12 w-12 items-center justify-center rounded-full bg-sky-500 text-white shadow-lg shadow-sky-500/30 touch-manipulation hover:bg-sky-400 active:scale-95 transition-transform`}
+      className={inline ? 'bb-alert md:hidden' : `${bottomClass} md:hidden fixed z-[35] right-4 flex h-12 w-12 items-center justify-center rounded-full bg-sky-500 text-white shadow-lg shadow-sky-500/30 touch-manipulation hover:bg-sky-400 active:scale-95 transition-transform`}
       aria-label={es ? 'Crear alerta de precio' : 'Set price alert'}
     >
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>

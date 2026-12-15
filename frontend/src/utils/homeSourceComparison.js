@@ -27,6 +27,7 @@ export function homeSourceComparison(rate, language = 'es', now = Date.now()) {
   const href = path => `${path}${es ? '' : '?lang=en'}`;
   return {
     sources, official, singleOfficial,
+    gapPercent: percent === null ? null : percent + '%',
     gapLabel: percent === null ? null : (es
       ? `Brecha del punto medio P2P frente al BCB: ${percent}% (USDT como referencia del USD).`
       : `P2P midpoint vs. BCB: ${percent}% (using USDT as a USD proxy).`),

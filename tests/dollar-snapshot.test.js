@@ -81,7 +81,7 @@ for (const route of durable.routes) for (const lang of ['es','en']) {
           assert.ok(doc.querySelector('time[datetime="'+row.t+'"]'));
           assert.match(doc.querySelector('tbody').textContent,/Binance P2P/);
           assert.match(doc.querySelector('[data-home-official-reference]').textContent,/11.90 Bs\/USD/);
-          assert.equal(doc.querySelectorAll('[data-dollar-comparison] a[href^="/calculadora?"]').length,4);
+          assert.equal(doc.querySelectorAll('[data-dollar-comparison] a:is([href^="/calculadora?usd="],[href^="/calculadora?bob="])').length,4);
           assert.doesNotMatch(body,/private|Cargando lectura|Compra —/);
           if (choice !== 'api') {
             assert.match(doc.querySelector('[data-dollar-comparison]').textContent,/actualización pendiente|update pending/);

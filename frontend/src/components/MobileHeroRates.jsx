@@ -1,3 +1,4 @@
+import { estimateSale } from '../utils/estimateSale.js';
 import { homeConversionCopy } from '../utils/homeConversionCopy';
 import { formatDateTime } from '../utils/formatters';
 
@@ -8,14 +9,14 @@ export default function MobileHeroRates({ live, rate, loading, error, language }
   const observed = formatDateTime(rate?.updated_at_iso, es ? 'es-BO' : 'en-US');
   const hasQuote = Boolean(live.buyStr && live.sellStr);
   const pending = !hasQuote && loading && !error;
-  const conversion = live.times(100);
+  const conversion = hasQuote ? estimateSale(100, rate?.buy_bob_per_usd ?? rate?.buy) ?? live.times(100) : null;
   const state = hasQuote ? (rate?.is_stale ? 'stale' : 'ready') : pending ? 'loading' : 'unavailable';
 
   return (
     <div data-mobile-hero-rates data-home-hero-rates data-state={state} aria-busy={pending}>
       <p data-home-rate-line className="mt-2 flex min-h-16 flex-col justify-center gap-x-1 text-2xl font-bold leading-8 tabular-nums text-gray-900 dark:text-white min-[400px]:min-h-8 min-[400px]:flex-row md:min-h-10 md:text-4xl md:leading-10">
-        <span>{es ? 'Compra' : 'Buy'} {live.buyStr || '—'}</span>{' '}
-        <span>· {es ? 'Venta' : 'Sell'} {live.sellStr || '—'}</span>
+        <span><small>{es ? 'Compra' : 'Buy'}</small> <strong data-live-buy>{live.buyStr || '—'}</strong></span>{' '}
+        <span><small>{es ? 'Venta' : 'Sell'}</small> <strong data-live-sell>{live.sellStr || '—'}</strong></span>
       </p>
       <p data-home-conversion className="mt-2 min-h-5 text-sm font-semibold leading-5 md:min-h-7 md:text-lg md:leading-7 text-gray-800 dark:text-gray-200">
         {conversionCopy.prefix} {conversion || '—'} Bs

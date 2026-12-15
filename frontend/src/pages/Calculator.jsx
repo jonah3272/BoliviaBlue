@@ -1,3 +1,4 @@
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import Header from '../components/Header';
 import BlueRateCards from '../components/BlueRateCards';
 import RateTrioStrip from '../components/RateTrioStrip';
@@ -192,6 +193,9 @@ function Calculator() {
             {page.heading}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">{page.introduction}</p>
+          <a className="inline-block text-sm font-semibold text-sky-700 dark:text-sky-300 underline" href={comparisonPaths[page.language]}>
+            {page.language === 'es' ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}
+          </a>
           {currentRate && (
             <p className="text-xs sm:text-sm font-mono text-gray-500 dark:text-gray-400 tabular-nums">
               {language === 'es' ? 'Blue hoy' : 'Blue today'}:{' '}

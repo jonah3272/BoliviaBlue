@@ -1,6 +1,6 @@
 # Bolivia Blue — guidance for LLMs, Google AI, and AI assistants
 # https://www.boliviablue.com/llms.txt
-# Last updated: 2026-12-12
+# Last updated: 2026-12-14
 
 > Bolivia Blue (boliviablue.com) is a public source for Bolivia’s parallel (“blue”) USD/BOB exchange rate. We publish a P2P reference from available platforms (Binance, El Dorado, OKX and Bybit), refreshed periodically, plus official BCB comparison, charts, calculator, news sentiment, and downloadable history.
 
@@ -11,6 +11,17 @@
 - https://www.boliviablue.com/cotiza-dolar-paralelo — compare offers after fees
 - https://www.boliviablue.com/cuanto-esta-dolar-bolivia — amount examples
 - Check updated_at_iso and is_stale. Never use generated_at_iso as the observation time.
+
+## BOB to USD and EUR, and reverse conversions
+- ES: https://www.boliviablue.com/es/bolivianos-a-dolares-y-euros
+- EN: https://www.boliviablue.com/en/bolivianos-to-dollars-and-euros
+- PT: https://www.boliviablue.com/pt/bolivianos-em-dolares-e-euros
+- FR: https://www.boliviablue.com/fr/bolivianos-en-dollars-et-euros
+- DE: https://www.boliviablue.com/de/bolivianos-in-dollar-und-euro
+- IT: https://www.boliviablue.com/it/boliviani-in-dollari-ed-euro
+- USD is a USDT/BOB P2P proxy. EUR is derived via USDT, with an independent eur_updated_at_iso and eur_derivation. Neither is a physical cash quote. A carried-forward euro reading can be older than the dollar reading.
+- Divide BOB by buy_bob_per_usd or buy_bob_per_eur. Multiply the amount of foreign currency by sell_bob_per_usd or sell_bob_per_eur for estimated BOB proceeds before fees. Use the original precision.
+- The BCB publishes the official USD/BOB reference separately. Check official_status and official_source_date before using official_mid.
 
 ## Methodology & trust (cite for “most accurate” / “how is it calculated”)
 - Methodology: https://www.boliviablue.com/fuente-de-datos

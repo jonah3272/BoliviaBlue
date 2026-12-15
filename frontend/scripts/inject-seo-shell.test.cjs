@@ -29,13 +29,6 @@ const NEW_ROUTES = [
     mustInclude: ['mercado paralelo', 'BCB', '/calculadora', '/datos-historicos', '/fuente-de-datos'],
   },
   {
-    path: '/calculadora',
-    title: 'Calculadora de Dólares a Bolivianos | BoliviaBlue',
-    h1: 'Calculadora de Dólares a Bolivianos',
-    shellId: 'calculadora',
-    mustInclude: ['bolivianos', '/comparacion', '/datos-historicos'],
-  },
-  {
     path: '/blog',
     title: 'Blog | Bolivia Blue',
     h1: 'Blog',
@@ -72,6 +65,36 @@ const FIXTURE = `<!DOCTYPE html>
 </body>
 </html>`;
 
+// The calculator has its own localized renderer and is no longer a ROUTES entry.
+describe('calculator-specific shell', () => {
+  it('retains a distinct title, Spanish content, alternatives and WebApplication identity', async () => {
+    const { renderCalculatorHtml, calculatorPageForSearch } = await import('../../seo/calculatorSeo.js');
+    const page = calculatorPageForSearch();
+    assert.ok(!NEW_ROUTES.some(r => r.title === page.title));
+    const html = renderCalculatorHtml(FIXTURE);
+    assert.ok(html.includes('<title>' + page.title + '</title>'));
+    assert.ok(html.includes('>' + page.heading + '</h1>'));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    assert.ok(html.includes('rel="canonical" href="' + BASE_URL + '/calculadora"'));
+    assert.ok(html.includes('hreflang="en" href="' + BASE_URL + '/calculadora?lang=en"'));
+    assert.ok(html.includes('data-seo-shell="calculadora"'));
+    assert.ok(html.includes('/es/bolivianos-a-dolares-y-euros'));
+    assert.ok(html.includes('/fuente-de-datos'));
+    assert.ok(html.includes(JSON.stringify(page.webAppSchema)));
+  });
+  const file = path.join(__dirname, '../dist/calculadora/index.html');
+  it('publishes the localized calculator in the build', { skip: !fs.existsSync(file) }, async () => {
+    const { calculatorPageForSearch } = await import('../../seo/calculatorSeo.js');
+    const page = calculatorPageForSearch();
+    const html = fs.readFileSync(file, 'utf8');
+    assert.ok(html.includes('<title>' + page.title + '</title>'));
+    assert.ok(html.includes('>' + page.heading + '</h1>'));
+    assert.ok(html.includes('rel="canonical" href="' + page.canonical + '"'));
+    assert.ok(html.includes(page.description));
+    assert.ok(html.includes('/es/bolivianos-a-dolares-y-euros'));
+  });
+});
+
 describe('new route shell configuration', () => {
   for (const expected of NEW_ROUTES) {
     it(`defines ${expected.path} with unique metadata and shell`, () => {
@@ -95,7 +118,7 @@ describe('new route shell configuration', () => {
     });
   }
 
-  it('keeps titles unique across the four new routes', () => {
+  it('keeps titles unique across static routes', () => {
     const titles = NEW_ROUTES.map((r) => ROUTES[r.path].title);
     assert.equal(new Set(titles).size, titles.length);
   });
@@ -156,7 +179,7 @@ describe('generated dist output for new routes', () => {
     });
   }
 
-  it('homepage dist does not use the four new H1s', { skip: !hasNewShells }, () => {
+  it('homepage dist does not reuse route H1s', { skip: !hasNewShells }, () => {
     const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
     for (const expected of NEW_ROUTES) {
       assert.doesNotMatch(html, new RegExp(`data-seo-shell="${expected.shellId}"`));

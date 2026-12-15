@@ -2,7 +2,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
-const { buildSitemapXml, PAGES, BLOG } = require('./_lib/sitemapXml');
+const { buildSitemapXml, PAGES, BLOG, englishPages } = require('./_lib/sitemapXml');
 
 function lastmodFor(xml, pagePath) {
   const entry = xml.split('<url>').find((part) => part.includes(`<loc>https://www.boliviablue.com${pagePath}</loc>`));
@@ -30,12 +30,14 @@ describe('sitemap xml', () => {
 
   it('uses only verified edit dates and includes the QR tool', () => {
     const xml = buildSitemapXml(new Date('2026-10-22T15:00:00Z'));
-    for (const path of ['/', '/dolar-blue-hoy', '/cotiza-dolar-paralelo', '/sol-a-boliviano', '/peso-argentino-a-boliviano', '/peso-chileno-a-boliviano']) {
+    for (const path of ['/dolar-blue-hoy', '/cotiza-dolar-paralelo', '/sol-a-boliviano', '/peso-argentino-a-boliviano', '/peso-chileno-a-boliviano']) {
       assert.equal(lastmodFor(xml, path), '2026-12-12');
     }
     assert.equal(lastmodFor(xml, '/comparar-qr-tarjeta'), '2026-10-22');
-    assert.equal(lastmodFor(xml, '/euro-a-boliviano'), undefined);
-    assert.equal((xml.match(/<loc>/g) || []).length, PAGES.length + BLOG.length + 1);
+    for (const path of ['/', '/euro-a-boliviano', '/?lang=en', '/euro-a-boliviano?lang=en']) {
+      assert.equal(lastmodFor(xml, path), '2026-12-14');
+    }
+    assert.equal((xml.match(/<loc>/g) || []).length, PAGES.length + BLOG.length + englishPages.size);
     assert.match(xml, /hreflang="en" href="https:\/\/www\.boliviablue\.com\/comparar-qr-tarjeta\?lang=en"/);
   });
 });

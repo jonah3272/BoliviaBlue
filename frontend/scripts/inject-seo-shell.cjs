@@ -912,6 +912,16 @@ async function main() {
     console.warn('[inject-seo-shell] Could not fetch live rate (using static meta):', err.message);
   }
 
+  const { snapshot, hasBoard, bestSnapshot } = require('../../shared/dollarSnapshot.cjs');
+  let saved = snapshot(dollarSnapshot?.homeSourceRate);
+  if (!hasBoard(saved) && process.env.VERCEL_ENV === 'production') {
+    const backup = await fetchJson(BASE_URL + '/api/historical-data?feature=dollar-snapshot');
+    saved = bestSnapshot([saved, backup]);
+    if (!hasBoard(saved)) throw new Error('Refusing to publish an empty dollar or BCB fallback');
+  }
+  // The static document may outlive its data. Only the edge can assert freshness.
+  if (saved) dollarSnapshot = normalizeHomeRatePayload({ ...saved, is_stale: true });
+
   const originalHtml = fs.readFileSync(indexPath, 'utf8');
 
   // 1) Home (/) – inject shell + static JSON-LD into root index
@@ -1098,9 +1108,12 @@ async function main() {
     fs.writeFileSync(file, renderTravelerGuideHtml(fs.readFileSync(file, 'utf8'), route, null).html, 'utf8');
   }
   const { renderDollarRateHtml } = await import('../../seo/dollarRateSeo.js');
+  const summary = process.env.VERCEL_ENV === 'production'
+    ? await fetchJson(BASE_URL + '/api/daily-report?view=home-summary', 3500).then(data => data?.report).catch(() => null)
+    : null;
   for (const route of Object.keys(DOLLAR_SEARCH_PAGES)) {
     const file = path.join(DIST, route === '/' ? 'index.html' : `${route.slice(1)}/index.html`);
-    fs.writeFileSync(file, renderDollarRateHtml(fs.readFileSync(file, 'utf8'), route, dollarSnapshot), 'utf8');
+    fs.writeFileSync(file, renderDollarRateHtml(fs.readFileSync(file, 'utf8'), route, dollarSnapshot, 'es', Date.now(), summary), 'utf8');
   }
 }
 

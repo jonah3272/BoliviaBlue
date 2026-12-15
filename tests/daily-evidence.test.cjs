@@ -21,3 +21,18 @@ test('renderer escapes correction notes and preserves the old revision link',()=
 module.exports={day,row};
 
 test('publication chart stays legible and keyboard-scrollable on narrow pages',()=>{const html=render.reportHtml(seed,'en');assert.match(html,/min-width:800px/);assert.match(html,/class="chart-scroll" tabindex="0" role="region"/);assert.match(html,/Scroll the chart to see the full day/);});
+
+test('closing observation, contributions and prior close come from the frozen report', () => {
+  for (const language of ['es', 'en']) {
+    const last = seed.day.eligible.at(-1);
+    const html = render.reportHtml(seed, language);
+    assert.ok(html.includes('id="corte-diario"'));
+    assert.ok(html.includes('datetime="' + last.t + '"'));
+    for (const p of last.platforms) assert.ok(html.includes(p.buy.toFixed(5)));
+    const cite = render.citation(seed, language);
+    assert.ok(cite.includes(last.sell.toFixed(5)));
+    assert.ok(cite.includes('23:40:26 (UTC−4)'));
+    assert.ok(cite.includes('0.000%'));
+    assert.ok(cite.includes(seed.sha256));
+  }
+});

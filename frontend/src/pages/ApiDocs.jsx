@@ -1,3 +1,4 @@
+import ReportLinks from '../components/ReportLinks';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -68,6 +69,7 @@ function ApiDocs() {
           </a>
         </div>
 
+        <ReportLinks language={language} />
         {/* Quick Start */}
         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 rounded-xl p-8 mb-8 border-2 border-blue-200 dark:border-blue-800">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">

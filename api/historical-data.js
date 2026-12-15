@@ -22,6 +22,21 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    // Read only. This fallback does not depend on live collectors, card prices,
+    // currency crosses or an in-memory cache surviving a function cold start.
+    if (req.query.feature === 'dollar-snapshot') {
+      const { bestSnapshot } = require('../shared/dollarSnapshot.cjs');
+      const { data, error } = await client().from('rates')
+        .select('t,buy,sell,source_observation,official_buy,official_sell,official_mid,official_observation')
+        .order('t', { ascending: false }).limit(32);
+      const saved = !error && bestSnapshot(data || []);
+      if (!saved) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(503).json({ error: 'No verified snapshot available' });
+      }
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
+      return res.status(200).json({ ...saved, is_stale: true });
+    }
     const options = exportOptions(req.query);
     const result = await fetchHistoricalExport(client(), options);
     const { metadata } = result;

@@ -14,11 +14,11 @@ export default function HomeMarketSummary({ language = 'es' }) {
     let active = true;
     Promise.resolve().then(() => fetch('/api/daily-report?view=home-summary', { signal: controller.signal }))
       .then(response => response.ok ? response.json() : Promise.reject(new Error('Summary unavailable')))
-      .then(payload => { if (active) setReport(payload.report || null); })
+      .then(payload => { if (active && homeMarketSummary(payload.report, language)) setReport(payload.report); })
       .catch(() => { /* Keep the dated immutable server snapshot, if present. */ })
       .finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
-  }, []);
+  }, [language]);
   const model = homeMarketSummary(report, language);
   if (!model) return null;
   return <section data-home-market-summary className="max-w-3xl mx-auto rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 space-y-2">

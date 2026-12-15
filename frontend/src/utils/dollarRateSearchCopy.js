@@ -81,7 +81,10 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   const analyticsTitle = `${baseTitle} | Bolivia Blue`;
   // Search engines may cache a snippet much longer than the quote remains valid.
   // Keep transient prices in the timestamped page answer, not its title.
-  const title = page === 'home'
+  const live = observedAt && Number.isFinite(now) && Date.parse(observedAt) <= now && !stale;
+  const title = page === 'home' && es && live
+    ? 'Dólar Blue y Paralelo en Bolivia Hoy | Cotización en Vivo'
+    : page === 'home'
     ? (es ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate')
     : page === 'dolar-blue-hoy'
       ? (es ? 'Dólar blue hoy en Bolivia | Gráfico y evolución' : 'Bolivia blue dollar today | Chart and price movements')
@@ -100,13 +103,15 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     ? (es ? 'Seguí la evolución del dólar blue en Bolivia. Revisá el gráfico, la hora de cada lectura P2P y los datos históricos de compra y venta.' : 'Track Bolivia’s blue dollar on the chart. Check observation times and compare historical P2P buy and sell rates.')
     : page === 'cotiza'
     ? (es ? 'Aprendé a comparar ofertas de USDT en bolivianos. Calculá cuánto pagás o recibís después de comisiones con un ejemplo paso a paso.' : 'Compare USDT offers in bolivianos with a worked example. Calculate how much you pay or receive after fees.')
+    : page === 'home' && es && live
+    ? 'Consultá el precio del dólar paralelo en Bolivia, compra y venta P2P, tipo de cambio oficial BCB, histórico y calculadora.'
     : page === 'home'
     ? (es ? 'Consultá el dólar paralelo en Bolivia hoy. Compará compra y venta P2P (USDT/BOB) con la referencia del BCB, convertí montos y revisá el gráfico histórico.' : 'Bolivia blue dollar: buy, sell and historical rates. Compare cash and card costs after fees. P2P USDT/BOB reference with observation times.')
     : (es ? 'Referencia P2P USDT/BOB del dólar blue en Bolivia: consultá compra, venta, hora de lectura y metodología. No es cotización de efectivo.' : 'Bolivia blue dollar P2P USDT/BOB reference: see buy and sell rates, observation time, and methodology. Not a cash quote.');
   let answer = `${quoteDescription} ${es
     ? 'USDT se usa como referencia del USD. Se intentan actualizaciones periódicas y puede haber demoras. Consultá la metodología y el historial; la composición de fuentes de esta lectura no está confirmada aquí.'
     : 'USDT is used as a USD proxy. Updates are attempted periodically and may be delayed. See the methodology and history; the source composition of this reading is not confirmed here.'}`;
-  if (page === 'home') {
+  if (page === 'home' || (['cotiza', 'dolar-blue-hoy'].includes(page) && sourceRate)) {
     // Validate the unrounded same-record values, not the two-decimal display pair.
     const sources = sourceObservationModel(sourceRate, now);
     const sameRecord = hasRates && sources.available && Date.parse(sources.observedAt) === Date.parse(observedAt)

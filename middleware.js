@@ -1,3 +1,4 @@
+import durable from './shared/dollarSnapshot.cjs';
 import { bolivianoRates, comparisonLanguage, renderComparison } from './seo/boliviano.js';
 import { renderPressStories } from './frontend/src/data/pressStories.js';
 import { renderQrCardHtml, renderSantaCruzHtml } from './seo/paymentToolsSeo.js';
@@ -93,7 +94,7 @@ export function escapeHtml(s) {
 
 /** Normalize /api/blue-rate JSON into validated display strings. */
 export function normalizeRates(rate, path = null) {
-  if (path === '/') return normalizeHomeRatePayload(rate);
+  if (durable.routes.includes(path)) return normalizeHomeRatePayload(rate);
   if (DOLLAR_SEARCH_PAGES[path] || TRAVELER_GUIDE_PATHS.has(path)) return normalizeDollarRatePayload(rate);
   if (!rate || typeof rate !== 'object') return null;
   const buy = fmt(rate.buy_bob_per_usd ?? rate.buy);
@@ -965,6 +966,30 @@ export default async function middleware(request) {
       if (rateRes.ok) rates = normalizeRates(await rateRes.json(), path);
     } catch { /* keep the existing snapshot on rate-service failure */ }
     const html = await htmlRes.text();
+    let recovery;
+    if (durable.routes.includes(path)) {
+      const embedded = durable.readSnapshot(html.match(/<script type="application\/json" id="bb-dollar-snapshot">([^<]*)<\/script>/i)?.[1]);
+      const live = durable.snapshot(rates?.homeSourceRate);
+      let stored;
+      if (!durable.hasBoard(live) || live.is_stale || Date.parse(live.updated_at_iso) < Date.parse(embedded?.updated_at_iso)) {
+        try {
+          const res = await fetch(new URL('/api/historical-data?feature=dollar-snapshot', url.origin), {
+            headers: { [SKIP_HEADER]: '1', Accept: 'application/json' }, signal: withTimeout(1500),
+          });
+          if (res.ok) stored = durable.snapshot(await res.json());
+        } catch { /* offline: a validated build snapshot is embedded in the document */ }
+      }
+      const best = durable.bestSnapshot([live, stored, embedded]);
+      if (best) {
+        const at = Date.parse(best.updated_at_iso);
+        recovery = at === Date.parse(live?.updated_at_iso) ? 'api'
+          : at === Date.parse(stored?.updated_at_iso) ? 'database' : 'build';
+        rates = normalizeHomeRatePayload({ ...best, is_stale: best.is_stale || recovery !== 'api' });
+      } else {
+        recovery = 'missing';
+        rates = null;
+      }
+    }
     const lang = url.searchParams.get('lang');
     let applied = applyLiveSeo(html, path, rates);
     if (!applied && lang !== 'en') return;
@@ -978,7 +1003,13 @@ export default async function middleware(request) {
     }
 
     if (path === '/') {
-      applied.html = renderDollarRateHtml(applied.html, path, applied.rates, lang === 'en' ? 'en' : 'es', Date.now(), await homeSummaryPromise);
+      let summary = await homeSummaryPromise;
+      if (!summary) {
+        try {
+          summary = JSON.parse(html.match(/id="home-market-summary-data">([^<]*)<\/script>/)?.[1] || 'null');
+        } catch { /* optional, dated report, independent of the live rate */ }
+      }
+      applied.html = renderDollarRateHtml(applied.html, path, applied.rates, lang === 'en' ? 'en' : 'es', Date.now(), summary);
     }
 
     const headers = new Headers(htmlRes.headers);
@@ -998,7 +1029,9 @@ export default async function middleware(request) {
     headers.set('x-bb-live-seo', applied.live ? '1' : '0');
     headers.delete('content-length');
 
-    return new Response(applied.html, { status: 200, headers });
+    if (recovery) headers.set('x-bb-snapshot', recovery);
+    if (recovery === 'missing') headers.set('retry-after', '60');
+    return new Response(applied.html, { status: recovery === 'missing' ? 503 : 200, headers });
   } catch {
     // Timeout, network, or unexpected errors: serve static shell unchanged.
     return;

@@ -12,13 +12,16 @@ export function getCalculatorPage(language = 'es') {
     ? 'Dólares a bolivianos: calculadora USD/BOB | Bolivia Blue'
     : 'Dollars to bolivianos: USD/BOB calculator | Bolivia Blue';
   const description = es
-    ? 'Convertí dólares a bolivianos y bolivianos a dólares. Compará la referencia P2P y el tipo oficial, con ejemplos y explicación de compra y venta.'
-    : 'Convert dollars to bolivianos and bolivianos to dollars. Compare the P2P reference and official rate, with examples and an explanation of buy and sell rates.';
+    ? '¿Cuántos bolivianos recibís por 15, 30 o 100 dólares? Convertí cualquier monto en USD o Bs y compará el dólar P2P con la referencia oficial del BCB.'
+    : 'How many bolivianos will you get for $15, $30 or $100? Convert USD to BOB or BOB to USD and compare Bolivia’s P2P and official rates.';
   const heading = es ? 'Calculadora de dólares a bolivianos' : 'Dollars to bolivianos calculator';
   const canonical = BASE + local(PATH);
   const presets = [
+    ['usd', '2.99', es ? '2,99 dólares a bolivianos' : '2.99 dollars to bolivianos'],
     ['usd', '15', es ? '15 dólares a bolivianos' : '15 dollars to bolivianos'],
+    ['usd', '30', es ? '30 dólares a bolivianos' : '30 dollars to bolivianos'],
     ['usd', '100', es ? '100 dólares a bolivianos' : '100 dollars to bolivianos'],
+    ['usd', '900', es ? '900 dólares a bolivianos' : '900 dollars to bolivianos'],
     ['usd', '1000', es ? '1.000 dólares a bolivianos' : '1,000 dollars to bolivianos'],
     ['usd', '10000', es ? '10.000 dólares a bolivianos' : '10,000 dollars to bolivianos'],
     ['bob', '5000', es ? '5.000 bolivianos a dólares' : '5,000 bolivianos to dollars'],

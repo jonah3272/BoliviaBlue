@@ -63,7 +63,12 @@ for (const language of ['es', 'en']) describe(`Bolivian Blue (${language})`, () 
     fetchBlueRate.mockResolvedValue(input);
     const { container } = render(<MemoryRouter initialEntries={[`/bolivian-blue${language === 'en' ? '?lang=en' : ''}`]}><BolivianBlue /></MemoryRouter>);
     await waitFor(() => expect(document.title).toBe(model.title));
-    await waitFor(() => expect(screen.getAllByText(model.answer)).toHaveLength(3));
+    // The citation and the article each render one copy. The FAQ lives in JSON-LD.
+    await waitFor(() => expect(screen.getAllByText(model.answer)).toHaveLength(2));
+    expect(container.querySelector('article').textContent).toContain(model.answer);
+    const faq = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+      .map(node => JSON.parse(node.textContent)).find(schema => schema['@type'] === 'FAQPage');
+    expect(faq.mainEntity[0].acceptedAnswer.text).toBe(model.answer);
     await waitFor(() => expect(container.querySelector('.skeleton')).toBeNull());
     assertHead(model, language);
     expect(document.head.querySelector('script[type="application/ld+json"]')?.textContent).not.toContain('ExchangeRateSpecification');

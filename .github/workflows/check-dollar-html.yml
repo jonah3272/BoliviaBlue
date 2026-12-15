@@ -1,0 +1,19 @@
+name: Check public dollar quotes
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-html:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check six public documents without JavaScript
+        run: |
+          set -o pipefail
+          node scripts/check-dollar-html.cjs | tee -a "$GITHUB_STEP_SUMMARY"

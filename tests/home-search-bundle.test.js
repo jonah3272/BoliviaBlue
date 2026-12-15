@@ -12,7 +12,7 @@ const html = '<html><head><title>Old</title><meta name="description" content="Ol
 for (const language of ['es','en']) {
   test(`homepage identity and same-record evidence: ${language}`, () => {
     const m = buildLiveRateSeoMeta({...normalizeDollarRatePayload(rate), page: 'home', language, now});
-    assert.equal(m.title, language === 'es' ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate');
+    assert.equal(m.title, language === 'es' ? 'Dólar Blue y Paralelo en Bolivia Hoy | Cotización en Vivo' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate');
     assert.doesNotMatch(m.title + m.description, /10\.13|10\.38/);
     assert.match(m.answer, /Binance P2P/);
     assert.match(m.answer, /10\.13/);
@@ -31,6 +31,7 @@ for (const language of ['es','en']) {
     assert.match(stale.answer, /desactualizada|stale/);
     assert.match(stale.answer, /Binance P2P/);
     assert.equal(stale.observedAt,time);
+    assert.doesNotMatch(stale.title,/en vivo/i);
     const unknown = buildLiveRateSeoMeta({...normalizeDollarRatePayload({...rate,updatedAt:null}),page:'home',language,now});
     assert.match(unknown.answer,/Hora de lectura no disponible|Observation time unavailable/);
     assert.doesNotMatch(unknown.answer,/Binance P2P/);

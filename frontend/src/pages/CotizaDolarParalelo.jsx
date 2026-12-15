@@ -1,6 +1,6 @@
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
 import DollarGuide from '../components/DollarGuide';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -9,7 +9,9 @@ import Navigation from '../components/Navigation';
 import BlueRateCards from '../components/BlueRateCards';
 import BinanceBanner from '../components/BinanceBanner';
 import { Link } from 'react-router-dom';
-import { fetchBlueRate } from '../utils/api';
+import { useRate } from '../contexts/RateContext';
+import DollarComparison from '../components/DollarComparison';
+import SourceObservationPanel from '../components/SourceObservationPanel';
 import { lazy, Suspense } from 'react';
 const BlueChart = lazy(() => import('../components/BlueChart'));
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -24,21 +26,7 @@ function CotizaDolarParalelo() {
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
   const [showOfficial, setShowOfficial] = useState(false);
-  const [currentRate, setCurrentRate] = useState(null);
-  useEffect(() => {
-    const loadRate = async () => {
-      try {
-        const data = await fetchBlueRate();
-        setCurrentRate(data);
-      } catch (err) {
-        console.error('Error loading rate:', err);
-      }
-    };
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
-
+  const { rateData: currentRate, error, isLoading } = useRate();
   const liveSeo = buildLiveRateSeoMeta({ ...normalizeDollarRatePayload(currentRate), language, page: 'cotiza' });
 
   return (
@@ -70,6 +58,8 @@ function CotizaDolarParalelo() {
           {language === 'es' ? 'Cómo cotizar el dólar paralelo en Bolivia' : 'How to compare parallel dollar quotes in Bolivia'}
         </h1>
         <p className="max-w-3xl mx-auto text-gray-700 dark:text-gray-300">{liveSeo.answer}</p>
+        <DollarComparison rate={currentRate} language={language} />
+        <SourceObservationPanel homepage rate={currentRate} language={language} loading={isLoading} error={error} />
         <DollarGuide page="cotiza" language={language} />
 
         {/* Rate Cards */}

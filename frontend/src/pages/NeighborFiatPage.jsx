@@ -7,11 +7,11 @@ import Footer from '../components/Footer';
 import PageMeta from '../components/PageMeta';
 import Navigation from '../components/Navigation';
 import BinanceBanner from '../components/BinanceBanner';
-import CurrencyRateSnapshot, { CurrencyConversionList } from '../components/CurrencyRateSnapshot';
+import CurrencyRateSnapshot from '../components/CurrencyRateSnapshot';
 import { fetchBlueHistory } from '../utils/api';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
-import { buildLiveRateSeoMeta } from '../utils/seoRateMeta';
+import { neighborQuote } from '../utils/neighborQuote.js';
 import { formatRate, formatCopThousand } from '../utils/formatters';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { NEIGHBOR_FIAT_LIST } from '../config/neighborFiats';
@@ -47,7 +47,8 @@ export default function NeighborFiatPage({ config }) {
   const [convertAmt, setConvertAmt] = useState(config.defaultConvert);
   const [weekHistory, setWeekHistory] = useState(null);
 
-  const observedIso = currentRate?.[config.updatedField] || currentRate?.updated_at_iso || null;
+  const liveSeo = neighborQuote(config, currentRate, language);
+  const observedIso = liveSeo.observedAt;
   const lastUpdated = observedIso && !Number.isNaN(Date.parse(observedIso)) ? new Date(observedIso) : null;
 
   useEffect(() => {
@@ -73,23 +74,14 @@ export default function NeighborFiatPage({ config }) {
     };
   }, [config.code, config.defaultConvert]);
 
-  const buy = Number(currentRate?.[config.buyField]);
-  const sell = Number(currentRate?.[config.sellField]);
-  const hasBuy = Number.isFinite(buy) && buy > 0;
-  const hasSell = Number.isFinite(sell) && sell > 0;
+  const { buy, sell } = liveSeo;
+  const hasBuy = liveSeo.available;
+  const hasSell = liveSeo.available;
   const decimals = config.thousandScale ? 4 : 2;
   const buyStr = hasBuy ? formatRate(buy, config.code) : null;
   const sellStr = hasSell ? formatRate(sell, config.code) : null;
   const thousandBuy = hasBuy && config.thousandScale ? formatCopThousand(buy) : null;
   const thousandSell = hasSell && config.thousandScale ? formatCopThousand(sell) : null;
-
-  const liveSeo = buildLiveRateSeoMeta({
-    buy: config.thousandScale ? (hasBuy ? buy * 1000 : null) : (hasBuy ? buy : null),
-    sell: config.thousandScale ? (hasSell ? sell * 1000 : null) : (hasSell ? sell : null),
-    updatedAt: observedIso,
-    language,
-    page: config.seoPage,
-  });
 
   const derivation = currentRate?.[config.derivationField] || 'p2p-usdt';
   const derivationText = derivationCopy(derivation, language, config.spotSymbol);
@@ -226,15 +218,11 @@ export default function NeighborFiatPage({ config }) {
               : <>Reading: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('en-US', { timeZone: 'America/La_Paz', dateStyle: 'long', timeStyle: 'short' })}</time> (Bolivia time)</>)
             : '\u00a0'}
         </p>
-        {currentRate?.is_stale && (
-          <p className="text-center text-sm text-amber-700 dark:text-amber-300 mb-2">
-            {language === 'es'
-              ? 'Mostramos la última lectura válida; la fuente no respondió ahora.'
-              : 'Showing the last valid reading; the upstream source did not respond just now.'}
-          </p>
+        {!isRateLoading && liveSeo.status && (
+          <p className="text-center text-sm text-amber-700 dark:text-amber-300 mb-2">{liveSeo.status}</p>
         )}
         <p className="text-center text-sm text-gray-600 dark:text-gray-400 max-w-xl mx-auto mb-3">
-          {derivationText}{' '}
+          {hasBuy ? derivationText : liveSeo.description}{' '}
           <Link to="/fuente-de-datos" className="text-blue-600 dark:text-blue-400 font-medium hover:underline">
             {language === 'es' ? 'Metodología' : 'Methodology'}
           </Link>
@@ -247,14 +235,15 @@ export default function NeighborFiatPage({ config }) {
             <input
               id={inputId}
               type="number"
+              step="any"
               min="0"
               inputMode="decimal"
               value={convertAmt}
               onChange={(e) => setConvertAmt(e.target.value)}
-              className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
+              className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
             />
             <div className="flex items-center px-3 rounded-lg bg-gray-50 dark:bg-gray-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] min-w-[7.5rem] justify-end">
-              {Number.isFinite(Number(convertAmt)) && hasBuy
+              {Number(convertAmt) > 0 && Number.isFinite(Number(convertAmt) * buy) && hasBuy
                 ? `${(Number(convertAmt) * buy).toFixed(2)} Bs`
                 : '—'}
             </div>
@@ -272,7 +261,7 @@ export default function NeighborFiatPage({ config }) {
         <CurrencyRateSnapshot
           language={language}
           accent={config.accent}
-          title={language === 'es' ? config.snapshotTitleEs : config.snapshotTitleEn}
+          title={liveSeo.stale ? liveSeo.status : liveSeo.heading}
           cards={cards}
           isLoading={isRateLoading}
           errorMessage={rateError
@@ -298,7 +287,7 @@ export default function NeighborFiatPage({ config }) {
                 {language === 'es' ? config.sectionTitleEs : config.sectionTitleEn}
               </h2>
               <p className="text-gray-700 dark:text-gray-300 mb-4">
-                {language === 'es' ? config.introEs(buyStr, thousandBuy) : config.introEn(buyStr, thousandBuy)}
+                {liveSeo.stale || !hasBuy ? liveSeo.description : language === 'es' ? config.introEs(buyStr, thousandBuy) : config.introEn(buyStr, thousandBuy)}
               </p>
               <p className="text-gray-700 dark:text-gray-300 mb-6">
                 {language === 'es' ? config.usefulEs : config.usefulEn}{' '}
@@ -312,12 +301,29 @@ export default function NeighborFiatPage({ config }) {
                   ? `Conversiones comunes: ${config.crumbEs.toLowerCase()}`
                   : `Common conversions: ${config.crumbEn.toLowerCase()}`}
               </h3>
-              <CurrencyConversionList
-                fromCode={config.code}
-                rate={hasBuy ? buy : null}
-                amounts={config.convertAmounts}
-                isLoading={isRateLoading}
-              />
+              {liveSeo.available ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm tabular-nums">
+                    <caption>{language === 'es' ? 'Referencia vía USDT antes de comisiones' : 'USDT cross rate before fees'}</caption>
+                    <thead>
+                      <tr>
+                        <th>{config.code}</th>
+                        <th>{language === 'es' ? 'Costo de compra' : 'Cost to buy'} (Bs)</th>
+                        <th>{language === 'es' ? 'Ingreso por venta' : 'Sale proceeds'} (Bs)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {config.convertAmounts.map(amount => (
+                        <tr key={amount}>
+                          <th scope="row">{amount.toLocaleString(language === 'es' ? 'es-BO' : 'en-US')}</th>
+                          <td>{(amount * buy).toFixed(2)}</td>
+                          <td>{(amount * sell).toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p>{isRateLoading ? '…' : liveSeo.status}</p>}
               {weekText && (
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{weekText}</p>
               )}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchBlueRate } from '../utils/api';
+import { siteDollarQuote, withQuoteBackup } from '../utils/quoteBackup';
 import { useLanguage } from '../contexts/LanguageContext';
 import { trackCalculatorUsage, trackCalculatorCurrencySwitch, trackCalculatorSwap } from '../utils/analytics';
 import { trackCalculatorUsed } from '../utils/analyticsEvents';
@@ -64,22 +65,25 @@ function CurrencyCalculator({ presetRequest }) {
     CLP: null
   });
 
-  const applyPreset = useCallback((usd, bob) => {
+  const applyPreset = useCallback((usd, bob, official = false) => {
     if (usd && /^\d+(\.\d+)?$/.test(usd) && Number.isFinite(Number(usd))) {
       setSelectedCurrency('USD');
-      setUseOfficial(false);
+      setUseOfficial(official);
       setUsdAmount(usd);
       setConvertFromBOB(false);
     } else if (bob && /^\d+(\.\d+)?$/.test(bob) && Number.isFinite(Number(bob))) {
       setSelectedCurrency('USD');
-      setUseOfficial(false);
+      setUseOfficial(official);
       setBobAmount(bob);
       setConvertFromBOB(true);
     }
   }, []);
 
   useEffect(() => {
-    applyPreset(searchParams.get('usd'), searchParams.get('bob'));
+    const official = searchParams.get('rate') === 'official';
+    const usd = searchParams.get('usd');
+    const bob = searchParams.get('bob');
+    applyPreset(official && !usd && !bob ? '100' : usd, bob, official);
   }, [searchParams, applyPreset]);
 
   // A deliberate scenario click also applies when its URL is already active.
@@ -105,7 +109,7 @@ function CurrencyCalculator({ presetRequest }) {
 
   const loadRates = async () => {
     try {
-      const data = await fetchBlueRate();
+      const data = await withQuoteBackup(fetchBlueRate, siteDollarQuote);
       setRateData(data);
       setLoadError(false);
       const usdBuy = Number(data.buy_bob_per_usd ?? data.buy);
@@ -404,7 +408,7 @@ function CurrencyCalculator({ presetRequest }) {
                       value={bobAmount}
                       onChange={handleBobChange}
                       className="w-full px-4 py-3.5 pr-12 text-2xl font-mono font-bold tabular-nums bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 text-gray-900 dark:text-white"
-                      placeholder="100.00"
+                      placeholder={convertFromBOB ? '100.00' : '—'}
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                       Bs.
@@ -434,10 +438,10 @@ function CurrencyCalculator({ presetRequest }) {
                       type="text"
                       inputMode="decimal"
                       id="calculator-foreign"
-                      value={usdAmount}
+                      value={convertFromBOB && !rateData ? '' : usdAmount}
                       onChange={handleUsdChange}
                       className="w-full px-4 py-3.5 pr-12 text-2xl font-mono font-bold tabular-nums bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 text-gray-900 dark:text-white"
-                      placeholder="0.00"
+                      placeholder={convertFromBOB ? '—' : '0.00'}
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                       {currencies[selectedCurrency].symbol}

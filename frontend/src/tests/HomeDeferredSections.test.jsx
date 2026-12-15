@@ -5,7 +5,7 @@ import Home from '../pages/Home';
 import { usePageTracking } from '../hooks/usePageTracking';
 
 const mocks = vi.hoisted(() => ({
-  language: 'en', t: key => key, chart: vi.fn(), sentiment: vi.fn(), news: vi.fn(), tweets: vi.fn(),
+  currency: 'USD', language: 'en', t: key => key, chart: vi.fn(), sentiment: vi.fn(), news: vi.fn(), tweets: vi.fn(),
   rate: { buy: 11.85, sell: 12.05, updated_at_iso: '2026-10-12T16:30:00Z' },
 }));
 vi.mock('../contexts/LanguageContext', () => ({ useLanguage: () => ({ language: mocks.language, t: mocks.t }) }));
@@ -24,19 +24,21 @@ vi.mock('../components/SocialShare', () => ({ default: () => null }));
 vi.mock('../components/MobileMoneyActions', () => ({ default: () => null }));
 vi.mock('../components/FinancialOfferCard', () => ({ FinancialOfferButton: ({ children }) => <button>{children}</button> }));
 vi.mock('../components/SourceObservationPanel', () => ({ default: () => <p>Source observation</p> }));
-vi.mock('../components/BlueRateCards', () => ({ default: ({ setShowOfficial }) => <button onClick={() => setShowOfficial(true)}>Show official rates</button> }));
+vi.mock('../contexts/CurrencyContext', () => ({ useCurrency: () => ({ currency: mocks.currency }) }));
+vi.mock('../utils/api', () => ({ fetchCardRates: async () => ({ t: new Date().toISOString(), source: 'wise-mid', visa_bob_per_usd: 11.915 }) }));
 vi.mock('../components/BlueChart', () => ({ default: ({ showOfficial }) => { mocks.chart(); return <p>Chart official: {String(showOfficial)}</p>; } }));
 vi.mock('../components/SentimentNewsCard', () => ({ default: () => { mocks.sentiment(); return <p>Sentiment loaded</p>; } }));
 vi.mock('../components/NewsFeed', () => ({ default: () => { mocks.news(); return <p>News loaded</p>; } }));
 vi.mock('../components/TweetsFeed', () => ({ default: () => { mocks.tweets(); return <p>X archive loaded</p>; } }));
 vi.mock('../components/RateAlertForm', () => ({ default: () => <p>Price alerts loaded</p> }));
 vi.mock('../utils/adsenseLoader', () => ({ blockAdsOnThisPage: vi.fn() }));
-vi.mock('../utils/analytics', () => ({ trackPageView: vi.fn(), initScrollDepthTracking: vi.fn(), initTimeOnPageTracking: vi.fn() }));
+vi.mock('../utils/analytics', () => ({ trackOfficialRateToggle: vi.fn(), trackRateCardView: vi.fn(), trackRateUpdate: vi.fn(), trackPageView: vi.fn(), initScrollDepthTracking: vi.fn(), initTimeOnPageTracking: vi.fn() }));
 
 let observers;
 beforeEach(() => {
   observers = [];
   mocks.language = 'en';
+  mocks.currency = 'USD';
   vi.clearAllMocks();
   window.history.replaceState({}, '', '/');
   vi.stubGlobal('IntersectionObserver', class {
@@ -65,7 +67,7 @@ for (const language of ['es', 'en']) it(`${language}: initial quote, source and 
 
 it('honors the latest official-rate choice when the chart comes into view', async () => {
   await mount();
-  fireEvent.click(screen.getByRole('button', { name: 'Show official rates' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Official' }));
   await act(async () => observers.find(o => o.node.id === 'home-history').callback([{ isIntersecting: true }]));
   expect(screen.getByText('Chart official: true')).toBeInTheDocument();
   expect(mocks.sentiment).not.toHaveBeenCalled();
@@ -165,4 +167,80 @@ it('expands and scrolls same-page router hash navigation, including a repeated v
   expect(document.querySelector('#home-news-panel')).toHaveClass('block');
   expect(target.scrollIntoView).toHaveBeenCalledTimes(2);
   expect(language).toHaveFocus();
+});
+
+for (const language of ['es', 'en']) it(language + ' switches one hero and calculator together without losing input or fees', async () => {
+  const old = mocks.rate;
+  const t = new Date(Date.now() - 2000).toISOString();
+  mocks.rate = {
+    ...old, updated_at_iso: t, official_buy: 11.87, official_sell: 11.87, official_mid: 11.87,
+    official_observation: { version: 1, status: 'verified', source: 'bcb', source_url: 'https://www.bcb.gob.bo/',
+      buy: 11.87, sell: 11.87, mid: 11.87, observed_at: t, source_date: new Date(Date.parse(t) - 14400000).toISOString().slice(0,10) },
+  };
+  mocks.language = language;
+  try {
+    await mount();
+    const deck = document.querySelector('.bb-deck');
+    expect(document.querySelectorAll('[data-rate-mode-tabs]')).toHaveLength(1);
+    const tabs = within(deck).getAllByRole('tab');
+    expect(tabs.map(el => el.textContent)).toEqual(language === 'es' ? ['Paralelo','Oficial','Tarjeta'] : ['Parallel','Official','Card']);
+    const input = deck.querySelector('input');
+    const output = deck.querySelector('output');
+    fireEvent.change(input,{ target: { value:'50' } });
+    expect(output).toHaveTextContent('602.50');
+    fireEvent.keyDown(tabs[0],{ key:'ArrowRight' });
+    expect(tabs[1]).toHaveFocus();
+    expect(output).toHaveTextContent('593.50');
+    expect(deck.querySelector('.bb-primary').href).toContain('usd=50&rate=official');
+    fireEvent.keyDown(tabs[1],{ key:'End' });
+    expect(tabs[2]).toHaveFocus();
+    expect(output).toHaveTextContent('595.75');
+    expect(deck.querySelector('#home-quote')).toHaveTextContent('Wise');
+    fireEvent.click(within(deck).getByRole('button',{ name:'3%' }));
+    const amount = (Math.round(11.915 / 1.03 * 10000) / 10000 * 50).toFixed(2);
+    expect(output.textContent).toBe(amount);
+    fireEvent.keyDown(tabs[2],{key:'Home'});
+    expect(tabs[0]).toHaveFocus();
+    expect(output.textContent).toBe('602.50');
+    act(() => window.dispatchEvent(new CustomEvent('bolivia-blue:set-rate-mode',{detail:'card'})));
+    expect(input.value).toBe('50');
+    expect(output.textContent).toBe(amount);
+  } finally { mocks.rate = old; }
+});
+
+it('shows the selected euro pair and keeps both reference tabs in dollars', async () => {
+  const old = mocks.rate;
+  mocks.currency = 'EUR';
+  mocks.rate = { ...old, updated_at_iso:new Date().toISOString(), buy_bob_per_eur:12.71, sell_bob_per_eur:12.61 };
+  try {
+    await mount();
+    const market = document.querySelector('.bb-market');
+    expect(market).toHaveTextContent('EUR / BOB');
+    expect(document.querySelector('.bb-fields output')).toHaveTextContent('1261.00');
+    fireEvent.click(within(market).getByRole('tab',{ name:'Official' }));
+    expect(market).toHaveTextContent('USD / BOB');
+    expect(market).not.toHaveTextContent('12.71');
+    expect(document.querySelector('.bb-fields output')).toHaveTextContent('No current quote');
+    fireEvent.click(within(market).getByRole('tab',{ name:'Card' }));
+    expect(market).toHaveTextContent('USD / BOB');
+    expect(document.querySelector('.bb-fields output')).toHaveTextContent('1191.50');
+  } finally { mocks.rate = old; }
+});
+
+it('uses the same bank sides as the full calculator when official buy and sell differ', async () => {
+  const old = mocks.rate;
+  const t = new Date(Date.now() - 2000).toISOString();
+  mocks.rate = {
+    ...old, updated_at_iso: t, official_buy: 6.86, official_sell: 6.96, official_mid: 6.91,
+    official_observation: { version: 1, status: 'verified', source: 'bcb', source_url: 'https://www.bcb.gob.bo/',
+      buy: 6.86, sell: 6.96, mid: 6.91, observed_at: t, source_date: new Date(Date.parse(t) - 14400000).toISOString().slice(0,10) },
+  };
+  try {
+    await mount();
+    const deck = document.querySelector('.bb-deck');
+    fireEvent.click(within(deck).getByRole('tab', { name: 'Official' }));
+    expect(deck.querySelector('output')).toHaveTextContent('686.00');
+    fireEvent.click(deck.querySelector('.bb-presets a:last-child'));
+    expect(deck.querySelector('output').textContent).toBe((1000 / 6.96).toFixed(4));
+  } finally { mocks.rate = old; }
 });

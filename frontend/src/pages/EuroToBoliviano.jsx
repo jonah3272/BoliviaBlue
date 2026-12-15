@@ -1,3 +1,5 @@
+import { euroRateModel, euroExamples } from '../utils/euroRateModel.js';
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useRate } from '../contexts/RateContext';
@@ -5,7 +7,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PageMeta from '../components/PageMeta';
 import Navigation from '../components/Navigation';
-import CurrencyRateSnapshot, { CurrencyConversionList } from '../components/CurrencyRateSnapshot';
+import CurrencyRateSnapshot from '../components/CurrencyRateSnapshot';
 import { Link } from 'react-router-dom';
 import { fetchBlueHistory } from '../utils/api';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -61,7 +63,9 @@ function EuroToBoliviano() {
   const [convertEur, setConvertEur] = useState('100');
   const [weekHistory, setWeekHistory] = useState(null);
 
-  const observedIso = currentRate?.eur_updated_at_iso || currentRate?.updated_at_iso || null;
+  const model = euroRateModel(currentRate);
+  const examples = euroExamples(currentRate, model, language);
+  const observedIso = model.observedAt;
   const lastUpdated = observedIso && !Number.isNaN(Date.parse(observedIso)) ? new Date(observedIso) : null;
 
   useEffect(() => {
@@ -85,16 +89,16 @@ function EuroToBoliviano() {
     };
   }, []);
 
-  const buy = currentRate?.buy_bob_per_eur;
-  const sell = currentRate?.sell_bob_per_eur;
+  const buy = model.available ? currentRate.buy_bob_per_eur : null;
+  const sell = model.available ? currentRate.sell_bob_per_eur : null;
   const buyStr = Number.isFinite(buy) ? buy.toFixed(2) : null;
   const sellStr = Number.isFinite(sell) ? sell.toFixed(2) : null;
-  const hundredStr = Number.isFinite(buy) ? (buy * 100).toFixed(2) : null;
+  const hundredStr = examples.length ? (sell * 100).toFixed(2) : null;
 
   const liveSeo = buildLiveRateSeoMeta({
-    buy,
-    sell,
-    updatedAt: currentRate?.eur_updated_at_iso || currentRate?.updated_at_iso || null,
+    buy: model.stale ? null : buy,
+    sell: model.stale ? null : sell,
+    updatedAt: observedIso,
     language,
     page: 'euro',
   });
@@ -113,72 +117,15 @@ function EuroToBoliviano() {
         ? 'Last valid EUR reading (via USDT). The timestamp is that observation, not “now”.'
         : 'Derived as USDT/BOB (P2P) ÷ USDT/EUR (P2P). Not a directly observed cash euro quote.';
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": liveSeo.title,
-    "description": liveSeo.description,
-    "author": {
-      "@type": "Organization",
-      "name": "Bolivia Blue"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "Bolivia Blue",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://boliviablue.com/favicon.svg"
-      }
-    },
-    "datePublished": "2025-01-01",
-    "dateModified": (currentRate?.eur_updated_at_iso || currentRate?.updated_at_iso || '').slice(0, 10) || undefined
+  const pageSchema = {
+    '@context': 'https://schema.org', '@type': 'WebPage',
+    name: liveSeo.title, description: liveSeo.description, inLanguage: language,
+    url: 'https://www.boliviablue.com/euro-a-boliviano' + (language === 'en' ? '?lang=en' : ''),
+    publisher: { '@type': 'Organization', name: 'Bolivia Blue' },
   };
-
-  const euroFaqAnswers = buyStr
-    ? (language === 'es' ? [
-      {
-        "@type": "Question",
-        "name": "¿Cuánto es 1 Euro a Boliviano?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `1 euro equivale a aproximadamente ${buyStr} BOB según nuestra referencia paralela (derivada vía USDT). No es el tipo oficial ni una cotización de ventanilla.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿El euro blue se observa en efectivo?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. Calculamos EUR/BOB cruzando USDT/BOB y USDT/EUR (o EURUSDT spot si el P2P de euros no tiene liquidez). Es una referencia, no un precio de casa de cambio."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cuánto es 100 Euros a Bolivianos?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Con la compra de referencia (${buyStr} BOB por EUR), 100 euros equivalen a aproximadamente ${hundredStr} BOB.`
-        }
-      }
-    ] : [
-      {
-        "@type": "Question",
-        "name": "How much is 1 Euro to Boliviano?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `1 euro is about ${buyStr} BOB on our parallel reference (derived via USDT). Not the official rate and not a cash-desk quote.`
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is the euro blue observed in cash?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. We cross USDT/BOB with USDT/EUR (or EURUSDT spot if euro P2P is thin). It is a reference, not an exchange-house price."
-        }
-      }
-    ])
-    : [];
+  const euroFaqAnswers = examples.map(([name, text]) => ({
+    '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text },
+  }));
 
   const faqSchema = euroFaqAnswers.length
     ? { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": euroFaqAnswers }
@@ -193,7 +140,7 @@ function EuroToBoliviano() {
           ? "euro blue bolivia, euro a boliviano blue, precio del euro mercado negro bolivia, euro paralelo bolivia, eur a bob, convertir euro a boliviano, cotización euro boliviano, binance p2p euro"
           : "euro blue bolivia, parallel euro bolivia, euro black market bolivia, eur to bob, convert euro to boliviano, euro boliviano exchange rate, binance p2p euro"}
         canonical="/euro-a-boliviano"
-        structuredData={[articleSchema, faqSchema].filter(Boolean)}
+        structuredData={[pageSchema, faqSchema].filter(Boolean)}
       />
       
       <Header />
@@ -224,11 +171,11 @@ function EuroToBoliviano() {
               : <>Reading: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString('en-US', { timeZone: 'America/La_Paz', dateStyle: 'long', timeStyle: 'short' })}</time> (Bolivia time)</>)
             : '\u00a0'}
         </p>
-        {currentRate?.is_stale && (
+        {model.stale && (
           <p className="text-center text-sm text-amber-700 dark:text-amber-300 mb-2">
             {language === 'es'
-              ? 'Mostramos la última lectura válida; la fuente no respondió ahora.'
-              : 'Showing the last valid reading; the upstream source did not respond just now.'}
+              ? 'Última lectura del euro disponible. Este dato está desactualizado.'
+              : 'This euro reading is out of date.'}
           </p>
         )}
         <p className="text-center text-sm text-gray-600 dark:text-gray-400 max-w-xl mx-auto mb-3">
@@ -239,7 +186,7 @@ function EuroToBoliviano() {
         </p>
         <div className="max-w-md mx-auto mb-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-white/90 dark:bg-gray-800/90 p-3">
           <label htmlFor="euro-quick" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
-            {language === 'es' ? 'Convertir EUR → BOB (compra de referencia)' : 'Convert EUR → BOB (reference buy)'}
+            {language === 'es' ? '¿Cuánto cuesta comprar estos euros en Bs?' : 'Cost to buy this amount of EUR in BOB'}
           </label>
           <div className="flex gap-2">
             <input
@@ -252,7 +199,7 @@ function EuroToBoliviano() {
               className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
             />
             <div className="flex items-center px-3 rounded-lg bg-blue-50 dark:bg-blue-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] min-w-[7.5rem] justify-end">
-              {Number.isFinite(Number(convertEur)) && Number.isFinite(buy)
+              {!model.stale && Number(convertEur) > 0 && Number.isFinite(buy) && Number.isFinite(Number(convertEur) * buy)
                 ? `${(Number(convertEur) * buy).toFixed(2)} Bs`
                 : '—'}
             </div>
@@ -262,8 +209,8 @@ function EuroToBoliviano() {
           language={language}
           accent="blue"
           title={language === 'es'
-            ? 'Tipo de Cambio Actual: Euro a Boliviano'
-            : 'Current Exchange Rate: Euro to Boliviano'}
+            ? 'Euro a bolivianos'
+            : 'Euro to bolivianos'}
           cards={[
             {
               topLabel: '1 EUR =',
@@ -278,9 +225,9 @@ function EuroToBoliviano() {
               tone: 'sell',
             },
             {
-              topLabel: '100 EUR =',
+              topLabel: language === 'es' ? 'Vender 100 EUR' : 'Sell 100 EUR',
               valueDisplay: hundredStr,
-              bottomLabel: language === 'es' ? 'Aproximadamente' : 'Approximately',
+              bottomLabel: language === 'es' ? 'Bs antes de comisiones' : 'BOB before fees',
               tone: 'tertiary',
             },
           ]}
@@ -293,171 +240,34 @@ function EuroToBoliviano() {
             : 'Buy: Bs to obtain 1 EUR via USDT. Sell: Bs when selling 1 EUR. P2P reference, not a cash desk.'}
         />
 
+        <section className="mx-auto max-w-3xl rounded-xl border border-blue-100 bg-white p-5 dark:border-gray-700 dark:bg-gray-800 space-y-4 text-gray-800 dark:text-gray-100">
+          {examples.map(([question, answer]) => (
+            <div key={question}>
+              <h2 className="text-lg font-semibold">{question}</h2>
+              <p>{answer}</p>
+            </div>
+          ))}
+          <a className="inline-block font-semibold text-blue-700 dark:text-blue-300 underline" href={comparisonPaths[language]}>
+            {language === 'es' ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}
+          </a>
+        </section>
         <EuroNextSteps language={language} />
 
         {/* Main Content */}
-        <section className="bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-8 md:p-10">
-          <div className="max-w-4xl mx-auto">
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              <h2 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
-                {language === 'es'
-                  ? 'Euro blue / mercado negro: EUR a BOB en Bolivia'
-                  : 'Euro blue / parallel market: EUR to BOB in Bolivia'}
-              </h2>
-
-              <p className="text-gray-700 dark:text-gray-300 mb-4">
-                {language === 'es'
-                  ? <>El <strong>euro blue</strong> (también llamado euro paralelo o precio del euro en el <strong>mercado negro</strong> de Bolivia) es la cotización EUR/BOB que realmente usan casas de cambio informales y plataformas P2P. No es el tipo oficial del Banco Central: suele estar más cerca del <Link to="/" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">dólar blue</Link> y de lo que ves en <Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Binance P2P</Link>.</>
-                  : <>The <strong>euro blue</strong> (parallel euro / informal-market EUR price in Bolivia) is the EUR/BOB quote people actually trade on P2P and informal desks. It is not the Central Bank official rate: it tracks closer to the <Link to="/" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">blue dollar</Link> and what you see on <Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Binance P2P</Link>.</>}
-              </p>
-
-              <p className="text-gray-700 dark:text-gray-300 mb-6">
-                {language === 'es'
-                  ? <>Aquí mostramos el <strong>euro a boliviano blue</strong> actualizado cada 15 minutos (vía USDT en Binance P2P): útil si buscas “precio del euro mercado negro Bolivia”, “euro paralelo” o simplemente convertir EUR a BOB al valor de mercado. Para el dólar, usa también <Link to="/dolar-blue-hoy" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">dólar blue hoy</Link> y la <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">calculadora</Link>.</>
-                  : <>We show the live <strong>euro-to-boliviano blue</strong> rate every 15 minutes (via USDT on Binance P2P)—useful for parallel/black-market EUR queries or converting EUR to BOB at the market price. For USD, see <Link to="/dolar-blue-hoy" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">blue dollar today</Link> and the <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">calculator</Link>.</>}
-              </p>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es'
-                  ? 'Conversiones Comunes: Euro a Boliviano'
-                  : 'Common Conversions: Euro to Boliviano'}
-              </h3>
-              <CurrencyConversionList
-                fromCode="EUR"
-                rate={buy}
-                isLoading={isRateLoading}
-              />
-              {weekHistory && (
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
-                  {language === 'es'
-                    ? `En la última semana (lecturas EUR disponibles): mínimo Bs ${weekHistory.min.toFixed(2)}, máximo Bs ${weekHistory.max.toFixed(2)} por euro.`
-                    : `Over the last week (available EUR readings): low Bs ${weekHistory.min.toFixed(2)}, high Bs ${weekHistory.max.toFixed(2)} per euro.`}
-                </p>
-              )}
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? '¿Dónde Cambiar Euros a Bolivianos en Bolivia?'
-                  : 'Where to Exchange Euros to Bolivianos in Bolivia?'}
-              </h3>
-              <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
-                {language === 'es' ? (
-                  <>
-                    <li><strong>Binance P2P</strong> - La plataforma más popular para cambiar Euros a Bolivianos usando USDT como intermediario</li>
-                    <li><strong>Casas de Cambio</strong> - Oficinas autorizadas que cambian divisas, aunque el tipo de cambio puede ser menos favorable</li>
-                    <li><strong>Bancos</strong> - Ofrecen el tipo de cambio oficial, generalmente menos favorable que el mercado paralelo</li>
-                    <li><strong>Otras plataformas P2P</strong> - Como Airtm, Wallbit, pero Binance es la más utilizada y segura</li>
-                  </>
-                ) : (
-                  <>
-                    <li><strong>Binance P2P</strong> - The most popular platform to exchange Euros to Bolivianos using USDT as intermediary</li>
-                    <li><strong>Exchange Houses</strong> - Authorized offices that exchange currencies, though the exchange rate may be less favorable</li>
-                    <li><strong>Banks</strong> - Offer the official exchange rate, generally less favorable than the parallel market</li>
-                    <li><strong>Other P2P platforms</strong> - Like Airtm, Wallbit, but Binance is the most used and safe</li>
-                  </>
-                )}
-              </ul>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? '¿Cómo Funciona el Tipo de Cambio Euro a Boliviano?'
-                  : 'How Does the Euro to Boliviano Exchange Rate Work?'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4">
-                {language === 'es'
-                  ? <>El tipo de cambio <strong>Euro a Boliviano</strong> que mostramos se calcula usando datos de Binance P2P. Primero obtenemos el tipo de cambio de USDT/EUR y USDT/BOB, y luego calculamos cuántos Bolivianos equivalen a 1 Euro. Este método refleja el <strong>mercado paralelo</strong> en Bolivia, que generalmente ofrece un tipo de cambio más favorable que el tipo de cambio oficial del Banco Central de Bolivia (BCB).</>
-                  : <>The <strong>Euro to Boliviano</strong> exchange rate we show is calculated using Binance P2P data. First we get the USDT/EUR and USDT/BOB exchange rates, and then we calculate how many Bolivianos equal 1 Euro. This method reflects the <strong>parallel market</strong> in Bolivia, which generally offers a more favorable exchange rate than the official exchange rate from the Central Bank of Bolivia (BCB).</>}
-              </p>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? 'Factores que Afectan el Tipo de Cambio Euro a Boliviano'
-                  : 'Factors Affecting the Euro to Boliviano Exchange Rate'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                {language === 'es'
-                  ? 'El tipo de cambio Euro a Boliviano está influenciado por varios factores:'
-                  : 'The Euro to Boliviano exchange rate is influenced by several factors:'}
-              </p>
-              <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-4">
-                {language === 'es' ? (
-                  <>
-                    <li><strong>Tipo de cambio USD/EUR:</strong> Como calculamos EUR/BOB a través de USDT, el tipo de cambio USD/EUR afecta el resultado</li>
-                    <li><strong>Dólar blue en Bolivia:</strong> El tipo de cambio del dólar blue es fundamental para calcular EUR/BOB</li>
-                    <li><strong>Políticas del Banco Central Europeo:</strong> Decisiones del BCE pueden afectar el valor del Euro</li>
-                    <li><strong>Condiciones económicas en Europa:</strong> La salud económica de la zona euro influye en el valor del Euro</li>
-                    <li><strong>Demanda de Euros en Bolivia:</strong> La demanda local de Euros puede afectar el tipo de cambio</li>
-                    <li><strong>Turismo y remesas:</strong> Flujos de turistas europeos y remesas desde Europa</li>
-                  </>
-                ) : (
-                  <>
-                    <li><strong>USD/EUR exchange rate:</strong> Since we calculate EUR/BOB through USDT, the USD/EUR exchange rate affects the result</li>
-                    <li><strong>Blue dollar in Bolivia:</strong> The blue dollar exchange rate is fundamental for calculating EUR/BOB</li>
-                    <li><strong>European Central Bank policies:</strong> ECB decisions can affect the Euro's value</li>
-                    <li><strong>Economic conditions in Europe:</strong> The health of the eurozone economy influences the Euro's value</li>
-                    <li><strong>Demand for Euros in Bolivia:</strong> Local demand for Euros can affect the exchange rate</li>
-                    <li><strong>Tourism and remittances:</strong> Flows of European tourists and remittances from Europe</li>
-                  </>
-                )}
-              </ul>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? 'Consejos para Cambiar Euros a Bolivianos'
-                  : 'Tips for Exchanging Euros to Bolivianos'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                {language === 'es'
-                  ? 'Si necesitas cambiar Euros a Bolivianos en Bolivia, considera estos consejos:'
-                  : 'If you need to exchange Euros to Bolivianos in Bolivia, consider these tips:'}
-              </p>
-              <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-4">
-                {language === 'es' ? (
-                  <>
-                    <li><strong>Consulta la cotización actual:</strong> Usa nuestra plataforma para verificar el tipo de cambio antes de cambiar</li>
-                    <li><strong>Compara opciones:</strong> Diferentes métodos (Binance P2P, casas de cambio, bancos) pueden ofrecer diferentes tasas</li>
-                    <li><strong>Considera el método:</strong> Binance P2P generalmente ofrece mejores tasas que bancos o casas de cambio oficiales</li>
-                    <li><strong>Verifica comisiones:</strong> Algunos lugares cobran comisiones que pueden afectar el tipo de cambio efectivo</li>
-                    <li><strong>Usa nuestra calculadora:</strong> Calcula cuántos bolivianos recibirás antes de cambiar</li>
-                    <li><strong>Ten cuidado con estafas:</strong> Siempre usa plataformas verificadas y verifica la autenticidad de los billetes</li>
-                    <li><strong>Considera el momento:</strong> El tipo de cambio puede variar durante el día, especialmente en días de alta volatilidad</li>
-                  </>
-                ) : (
-                  <>
-                    <li><strong>Check current quote:</strong> Use our platform to verify the exchange rate before exchanging</li>
-                    <li><strong>Compare options:</strong> Different methods (Binance P2P, exchange houses, banks) may offer different rates</li>
-                    <li><strong>Consider the method:</strong> Binance P2P generally offers better rates than banks or official exchange houses</li>
-                    <li><strong>Verify fees:</strong> Some places charge fees that can affect the effective exchange rate</li>
-                    <li><strong>Use our calculator:</strong> Calculate how many bolivianos you will receive before exchanging</li>
-                    <li><strong>Be careful with scams:</strong> Always use verified platforms and verify the authenticity of bills</li>
-                    <li><strong>Consider timing:</strong> The exchange rate can vary during the day, especially on high volatility days</li>
-                  </>
-                )}
-              </ul>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? 'Historia del Tipo de Cambio Euro en Bolivia'
-                  : 'History of the Euro Exchange Rate in Bolivia'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                {language === 'es'
-                  ? 'El Euro ha sido históricamente una moneda importante en Bolivia, especialmente debido a los vínculos comerciales y turísticos con países europeos. El tipo de cambio Euro a Boliviano ha fluctuado a lo largo de los años, influenciado tanto por factores europeos como bolivianos. En los últimos años, plataformas digitales como Binance P2P han facilitado el intercambio de Euros, haciendo el proceso más transparente y accesible para los bolivianos.'
-                  : 'The Euro has historically been an important currency in Bolivia, especially due to commercial and tourist links with European countries. The Euro to Boliviano exchange rate has fluctuated over the years, influenced by both European and Bolivian factors. In recent years, digital platforms like Binance P2P have facilitated Euro exchange, making the process more transparent and accessible for Bolivians.'}
-              </p>
-
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 sm:p-6 mt-6 border border-blue-200 dark:border-blue-800">
-                <h4 className="font-semibold text-gray-900 dark:text-white mb-2">
-                  {language === 'es' ? '💡 Calculadora de Divisas' : '💡 Currency Calculator'}
-                </h4>
-                <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">
-                  {language === 'es'
-                    ? <>¿Necesitas convertir otra cantidad? <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Usa nuestra calculadora</Link> para convertir cualquier cantidad de Euros a Bolivianos o viceversa usando el tipo de cambio actual. También puedes cambiar la moneda en la calculadora para ver otras conversiones como <Link to="/real-a-boliviano" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Real Brasileño a Boliviano</Link> o <Link to="/cuanto-esta-dolar-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Dólar a Boliviano</Link>.</>
-                    : <>Need to convert another amount? <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Use our calculator</Link> to convert any amount of Euros to Bolivianos or vice versa using the current exchange rate. You can also change the currency in the calculator to see other conversions like <Link to="/real-a-boliviano" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Brazilian Real to Boliviano</Link> or <Link to="/cuanto-esta-dolar-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Dollar to Boliviano</Link>.</>}
-                </p>
-              </div>
-            </div>
-          </div>
+        <section className="rounded-xl bg-white p-5 dark:bg-gray-800 text-gray-800 dark:text-gray-100 space-y-3">
+          <h2 className="text-xl font-semibold">
+            {language === 'es' ? '¿Por qué cambia el precio del euro en Bolivia?' : 'Why does the euro rate change in Bolivia?'}
+          </h2>
+          <p>{language === 'es'
+            ? 'El euro blue es una estimación. Puede cambiar aunque el dólar paralelo se mantenga estable, porque también depende de cuántos euros equivalen a un USDT. Los dos mercados pueden tener distinta liquidez. Las referencias de compra y venta pueden cruzarse y no son ofertas que puedas ejecutar.'
+            : 'The parallel euro rate is an estimate. It can change even if the blue dollar holds steady because the number of euros per USDT can also change. Liquidity differs across markets, so the two reference prices may cross. Neither is an executable offer.'}</p>
+          {weekHistory && <p>{language === 'es'
+            ? `Última semana, según las lecturas disponibles de compra de euros en Bs, mínimo ${weekHistory.min.toFixed(2)} y máximo ${weekHistory.max.toFixed(2)} por EUR.`
+            : `Over the last week, available euro purchase estimates ranged from ${weekHistory.min.toFixed(2)} to ${weekHistory.max.toFixed(2)} BOB per EUR.`}</p>}
+          <h2 className="text-xl font-semibold">{language === 'es' ? '¿Cómo comparo una oferta en efectivo?' : 'How can I compare a cash offer?'}</h2>
+          <p>{language === 'es'
+            ? 'Preguntá cuántos bolivianos te entregarán después de todas las comisiones. Dividí ese monto por los euros que vas a entregar. Compará el resultado con la venta de referencia y con otras ofertas por el mismo monto.'
+            : 'Ask for the final amount of bolivianos after all fees. Divide it by the euros you hand over. Compare that result with the sell reference and other offers for the same amount.'}</p>
         </section>
 
         <section className="mt-4">

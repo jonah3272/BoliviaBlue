@@ -95,7 +95,7 @@ describe('primary dollar search copy', () => {
     }
     assert.equal(renderDollarRateHtml('unchanged', '/euro-a-boliviano', normalizeRates(payload)), 'unchanged');
     const euro = buildLiveRateSeoMeta({ buy: 13.3, sell: 13.4, page: 'euro', language: 'en' });
-    assert.equal(euro.description, 'Euro blue / parallel in Bolivia: buy Bs 13.30, sell Bs 13.40. Parallel vs official EUR to BOB. Binance P2P.'); // This candidate must not silently rewrite other pages.
+    assert.equal(euro.description, 'Euro blue / parallel in Bolivia: buy Bs 13.30, sell Bs 13.40. Estimate via USDT before fees.'); // This candidate must not silently rewrite other pages.
   });
   it('does not invent a build observation from build-clock time', async () => {
     const previous = [process.env.BUILD_RATE_BUY, process.env.BUILD_RATE_SELL];
@@ -107,7 +107,7 @@ describe('primary dollar search copy', () => {
       for (const [i, key] of ['BUILD_RATE_BUY', 'BUILD_RATE_SELL'].entries()) if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i];
     }
   });
-  it('keeps the page available with an explicit missing-rate state when the API fails', async () => {
+  it('returns retryable HTML when the API, database and embedded primary quotes are all missing', async () => {
     const original = globalThis.fetch;
     try {
       for (const path of Object.keys(DOLLAR_SEARCH_PAGES)) for (const language of ['es', 'en']) {
@@ -118,9 +118,11 @@ describe('primary dollar search copy', () => {
           return new Response(sourceHtml(path), { headers: { 'content-type': 'text/html' } });
         };
         const response = await middleware(new Request(`https://www.boliviablue.com${path}${language === 'en' ? '?lang=en' : ''}`, { headers: { Accept: 'text/html' } }));
-        assert.equal(response.status, 200);
+        const primary = ['/', '/cotiza-dolar-paralelo', '/dolar-blue-hoy'].includes(path);
+        assert.equal(response.status, primary ? 503 : 200);
+        if (primary) assert.equal(response.headers.get('retry-after'), '60');
         assert.equal(response.headers.get('x-bb-live-seo'), '0');
-        assert.equal(calls.length, path === '/' ? 3 : 2);
+        assert.equal(calls.length, (path === '/' ? 3 : 2) + Number(primary));
         assertParity(await response.text(), buildLiveRateSeoMeta({ page: DOLLAR_SEARCH_PAGES[path], language }));
       }
     } finally { globalThis.fetch = original; }
@@ -148,7 +150,7 @@ describe('primary dollar search copy', () => {
       }
     } finally { globalThis.fetch = original; }
   });
-  it('does not change hero, conversion math or other consumers of the citation component', () => {
+  it('keeps the 100 USDT purchase on the buy side and preserves other citation consumers', () => {
     for (const name of ['DolarBlueHoy', 'CuantoEstaDolarBolivia', 'BolivianBlue']) {
       const source = readFileSync(new URL(`../frontend/src/pages/${name}.jsx`, import.meta.url), 'utf8');
       assert.doesNotMatch(source, /lastUpdated|setLastUpdated/);
@@ -158,7 +160,7 @@ describe('primary dollar search copy', () => {
     assert.match(citation, /answerOverride \?\? buildRateAnswerParagraph/);
     assert.match(citation, /summaryLabel \?\?/);
     const hero = readFileSync(new URL('../frontend/src/components/MobileHeroRates.jsx', import.meta.url), 'utf8');
-    assert.match(hero, /const conversion = live\.times\(100\)/);
+    assert.match(hero, /estimateSale\(100, rate\?\.buy_bob_per_usd \?\? rate\?\.buy\) \?\? live\.times\(100\)/);
   });
 });
 
@@ -167,8 +169,8 @@ it('primary search snippets do not retain time-sensitive prices', () => {
   for (const page of Object.values(DOLLAR_SEARCH_PAGES)) for (const language of ['es', 'en']) {
     for (const input of [{}, { buy: 12.34, sell: 12.56, updatedAt: payload.updated_at_iso }, { buy: 12.34, sell: 12.56, isStale: true }]) {
       const copy = buildDollarRateSearchCopy({ page, language, ...input });
-      assert.doesNotMatch(copy.title + copy.description, /12\\.34|12\\.56/);
-      if (copy.hasRates) assert.match(copy.answer, /12\\.34/);
+      assert.doesNotMatch(copy.title + copy.description, /12\.34|12\.56/);
+      if (copy.hasRates) assert.match(copy.answer, /12\.34/);
     }
   }
 });

@@ -1,8 +1,12 @@
+import durable from './shared/dollarSnapshot.cjs';
+import { bolivianoRates, comparisonLanguage, renderComparison } from './seo/boliviano.js';
 import { renderPressStories } from './frontend/src/data/pressStories.js';
 import { renderQrCardHtml, renderSantaCruzHtml } from './seo/paymentToolsSeo.js';
 import { TRAVELER_GUIDE_PATHS, renderTravelerGuideHtml } from './seo/travelerGuideSeo.js';
 import { aboutPageForSearch, renderAboutHtml } from './seo/aboutSeo.js';
 import { buildDollarRateSearchCopy, DOLLAR_SEARCH_PAGES, normalizeDollarRatePayload, normalizeHomeRatePayload } from './frontend/src/utils/dollarRateSearchCopy.js';
+import { neighborConfig, renderNeighborHtml } from './seo/neighborSeo.js';
+import { neighborQuote } from './frontend/src/utils/neighborQuote.js';
 import { renderDollarRateHtml } from './seo/dollarRateSeo.js';
 import { dataDocumentationPageForSearch, renderDataDocumentationHtml, renderSourceCompositionPressLink } from './seo/dataDocumentationSeo.js';
 import { apiDocumentationPageForSearch, renderApiDocumentationHtml } from './seo/apiDocumentationSeo.js';
@@ -27,6 +31,7 @@ export const config = {
   // Keep this list tiny. Expanding every SEO path into 3 matcher entries
   // (40+) can fail Vercel ingest before a build starts.
   matcher: [
+    '/:locale(es|en|pt|fr|de|it)/:currencyPath',
     '/',
     '/index.html',
     '/comparar-qr-tarjeta',
@@ -35,8 +40,7 @@ export const config = {
     '/efectivo-o-tarjeta-bolivia',
     '/efectivo-o-tarjeta-bolivia/',
     '/efectivo-o-tarjeta-bolivia/index.html',
-    '/blog/:slug',
-    '/noticias/:slug',
+    '/:section(blog|noticias)/:slug',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)/',
     '/:page(dolar-blue-hoy|bolivian-blue|dolar-paralelo-bolivia-en-vivo|cuanto-esta-dolar-bolivia|cotiza-dolar-paralelo|euro-a-boliviano|real-a-boliviano|peso-a-boliviano|sol-a-boliviano|peso-argentino-a-boliviano|peso-chileno-a-boliviano|dolar-blue-santa-cruz|dolar-blue-la-paz|dolar-blue-cochabamba|prensa|guia-dinero-bolivia|bolivia-money-guide|comprar-dolares|fuente-de-datos|datos-historicos|api-docs|calculadora|acerca-de|plataformas)/index.html',
@@ -90,7 +94,7 @@ export function escapeHtml(s) {
 
 /** Normalize /api/blue-rate JSON into validated display strings. */
 export function normalizeRates(rate, path = null) {
-  if (path === '/') return normalizeHomeRatePayload(rate);
+  if (durable.routes.includes(path)) return normalizeHomeRatePayload(rate);
   if (DOLLAR_SEARCH_PAGES[path] || TRAVELER_GUIDE_PATHS.has(path)) return normalizeDollarRatePayload(rate);
   if (!rate || typeof rate !== 'object') return null;
   const buy = fmt(rate.buy_bob_per_usd ?? rate.buy);
@@ -352,12 +356,7 @@ export function wantsHtmlDocument(request) {
 }
 
 /** Search landings whose first HTML must not keep the last deploy’s rate. */
-const ALWAYS_LIVE_PATHS = new Set([
-  '/',
-  '/dolar-blue-hoy',
-  '/cuanto-esta-dolar-bolivia',
-  '/bolivian-blue',
-]);
+const ALWAYS_LIVE_PATHS = new Set(Object.keys(DOLLAR_SEARCH_PAGES));
 
 export function shouldTransformPath(path, userAgent) {
   if (ALWAYS_LIVE_PATHS.has(path) || TRAVELER_GUIDE_PATHS.has(path)) return true;
@@ -649,17 +648,43 @@ export default async function middleware(request) {
 
   const url = new URL(request.url);
   const path = normalizePath(url.pathname);
+  const lang = comparisonLanguage(path);
+  if (lang) {
+    let raw = null;
+    try {
+      const response = await fetch(new URL('/api/blue-rate', url.origin), {
+        headers: { Accept: 'application/json' }, signal: withTimeout(RATE_TIMEOUT_MS),
+      });
+      if (response.ok) raw = await response.json();
+    } catch { /* Leave missing readings unavailable during an upstream outage. */ }
+    const model = bolivianoRates(raw);
+    const values = Object.values(model.rates);
+    const available = values.length > 0;
+    const fresh = values.length === 2 && values.every(r => !r.stale);
+    const production = ['www.boliviablue.com', 'boliviablue.com'].includes(url.hostname);
+    const headers = {
+      'content-type': 'text/html; charset=utf-8',
+      'content-language': lang,
+      'cache-control': fresh ? 'public, max-age=0, s-maxage=60, must-revalidate' : 'no-store',
+      'x-bb-live-seo': fresh ? '1' : '0',
+    };
+    if (!available) headers['retry-after'] = '60';
+    return new Response(request.method === 'HEAD' ? null : renderComparison(lang, model, production), {
+      status: available ? 200 : 503, headers,
+    });
+  }
   // EUR observations can age independently of USD. Serve the same dated reading
   // to browsers and bots, and never reuse the deploy-time quote after API failure.
-  if (path === '/euro-a-boliviano') {
+  const neighbor = neighborConfig(path);
+  if (neighbor || path === '/euro-a-boliviano') {
     try {
-      const shell = await fetch(new URL('/euro-a-boliviano/index.html', url.origin), {
+      const shell = await fetch(new URL(`${path}/index.html`, url.origin), {
         headers: { [SKIP_HEADER]: '1', Accept: 'text/html' }, signal: withTimeout(HTML_TIMEOUT_MS),
       });
-      if (!shell.ok) throw new Error('EUR shell unavailable');
+      if (!shell.ok) throw new Error('Currency shell unavailable');
       const shellHtml = await shell.text();
       // Protected previews can redirect an internal asset fetch to a 200 login page.
-      if (!shellHtml.includes('<div id="root">')) throw new Error('EUR app shell unavailable');
+      if (!shellHtml.includes('<div id="root">')) throw new Error('Currency app shell unavailable');
       let rate = null;
       try {
         const response = await fetch(new URL('/api/blue-rate', url.origin), {
@@ -668,7 +693,7 @@ export default async function middleware(request) {
         if (response.ok) rate = await response.json();
       } catch { /* Render unavailable rather than retaining a build-time quote. */ }
       const now = Date.now();
-      const model = euroRateModel(rate, now);
+      const model = neighbor ? neighborQuote(neighbor, rate, 'es', now) : euroRateModel(rate, now);
       const fresh = model.available && !model.stale;
       const headers = new Headers(shell.headers);
       headers.set('content-type', 'text/html; charset=utf-8');
@@ -678,7 +703,10 @@ export default async function middleware(request) {
       headers.delete('etag');
       headers.delete('last-modified');
       headers.delete('age');
-      return new Response(request.method === 'HEAD' ? null : renderEuroRateHtml(shellHtml, url.search, rate, now), { status: 200, headers });
+      const body = request.method === 'HEAD' ? null : neighbor
+        ? renderNeighborHtml(shellHtml, neighbor, url.search, rate, now)
+        : renderEuroRateHtml(shellHtml, url.search, rate, now);
+      return new Response(body, { status: 200, headers });
     } catch {
       const language = url.searchParams.get('lang') === 'en' ? 'en' : 'es';
       const title = language === 'es' ? 'Página temporalmente no disponible' : 'Page temporarily unavailable';
@@ -938,6 +966,30 @@ export default async function middleware(request) {
       if (rateRes.ok) rates = normalizeRates(await rateRes.json(), path);
     } catch { /* keep the existing snapshot on rate-service failure */ }
     const html = await htmlRes.text();
+    let recovery;
+    if (durable.routes.includes(path)) {
+      const embedded = durable.readSnapshot(html.match(/<script type="application\/json" id="bb-dollar-snapshot">([^<]*)<\/script>/i)?.[1]);
+      const live = durable.snapshot(rates?.homeSourceRate);
+      let stored;
+      if (!durable.hasBoard(live) || live.is_stale || Date.parse(live.updated_at_iso) < Date.parse(embedded?.updated_at_iso)) {
+        try {
+          const res = await fetch(new URL('/api/historical-data?feature=dollar-snapshot', url.origin), {
+            headers: { [SKIP_HEADER]: '1', Accept: 'application/json' }, signal: withTimeout(1500),
+          });
+          if (res.ok) stored = durable.snapshot(await res.json());
+        } catch { /* offline: a validated build snapshot is embedded in the document */ }
+      }
+      const best = durable.bestSnapshot([live, stored, embedded]);
+      if (best) {
+        const at = Date.parse(best.updated_at_iso);
+        recovery = at === Date.parse(live?.updated_at_iso) ? 'api'
+          : at === Date.parse(stored?.updated_at_iso) ? 'database' : 'build';
+        rates = normalizeHomeRatePayload({ ...best, is_stale: best.is_stale || recovery !== 'api' });
+      } else {
+        recovery = 'missing';
+        rates = null;
+      }
+    }
     const lang = url.searchParams.get('lang');
     let applied = applyLiveSeo(html, path, rates);
     if (!applied && lang !== 'en') return;
@@ -951,18 +1003,35 @@ export default async function middleware(request) {
     }
 
     if (path === '/') {
-      applied.html = renderDollarRateHtml(applied.html, path, applied.rates, lang === 'en' ? 'en' : 'es', Date.now(), await homeSummaryPromise);
+      let summary = await homeSummaryPromise;
+      if (!summary) {
+        try {
+          summary = JSON.parse(html.match(/id="home-market-summary-data">([^<]*)<\/script>/)?.[1] || 'null');
+        } catch { /* optional, dated report, independent of the live rate */ }
+      }
+      applied.html = renderDollarRateHtml(applied.html, path, applied.rates, lang === 'en' ? 'en' : 'es', Date.now(), summary);
     }
 
     const headers = new Headers(htmlRes.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
-    headers.set('cache-control', TRAVELER_GUIDE_PATHS.has(path)
+    if (DOLLAR_SEARCH_PAGES[path]) {
+      headers.delete('etag');
+      headers.delete('last-modified');
+      headers.delete('age');
+    }
+    const observed = Date.parse(rates?.updatedAt);
+    const freshDollar = applied.live && !rates?.isStale && observed <= Date.now() + 60000 && Date.now() - observed <= 1200000;
+    headers.set('cache-control', DOLLAR_SEARCH_PAGES[path]
+      ? (freshDollar ? 'public, max-age=0, s-maxage=60, must-revalidate' : 'no-store')
+      : TRAVELER_GUIDE_PATHS.has(path)
       ? (applied.live ? 'public, s-maxage=300, must-revalidate' : 'no-store')
       : 'public, s-maxage=300, stale-while-revalidate=900');
     headers.set('x-bb-live-seo', applied.live ? '1' : '0');
     headers.delete('content-length');
 
-    return new Response(applied.html, { status: 200, headers });
+    if (recovery) headers.set('x-bb-snapshot', recovery);
+    if (recovery === 'missing') headers.set('retry-after', '60');
+    return new Response(applied.html, { status: recovery === 'missing' ? 503 : 200, headers });
   } catch {
     // Timeout, network, or unexpected errors: serve static shell unchanged.
     return;

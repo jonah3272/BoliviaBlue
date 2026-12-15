@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import RateCards from '../components/RateCards';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { MemoryRouter } from 'react-router-dom';
+
+function mountCards() {
+  return render(<MemoryRouter initialEntries={['/?lang=es']}><LanguageProvider><RateCards /></LanguageProvider></MemoryRouter>);
+}
 
 // Mock the API module
 vi.mock('../utils/api', () => ({
@@ -17,10 +23,8 @@ describe('RateCards', () => {
 
   it('renders loading state initially', () => {
     fetchBlueRate.mockImplementation(() => new Promise(() => {}));
-    render(<RateCards />);
-    
-    expect(screen.getAllByText('COMPRAR').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('VENDER').length).toBeGreaterThan(0);
+    const { container } = mountCards();
+    expect(container.querySelectorAll('.animate-pulse')).toHaveLength(4);
   });
 
   it('renders rate data when loaded successfully', async () => {
@@ -33,9 +37,11 @@ describe('RateCards', () => {
     
     fetchBlueRate.mockResolvedValue(mockData);
     
-    render(<RateCards />);
+    mountCards();
     
     await waitFor(() => {
+      expect(screen.getAllByText('COMPRAR')).toHaveLength(2);
+      expect(screen.getAllByText('VENDER')).toHaveLength(2);
       expect(screen.getByText('10.05')).toBeInTheDocument();
       expect(screen.getByText('9.96')).toBeInTheDocument();
     });
@@ -51,7 +57,7 @@ describe('RateCards', () => {
     
     fetchBlueRate.mockResolvedValue(mockData);
     
-    render(<RateCards />);
+    mountCards();
     
     await waitFor(() => {
       expect(screen.getAllByText('Desactualizado').length).toBe(2);
@@ -61,10 +67,10 @@ describe('RateCards', () => {
   it('handles error state gracefully', async () => {
     fetchBlueRate.mockRejectedValue(new Error('Network error'));
     
-    render(<RateCards />);
+    mountCards();
     
     await waitFor(() => {
-      expect(screen.getAllByText('Error al cargar').length).toBe(2);
+      expect(screen.getAllByText('Error al cargar datos').length).toBe(4);
     });
   });
 });

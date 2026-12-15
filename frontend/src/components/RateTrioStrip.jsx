@@ -31,6 +31,7 @@ export default function RateTrioStrip({
   updatedAt = null,
   cardRate: cardRateProp = null,
   cardUpdatedAt = null,
+  compact = false,
   showGuideLink = true,
   showOfficialReference = true,
 }) {
@@ -41,7 +42,7 @@ export default function RateTrioStrip({
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer); }, []);
 
   useEffect(() => {
-    if (cardRateProp != null) return undefined;
+    if (compact || cardRateProp != null) return undefined;
     let cancelled = false;
     const refresh = () => fetchCardRates()
       .then((row) => {
@@ -56,7 +57,7 @@ export default function RateTrioStrip({
       clearInterval(refreshTimer);
       cancelled = true;
     };
-  }, [cardRateProp]);
+  }, [cardRateProp, compact]);
 
   const blueMid =
     Number.isFinite(buy) && Number.isFinite(sell) ? (buy + sell) / 2 : Number.isFinite(buy) ? buy : null;
@@ -174,7 +175,7 @@ export default function RateTrioStrip({
         </Link>
       </div>
 
-      <div className={`flex md:grid ${showOfficialReference ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1 md:mx-0 md:px-0 hide-scrollbar`}>
+      {!compact && <div className={`flex md:grid ${showOfficialReference ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1 md:mx-0 md:px-0 hide-scrollbar`}>
         {cells.map((c) => (
           <div
             key={c.key}
@@ -193,7 +194,7 @@ export default function RateTrioStrip({
             )}
           </div>
         ))}
-      </div>
+      </div>}
 
       {showOfficialReference && official.available && !official.stale && bcbMid > 0 && blueMid > 0 && ['cash', 'card', 'tie'].includes(comparison.status) && (
         <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">

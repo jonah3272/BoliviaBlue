@@ -1,3 +1,8 @@
+import RateAlertFab from '../components/RateAlertFab';
+import ReportLinks from '../components/ReportLinks';
+import { amountValue, estimatePurchase, homeExchange } from '../utils/homeExchange.js';
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
+import { estimateSale } from '../utils/estimateSale.js';
 import HomeMarketSummary from '../components/HomeMarketSummary';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
 import Header from '../components/Header';
@@ -6,7 +11,9 @@ import { rateReadingGuide } from '../data/rateReadingGuide';
 import MobileHeroRates from '../components/MobileHeroRates';
 import MobileMoneyActions from '../components/MobileMoneyActions';
 import Footer from '../components/Footer';
-import BlueRateCards from '../components/BlueRateCards';
+import { HomeRateTabs, HomeReference } from '../components/HomeRateTabs';
+import useHomeQuotes from '../hooks/useHomeQuotes';
+import { formatRate } from '../utils/formatters';
 import RateBinanceCta from '../components/RateBinanceCta';
 import RateTrioStrip from '../components/RateTrioStrip';
 import TravelersGuideTeaser from '../components/TravelersGuideTeaser';
@@ -30,7 +37,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { Link } from 'react-router-dom';
 import { articlesEs, articlesEn } from '../data/featuredArticleSummaries';
 import { useRate } from '../contexts/RateContext';
-import { getWebPage, getBreadcrumbList, getOrganizationSchema, getWebSiteSchema } from '../utils/seoSchema';
+import { getExchangeRateSpecification, getWebPage, getBreadcrumbList, getOrganizationSchema, getWebSiteSchema } from '../utils/seoSchema';
 import { buildLiveRateSeoMeta, liveBobParts } from '../utils/seoRateMeta';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
 import AdSenseAutoAds from '../components/AdSenseAutoAds';
@@ -53,12 +60,21 @@ function Home() {
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
-  const [showOfficial, setShowOfficial] = useState(false);
   const { rateData: contextRate, error: rateError, isLoading: rateLoading } = useRate();
   const currentRate = contextRate;
   const [isNewsExpanded, setIsNewsExpanded] = useState(false);
   const [isArticlesExpanded, setIsArticlesExpanded] = useState(false);
-  const [quickUsd, setQuickUsd] = useState('100');
+  const [amount, setAmount] = useState('100');
+  const [fromBob, setFromBob] = useState(false);
+  const normalizedAmount = amountValue(amount);
+  const exchange = homeExchange(currentRate, language);
+  const { quote, select, setFeeId, cardRate, cardUpdatedAt } = useHomeQuotes(currentRate, language);
+  const es = language === 'es';
+  const showOfficial = quote.mode === 'official';
+  const isCard = quote.mode === 'card';
+  const dollar = quote.mode === 'blue' && quote.currency === 'USD';
+  const cross = quote.mode === 'blue' && !dollar;
+  const currency = quote.currency;
 
   useEffect(() => {
     const revealNewsTarget = () => {
@@ -102,6 +118,27 @@ function Home() {
     }],
   };
 
+  const needsRate = !quote.available || quote.stale || (quote.mode === 'blue' && Boolean(rateError)) ||
+    (dollar && (liveSeo.isStale || !liveSeo.observedAt));
+  // BCB quotes are from the bank's perspective, P2P quotes from the visitor's.
+  const side = fromBob !== showOfficial ? 'buy' : 'sell';
+  const quickResult = needsRate ? null
+    : fromBob ? estimatePurchase(normalizedAmount, quote[side])
+    : estimateSale(normalizedAmount, quote[side]);
+  const calculatorLink = (bob, value) => {
+    const query = new URLSearchParams();
+    if (value) query.set(bob ? 'bob' : 'usd', value);
+    if (showOfficial) query.set('rate', 'official');
+    if (!es) query.set('lang', 'en');
+    return '/calculadora' + (query.size ? '?' + query : '');
+  };
+  const action = isCard ? { href: '#home-payment', label: es ? 'Comparar efectivo y tarjeta' : 'Compare cash and card' }
+    : cross ? { href: '#home-history', label: es ? `Ver histórico de ${currency}` : `See ${currency} history` }
+    : { href: calculatorLink(fromBob, normalizedAmount), label: exchange.more };
+  const selectedSide = fromBob ? exchange.buy : exchange.sell;
+  const appliedRate = formatRate(quote[side], currency);
+  const hasMovement = dollar && !quote.stale &&
+    [currentRate?.buy_change_24h, currentRate?.sell_change_24h].some(n => n != null && Number.isFinite(Number(n)));
   const rateDateModified = liveSeo.observedAt;
 
   // WebPage schema: authority, freshness, canonical (dateModified only when rate timestamp available)
@@ -121,6 +158,8 @@ function Home() {
   // Page-specific schema only — brand Organization/WebSite come from PageMeta
   const allStructuredData = [...brandSchemas, webPageSchema, breadcrumbSchema, faqSchema];
 
+  const schema = getExchangeRateSpecification(currentRate, language);
+  if (schema && !liveSeo.isStale) allStructuredData.push(schema);
   const live = liveBobParts(currentRate);
   
   return (
@@ -147,28 +186,96 @@ function Home() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10 pb-[max(5rem,calc(3.5rem+env(safe-area-inset-bottom)))] md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {/* The same primary USD/BOB answer leads on mobile and desktop. */}
-        <section data-home-rate-hero className="relative text-center md:overflow-hidden md:rounded-3xl md:border md:border-sky-200/60 md:dark:border-sky-800/40 md:px-6 md:py-6">
-          <div
-            className="hidden md:block pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 90% 70% at 50% -20%, rgba(56,189,248,0.22), transparent 55%), radial-gradient(ellipse 50% 40% at 100% 80%, rgba(245,197,24,0.12), transparent 50%)',
-            }}
-          />
-          <div className="relative">
-            <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
-              {language === 'es' ? 'Dólar blue en Bolivia hoy' : 'Blue dollar in Bolivia today'}
-            </h1>
-            <p className="hidden md:block mt-3 text-sm text-gray-600 dark:text-gray-300">
-              {language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}
-            </p>
-            <MobileHeroRates
-              live={live}
-              rate={currentRate}
-              loading={rateLoading}
-              error={rateError}
-              language={language}
-            />
+        <section data-home-rate-hero className="bb-home">
+          <div className="bb-title">
+            <div className="bb-heading">
+              <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
+                {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'}
+              </h1>
+              <RateAlertFab inline />
+            </div>
+            <div className="bb-jumps">
+              <Link to={language === 'es' ? '/dolar-blue-hoy' : '/dolar-blue-hoy?lang=en'}>{language === 'es' ? 'Gráfico del dólar blue hoy' : 'Today’s blue dollar chart'} <span aria-hidden>↗</span></Link>
+              <Link to={language === 'es' ? '/cotiza-dolar-paralelo' : '/cotiza-dolar-paralelo?lang=en'}>{language === 'es' ? 'Cómo comparar ofertas' : 'Compare quotes'} <span aria-hidden>↗</span></Link>
+            </div>
+          </div>
+          <div className="bb-deck" data-dollar-comparison>
+            <div className="bb-market" data-market={quote.mode}>
+              <div className="bb-landscape">
+                <span>{quote.unit} / BOB</span>
+                <small>{quote.heading}{hasMovement && ' · Δ 24 h'}</small>
+                {dollar && <span className="sr-only">{language === 'es' ? 'Referencia P2P USDT/BOB · Bs por USD' : 'P2P USDT/BOB reference · Bs per USD'}</span>}
+              </div>
+              <HomeRateTabs language={language} mode={quote.mode} select={select} />
+              <div id="home-quote" role="tabpanel" aria-labelledby={`home-tab-${quote.mode}`} tabIndex={0}>
+                {dollar ? (
+                  <>
+                    <MobileHeroRates live={live} rate={currentRate} loading={rateLoading} error={rateError} language={language} />
+                    {exchange.board && <div className="bb-board">
+                      <span title={exchange.board}>{exchange.boardShort ?? exchange.board}</span>
+                      {exchange.gap && <span title={exchange.gapTitle}>{es ? 'Brecha' : 'P2P gap'} <b>{exchange.gap}</b></span>}
+                    </div>}
+                    {exchange.warning && <strong className="bb-warning">{exchange.warning}</strong>}
+                  </>
+                ) : (
+                  <HomeReference quote={quote} language={language} setFeeId={setFeeId} loading={rateLoading}
+                    mid={liveSeo.isStale || rateError ? null : midRate} />
+                )}
+              </div>
+            </div>
+            <div className="bb-convert google-anno-skip">
+              <div className="bb-convert-title">
+                <h2>{exchange.title}</h2>
+                <a href={comparisonPaths[language]}>{exchange.euro} <span aria-hidden>↗</span></a>
+              </div>
+              <div className="bb-fields grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <label htmlFor="home-quick-usd">
+                  <span>{isCard ? (es ? 'Monto' : 'Amount') : exchange.input} · {fromBob ? 'BOB' : quote.unit}</span>
+                  <input id="home-quick-usd" type="text" inputMode="decimal" autoComplete="off" maxLength={17}
+                    value={amount} onChange={e => setAmount(e.target.value)}
+                    aria-invalid={Boolean(amount && !normalizedAmount)} onFocus={e => e.target.select()} />
+                </label>
+                <button className="bb-swap" type="button" title={exchange.swap} aria-label={exchange.swap}
+                  onClick={() => {
+                    setFromBob(!fromBob);
+                    setAmount(quickResult ? String(Number(quickResult)) : fromBob ? '100' : '1000');
+                  }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M4 8h16l-4-4M20 16H4l4 4" />
+                  </svg>
+                </button>
+                <div className="bb-receive">
+                  <span id="home-receive">{isCard ? (es ? 'Equivale' : 'Equivalent') : exchange.output} · {fromBob ? quote.unit : 'BOB'}</span>
+                  <output htmlFor="home-quick-usd" aria-labelledby="home-receive" data-empty={!quickResult}>{quickResult ?? (needsRate ? exchange.noPrice : normalizedAmount ? exchange.tooSmall : exchange.missing)}</output>
+                </div>
+              </div>
+              <div className="bb-presets">
+                {[50, 100, 500, 1000].map(value => {
+                  const bob = value === 1000;
+                  const label = `${value} ${bob ? 'BOB' : currency}`;
+                  const active = bob === fromBob && Number(normalizedAmount) === value;
+                  const choose = () => { setAmount(String(value)); setFromBob(bob); };
+                  return isCard || cross
+                    ? <button key={value} type="button" aria-pressed={active} onClick={choose}>{label}</button>
+                    : <a key={value} href={calculatorLink(bob, value)}
+                      aria-label={label + (bob ? ` → ${quote.unit}` : ' → BOB')}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={e => {
+                        if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button !== 0) return;
+                        e.preventDefault();
+                        choose();
+                      }}>{label}</a>;
+                })}
+              </div>
+              <p className="bb-hint" aria-live="polite">
+                {quickResult && !isCard && <b>{showOfficial ? 'BCB' : selectedSide} · {appliedRate} &nbsp;</b>}
+                {dollar ? exchange.hint : quote.hint}
+              </p>
+              <a className="bb-primary" href={action.href}>{action.label}<span aria-hidden>→</span></a>
+            </div>
+          </div>
+          <HomeMarketSummary language={language} />
+          <div className="bb-tools">
             <AiCitationBlock
               answerOverride={liveSeo.answer}
               summaryLabel={language === 'es' ? 'Referencia P2P · Bolivia Blue' : 'P2P reference · Bolivia Blue'}
@@ -178,9 +285,9 @@ function Home() {
               updatedAt={currentRate?.updated_at_iso}
               sourcesUsed={currentRate?.sources_used}
               citePath="/"
-              className="mt-4 max-w-3xl mx-auto text-left"
+              className="bb-why text-left"
             />
-            <div className="mt-4"><ShareRate compact placement="home_hero" /></div>
+            <div className="bb-share"><ShareRate compact placement="home_hero" /></div>
             <div className="hidden md:flex flex-wrap items-center justify-center gap-3 mt-4" data-home-secondary-actions>
               <Link
                 to="/efectivo-o-tarjeta-bolivia"
@@ -210,15 +317,32 @@ function Home() {
             </div>
           </div>
         </section>
-        <HomeMarketSummary language={language} />
-        <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
+        <div className="bb-evidence">
+          <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
+          <ReportLinks language={language} />
+        </div>
+
+        {/* Chart */}
+        <section>
+          <DeferredSection
+            id="home-history"
+            title={t('historicalPriceChart')}
+            description={language === 'es' ? 'Explorá el historial de compra y venta P2P por período.' : 'Explore historical P2P buy and sell rates by period.'}
+            language={language}
+            className="min-h-[440px] sm:min-h-[480px] md:min-h-[600px]"
+          >
+            <BlueChart showOfficial={showOfficial} />
+          </DeferredSection>
+        </section>
 
         {/* Rates + buy CTA — first composition */}
         <div className="relative rounded-2xl px-1 py-4 sm:px-4 sm:py-6 -mx-1 sm:mx-0 bg-gradient-to-b from-sky-50/90 via-transparent to-transparent dark:from-sky-950/40 dark:via-transparent">
           <section>
-            <BlueRateCards showOfficial={showOfficial} setShowOfficial={setShowOfficial} showTimestampInCards={false} showCrossSourceBadge={false} />
-            <div className="mt-4 max-w-5xl mx-auto">
+            <div className="mt-4 max-w-5xl mx-auto scroll-mt-44" id="home-payment">
               <RateTrioStrip
+                compact
+                cardRate={cardRate}
+                cardUpdatedAt={cardUpdatedAt}
                 showOfficialReference={false}
                 buy={currentRate?.buy ?? currentRate?.buy_bob_per_usd}
                 sell={currentRate?.sell ?? currentRate?.sell_bob_per_usd}
@@ -235,30 +359,7 @@ function Home() {
               <RateBinanceCta placement="home_after_rates" midRate={midRate} />
             </div>
 
-            <div className="google-anno-skip mt-4 w-full min-w-0 max-w-md mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white/80 dark:bg-gray-800/80 p-3">
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1" htmlFor="home-quick-usd">
-                {language === 'es' ? 'Convertir USD → BOB (venta P2P)' : 'Convert USD → BOB (P2P sell)'}
-              </label>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
-                <input
-                  id="home-quick-usd"
-                  type="number"
-                  min="0"
-                  inputMode="decimal"
-                  value={quickUsd}
-                  onChange={(e) => setQuickUsd(e.target.value)}
-                  className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
-                />
-                <div className="flex min-w-0 items-center px-2 rounded-lg bg-sky-50 dark:bg-sky-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] break-all justify-end">
-                  {Number.isFinite(Number(quickUsd)) && Number.isFinite(Number(currentRate?.sell))
-                    ? `${(Number(quickUsd) * Number(currentRate.sell)).toFixed(2)} Bs`
-                    : '—'}
-                </div>
-              </div>
-              <Link to="/calculadora" className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
-                {language === 'es' ? 'Convertir dólares a bolivianos →' : 'Convert dollars to bolivianos →'}
-              </Link>
-              {Number.isFinite(Number(quickUsd)) && Number.isFinite(Number(currentRate?.sell)) && (
+              {quickResult !== null && (
                 <FinancialOfferButton
                   placement="home_quick_convert"
                   className="mt-2 h-11 w-full justify-center text-sm"
@@ -266,39 +367,41 @@ function Home() {
                   {language === 'es' ? 'Crear mi cuenta El Dorado' : 'Create my El Dorado account'}
                 </FinancialOfferButton>
               )}
-            </div>
             <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center max-w-md mx-auto">
               {language === 'es'
                 ? 'Referencia P2P, no una orden. USDT es un criptoactivo, no efectivo USD. Confirmá precio, costos y requisitos en El Dorado. Enlace de referido; podemos recibir una comisión.'
                 : 'P2P reference, not an order. USDT is a cryptoasset, not USD cash. Confirm price, costs and requirements in El Dorado. Referral link; we may earn a commission.'}
             </p>
             <p className="mt-3 text-center flex flex-wrap justify-center gap-2">
+              <Link to={language === 'es' ? '/real-a-boliviano' : '/real-a-boliviano?lang=en'} className="rounded-lg bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                {language === 'es' ? 'Real brasileño (BRL a BOB) →' : 'Brazilian real (BRL to BOB) →'}
+              </Link>
               <Link
-                to="/euro-a-boliviano"
+                to={language === 'es' ? '/euro-a-boliviano' : '/euro-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/10 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300"
               >
                 {language === 'es' ? 'Ver euro blue (EUR a BOB) →' : 'See euro blue (EUR to BOB) →'}
               </Link>
               <Link
-                to="/peso-a-boliviano"
+                to={language === 'es' ? '/peso-a-boliviano' : '/peso-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-purple-500/10 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-500/20 dark:text-purple-300"
               >
                 {language === 'es' ? 'Ver peso colombiano (COP a BOB) →' : 'See Colombian peso (COP to BOB) →'}
               </Link>
               <Link
-                to="/sol-a-boliviano"
+                to={language === 'es' ? '/sol-a-boliviano' : '/sol-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
               >
                 {language === 'es' ? 'Sol peruano (PEN a BOB) →' : 'Peruvian sol (PEN to BOB) →'}
               </Link>
               <Link
-                to="/peso-argentino-a-boliviano"
+                to={language === 'es' ? '/peso-argentino-a-boliviano' : '/peso-argentino-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-4 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-500/20 dark:text-sky-300"
               >
                 {language === 'es' ? 'Peso argentino (ARS a BOB) →' : 'Argentine peso (ARS to BOB) →'}
               </Link>
               <Link
-                to="/peso-chileno-a-boliviano"
+                to={language === 'es' ? '/peso-chileno-a-boliviano' : '/peso-chileno-a-boliviano?lang=en'}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-500/20 dark:text-rose-300"
               >
                 {language === 'es' ? 'Peso chileno (CLP a BOB) →' : 'Chilean peso (CLP to BOB) →'}
@@ -345,19 +448,6 @@ function Home() {
         <section className="max-w-3xl mx-auto space-y-4 text-gray-700 dark:text-gray-200" data-rate-reading-guide>
           <h2 className="text-2xl font-bold">{rateReadingGuide(language).heading}</h2>
           {rateReadingGuide(language).items.map(([question, answer]) => <div key={question}><h3 className="font-semibold">{question}</h3><p className="text-sm">{answer}</p></div>)}
-        </section>
-
-        {/* Chart */}
-        <section>
-          <DeferredSection
-            id="home-history"
-            title={t('historicalPriceChart')}
-            description={language === 'es' ? 'Explorá el historial de compra y venta P2P por período.' : 'Explore historical P2P buy and sell rates by period.'}
-            language={language}
-            className="min-h-[440px] sm:min-h-[480px] md:min-h-[600px]"
-          >
-            <BlueChart showOfficial={showOfficial} />
-          </DeferredSection>
         </section>
 
         {/* Combined Sentiment + News Card — after chart on mobile */}

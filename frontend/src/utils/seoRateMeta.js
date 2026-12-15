@@ -126,17 +126,17 @@ const PAGE_COPY = {
       titleWith: (b, s) => `Euro Blue Bolivia Hoy: Compra ${b} · Venta ${s}`,
       titleFallback: 'Euro Blue Bolivia | EUR a BOB paralelo (vía USDT)',
       descWith: (b, s, when) =>
-        `Euro blue / paralelo en Bolivia: compra Bs ${b} y venta Bs ${s}${when ? ` (${when})` : ''}. Precio del euro en el mercado negro vs oficial. Binance P2P.`,
+        `Euro blue / paralelo en Bolivia: compra Bs ${b} y venta Bs ${s}${when ? ` (${when})` : ''}. Estimación vía USDT antes de comisiones.`,
       descFallback:
-        'Euro blue Bolivia y precio del euro en el mercado negro: EUR a BOB paralelo vs oficial. Cotización cada 15 min (Binance P2P).',
+        'Euro blue en Bolivia. Consultá la hora de lectura del euro paralelo y convertí bolivianos a euros.',
     },
     en: {
       titleWith: (b, s) => `Euro Blue Bolivia Today: Buy ${b} · Sell ${s}`,
       titleFallback: 'Euro Blue Bolivia | Parallel EUR to BOB (via USDT)',
       descWith: (b, s, when) =>
-        `Euro blue / parallel in Bolivia: buy Bs ${b}, sell Bs ${s}${when ? ` (as of ${when})` : ''}. Parallel vs official EUR to BOB. Binance P2P.`,
+        `Euro blue / parallel in Bolivia: buy Bs ${b}, sell Bs ${s}${when ? ` (as of ${when})` : ''}. Estimate via USDT before fees.`,
       descFallback:
-        'Euro blue Bolivia and parallel EUR to BOB vs official rate. Updated every 15 min from Binance P2P.',
+        'Parallel euro rate in Bolivia. Check the EUR observation time and convert bolivianos to euros.',
     },
   },
   real: {

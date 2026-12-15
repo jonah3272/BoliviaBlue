@@ -1,3 +1,4 @@
+import ReportLinks from '../components/ReportLinks';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { getDataDocumentationPage } from '../data/dataDocumentation';
 import { getContextualDiscovery } from '../data/contextualDiscovery';
@@ -337,6 +338,7 @@ function DatosHistoricos() {
           <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-white">{page.methodology.provenanceHeading}</h2>
           <p className="text-gray-700 dark:text-gray-300">{copy.datasetDescription}</p>
           <p className="mt-3 text-gray-700 dark:text-gray-300">{page.methodology.provenanceDescription}</p>
+          <ReportLinks language={language} />
           <ContextualDiscoveryLink link={getContextualDiscovery(language).historySources} />
           <p className="mt-3 text-gray-700 dark:text-gray-300">{page.methodology.coverageDescription}</p>
         </section>

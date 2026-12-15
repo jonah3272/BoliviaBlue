@@ -15,9 +15,22 @@ export function homeSourceComparison(rate, language = 'es', now = Date.now()) {
   // midpoint is not evidence of that single published rate.
   const singleOfficial = official.available && Date.parse(official.official_observed_at) <= now + 5 * 60000 && official.official_buy === official.official_sell
     && official.official_mid === official.official_buy;
+  // Compare the P2P midpoint to the single BCB rate only for the same Bolivian day.
+  const day = instant => new Date(instant - 4 * 3600000).toISOString().slice(0, 10);
+  const comparable = singleOfficial && !official.stale && sources.available && !sources.stale
+    && Date.parse(sources.observedAt) <= now && Date.parse(official.official_observed_at) <= now
+    && day(Date.parse(sources.observedAt)) === official.official_source_date && day(now) === official.official_source_date;
+  const gap = comparable ? ((sources.buy + sources.sell) / 2 / official.official_mid - 1) * 100 : null;
+  const percent = Number.isFinite(gap) ? new Intl.NumberFormat(es ? 'es-BO' : 'en-US', {
+    maximumFractionDigits: 2, minimumFractionDigits: 2, signDisplay: 'exceptZero',
+  }).format(gap) : null;
   const href = path => `${path}${es ? '' : '?lang=en'}`;
   return {
     sources, official, singleOfficial,
+    gapPercent: percent === null ? null : percent + '%',
+    gapLabel: percent === null ? null : (es
+      ? `Brecha del punto medio P2P frente al BCB: ${percent}% (USDT como referencia del USD).`
+      : `P2P midpoint vs. BCB: ${percent}% (using USDT as a USD proxy).`),
     observation: observationLabel(sources.observedAt, es ? 'es' : 'en'),
     rows: sources.platforms.map(p => ({ id: p.id, name: p.name, buy: formatObservationRate(p.buy), sell: formatObservationRate(p.sell) })),
     officialValue: singleOfficial ? formatObservationRate(official.official_mid) : null,
@@ -58,7 +71,7 @@ export function renderHomeSourceComparison(rate, language = 'es', now = Date.now
     ? `<div class="overflow-x-auto"><table class="w-full text-sm text-left tabular-nums"><caption class="text-left pb-2">${escape(c.caption)}</caption><thead><tr>${[c.platform,c.buy,c.sell].map(label => `<th scope="col" class="py-2 pr-3 align-bottom">${escape(label)}</th>`).join('')}</tr></thead><tbody>${m.rows.map(p => `<tr class="border-t border-gray-200 dark:border-gray-700"><th scope="row" class="py-2 pr-3 font-medium">${escape(p.name)}</th><td class="py-2 pr-3">${escape(p.buy)}</td><td class="py-2">${escape(p.sell)}</td></tr>`).join('')}</tbody></table></div><p class="text-xs">${escape(c.method)}</p>`
     : `<p class="text-sm">${escape(c.missing)}</p>`;
   const official = m.singleOfficial
-    ? `<p class="font-semibold tabular-nums">${escape(m.officialValue)} Bs/USD</p>${m.official.stale ? `<p class="text-sm font-semibold text-amber-700 dark:text-amber-300">${escape(c.officialStale)}</p>` : ''}<p class="text-xs">${escape(c.officialDate)}: <time datetime="${escape(m.official.official_source_date)}">${escape(m.official.official_source_date)}</time></p><p class="text-xs">${escape(c.officialRetrieved)}: <time datetime="${escape(m.official.official_observed_at)}">${escape(m.officialObservation)}</time></p><a class="text-sm text-blue-700 dark:text-blue-300 underline" href="${escape(m.official.official_observation.source_url)}">${escape(c.officialSource)}</a>`
+    ? `<p class="font-semibold tabular-nums">${escape(m.officialValue)} Bs/USD</p>${m.gapLabel ? `<p data-home-gap class="text-sm font-semibold">${escape(m.gapLabel)}</p>` : ''}${m.official.stale ? `<p class="text-sm font-semibold text-amber-700 dark:text-amber-300">${escape(c.officialStale)}</p>` : ''}<p class="text-xs">${escape(c.officialDate)}: <time datetime="${escape(m.official.official_source_date)}">${escape(m.official.official_source_date)}</time></p><p class="text-xs">${escape(c.officialRetrieved)}: <time datetime="${escape(m.official.official_observed_at)}">${escape(m.officialObservation)}</time></p><a class="text-sm text-blue-700 dark:text-blue-300 underline" href="${escape(m.official.official_observation.source_url)}">${escape(c.officialSource)}</a>`
     : `<p class="text-sm">${escape(c.officialMissing)}</p>`;
   return `<section data-home-source-comparison aria-labelledby="home-source-comparison-heading" class="${HOME_SOURCE_CLASS}"><h2 id="home-source-comparison-heading" class="text-lg font-bold">${escape(c.heading)}</h2><p class="text-sm"><span>${m.sources.observedAt ? `<time datetime="${escape(m.sources.observedAt)}">${escape(m.observation)}</time>` : escape(m.observation)}</span>${m.sources.stale ? `<strong class="block text-amber-700 dark:text-amber-300">${escape(c.stale)}</strong>` : ''}</p>${table}<p class="text-xs">${escape(c.caveat)}</p><div data-home-official-reference class="border-t border-gray-200 dark:border-gray-700 pt-3 space-y-1"><h3 class="font-semibold">${escape(c.officialHeading)}</h3>${official}<p class="text-xs">${escape(c.officialCaveat)}</p></div><nav data-home-source-links class="flex flex-wrap gap-4 text-sm text-blue-700 dark:text-blue-300">${m.links.map(link => `<a href="${escape(link.href)}">${escape(link.label)}</a>`).join('')}</nav></section>`;
 }

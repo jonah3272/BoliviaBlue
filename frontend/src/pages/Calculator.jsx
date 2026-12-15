@@ -1,3 +1,4 @@
+import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import Header from '../components/Header';
 import BlueRateCards from '../components/BlueRateCards';
 import RateTrioStrip from '../components/RateTrioStrip';
@@ -19,7 +20,7 @@ function CalculatorStats({ language, currentRate, weekChangePct }) {
   const buy = currentRate?.buy;
   const official = currentRate?.official_buy;
   const spreadPct =
-    buy && official && official > 0 ? (((buy - official) / official) * 100).toFixed(1) : null;
+    buy && official && official > 0 && !currentRate.is_stale && currentRate.official_status === 'verified' ? (((buy - official) / official) * 100).toFixed(1) : null;
 
   if (!currentRate) return null;
 
@@ -42,7 +43,7 @@ function CalculatorStats({ language, currentRate, weekChangePct }) {
         <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2.5 text-center">
           <div className="text-[10px] uppercase tracking-wide text-gray-400">{es ? 'Blue vs BCB' : 'Blue vs BCB'}</div>
           <div className="font-mono text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
-            +{spreadPct}%
+            {Number(spreadPct) > 0 ? '+' : ''}{spreadPct}%
           </div>
         </div>
       )}
@@ -86,7 +87,7 @@ function CalculatorPresets({ page, onPreset }) {
 function CalculatorQuickLinks({ language }) {
   const es = language === 'es';
   const links = [
-    { to: '/dolar-blue-hoy', label: es ? 'Cotización hoy' : 'Today’s rate' },
+    { to: '/', label: es ? 'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today' },
     { to: '/#price-alerts', label: es ? 'Crear alerta' : 'Set alert' },
     { to: '/comprar-dolares', label: es ? 'Guía para comprar o vender USDT' : 'Guide to buying or selling USDT' },
     { to: '/datos-historicos', label: es ? 'Histórico' : 'History' },
@@ -192,9 +193,12 @@ function Calculator() {
             {page.heading}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">{page.introduction}</p>
+          <a className="inline-block text-sm font-semibold text-sky-700 dark:text-sky-300 underline" href={comparisonPaths[page.language]}>
+            {page.language === 'es' ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}
+          </a>
           {currentRate && (
             <p className="text-xs sm:text-sm font-mono text-gray-500 dark:text-gray-400 tabular-nums">
-              {language === 'es' ? 'Blue hoy' : 'Blue today'}:{' '}
+              {currentRate.is_stale ? (language === 'es' ? 'Última lectura disponible' : 'Last available reading') : (language === 'es' ? 'Blue hoy' : 'Blue today')}:{' '}
               <span className="text-sky-600 dark:text-sky-400">
                 {language === 'es' ? 'compra' : 'buy'} {currentRate.buy?.toFixed(2)}
               </span>
@@ -206,10 +210,9 @@ function Calculator() {
           )}
         </div>
 
-        <CalculatorStats language={language} currentRate={currentRate} weekChangePct={weekChangePct} />
-
         <CurrencyCalculator presetRequest={presetRequest} />
         <ContextualDiscoveryLink link={page.realGuidance} />
+        <CalculatorStats language={language} currentRate={currentRate} weekChangePct={weekChangePct} />
 
         {currentRate && (
           <RateTrioStrip

@@ -76,7 +76,7 @@ test('About middleware supports ES/EN, GET/HEAD, all path forms and both visitor
       const html = await response.text();
       if (method === 'HEAD') assert.equal(html, ''); else check(html, lang);
     }
-    assert.equal(config.matcher.length, 7);
+    assert.equal(config.matcher.length, 13);
     assert.equal(config.matcher.filter(route => route.includes('|acerca-de|')).length, 3);
   } finally { globalThis.fetch = original; }
 });

@@ -19,6 +19,10 @@ const render = (rate, { language = 'es', loading = false, error = null } = {}) =
 const text = (html) => html.replace(/<[^>]*>/g, '').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
 
 describe('homepage hero reserved quote rows', () => {
+  it('uses the precise buy quote for a 100 USDT purchase, even when the displayed unit rate is rounded', () => {
+    const body = text(render({ ...fixture, buy: 11.965, sell: 11.902 }));
+    assert.ok(body.includes('1196.50 Bs'));
+  });
   it('keeps three rows and identical geometry classes across pending, ready, stale and unavailable states', () => {
     for (const language of ['es', 'en']) {
       const renders = [render(null, { language, loading: true }), render(fixture, { language }), render({ ...fixture, is_stale: true }, { language }), render(null, { language, error: 'offline' }), render(null, { language }), render({ ...fixture, updated_at_iso: null }, { language })];

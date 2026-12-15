@@ -131,7 +131,7 @@ describe('platform comparison middleware', () => {
         else assertPage(html, getPlatformComparisonPage('en'));
       }
     } finally { globalThis.fetch = previous; }
-    assert.equal(config.matcher.length, 7);
+    assert.equal(config.matcher.length, 13);
     assert.equal(config.matcher.filter((route) => route.includes('|plataformas)')).length, 3);
   });
   it('returns localized 503 on unavailable shell and avoids recursion/non-document requests', async () => {

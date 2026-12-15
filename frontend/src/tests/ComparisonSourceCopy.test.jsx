@@ -17,8 +17,9 @@ vi.mock('../components/Navigation', () => ({ default: () => null }));
 vi.mock('../components/BlueRateCards', () => ({ default: () => null }));
 vi.mock('../components/BinanceBanner', () => ({ default: () => null }));
 
-const observedAt = '2026-10-13T12:00:00Z';
-const rate = { buy: 12.02, sell: 11.98, official_buy: 6.86, official_sell: 6.96, official_mid: 6.91, official_observation: { version: 1, status: 'verified', source: 'bcb', source_url: 'https://www.bcb.gob.bo/', source_date: '2026-10-13', observed_at: observedAt, buy: 6.86, sell: 6.96, mid: 6.91 }, updated_at_iso: observedAt };
+const observedAt = new Date(Date.now() - 1000).toISOString();
+const boardDate = new Date(Date.parse(observedAt) - 4 * 3600000).toISOString().slice(0, 10);
+const rate = { buy: 12.02, sell: 11.98, official_buy: 6.86, official_sell: 6.96, official_mid: 6.91, official_observation: { version: 1, status: 'verified', source: 'bcb', source_url: 'https://www.bcb.gob.bo/', source_date: boardDate, observed_at: observedAt, buy: 6.86, sell: 6.96, mid: 6.91 }, updated_at_iso: observedAt };
 const observation = platforms => ({
   version: 1, observed_at: observedAt, method: 'median_of_platform_quotes',
   quote_asset: 'USDT', fiat: 'BOB', platforms,
@@ -27,14 +28,14 @@ const sources = {
   unknown: null,
   single: observation([{ id: 'binance', buy: 12.02, sell: 11.98 }]),
   multiple: observation([{ id: 'binance', buy: 12.01, sell: 11.97 }, { id: 'eldorado', buy: 12.03, sell: 11.99 }]),
-  mismatched: { ...observation([{ id: 'bybit', buy: 12.02, sell: 11.98 }]), observed_at: '2026-10-12T12:00:00Z' },
+  mismatched: { ...observation([{ id: 'bybit', buy: 12.02, sell: 11.98 }]), observed_at: new Date(Date.parse(observedAt) - 86400000).toISOString() },
 };
 function Location() {
   const location = useLocation();
   return <output aria-label="Current location">{location.pathname + location.search}</output>;
 }
 const mount = () => render(<MemoryRouter><Comparison /><Location /></MemoryRouter>);
-const metrics = () => screen.getByRole('region', { name: mocks.language === 'es' ? 'Cotización actual: blue vs valor referencial (BCB)' : 'Current quote: blue vs reference rate (BCB)' });
+const metrics = () => screen.getByRole('region', { name: mocks.language === 'es' ? 'Últimas lecturas: referencia P2P y BCB' : 'Latest observations: P2P and BCB references' });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -46,7 +47,7 @@ afterEach(cleanup);
 for (const language of ['es', 'en']) describe(`Comparison source copy (${language})`, () => {
   beforeEach(() => { mocks.language = language; });
 
-  for (const [name, source_observation] of Object.entries(sources)) it(`keeps neutral attribution for ${name} source metadata without changing quotes or midpoint calculations`, async () => {
+  for (const [name, source_observation] of Object.entries(sources)) it(`checks attribution for ${name} source metadata without changing quotes or midpoint calculations`, async () => {
     mocks.rate.mockResolvedValue({ ...rate, source_observation });
     mount();
     const section = within(metrics());
@@ -54,12 +55,19 @@ for (const language of ['es', 'en']) describe(`Comparison source copy (${languag
     expect(section.getByText('6.86 / 6.96 BOB/USD')).toBeInTheDocument();
     expect(section.getByText('+5.09 BOB')).toBeInTheDocument();
     expect(section.getByText('+73.7%')).toBeInTheDocument();
-    expect(section.getByText(language === 'es' ? /Promedio de la última semana: 5.09 BOB \(\+73.7%\)/ : /Last 7 days average: 5.09 BOB \(\+73.7%\)/)).toBeInTheDocument();
-    expect(section.getByText(language === 'es' ? /Fuente: referencia P2P agregada/ : /Source: aggregated P2P reference/)).toBeInTheDocument();
-    expect(screen.getByText(language === 'es' ? 'Referencia P2P agregada' : 'Aggregated P2P reference')).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/Binance P2P|El Dorado|Bybit|OKX|thousands of actual transactions|miles de transacciones reales/);
-    expect(screen.getByText(language === 'es' ? /incluir una sola fuente/ : /including just one source/)).toBeInTheDocument();
-    expect(screen.getByText(language === 'es' ? /Solo el desglose guardado y coincidente/ : /Only a stored breakdown matching/)).toBeInTheDocument();
+    expect(section.getByText(language === 'es' ? /Promedio de las lecturas comparables de los últimos siete días: 5.09 BOB \(\+73.7%\)/ : /Average of comparable readings over the last seven days: 5.09 BOB \(\+73.7%\)/)).toBeInTheDocument();
+    if (name === 'multiple') {
+      expect(section.getByText(/Binance P2P, El Dorado/)).toBeInTheDocument();
+    } else if (name === 'single') {
+      expect(section.getByText(/Binance P2P/)).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(/El Dorado/);
+    } else {
+      expect(section.getByText(language === 'es' ? /Fuente: referencia P2P agregada/ : /Source: aggregated P2P reference/)).toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent(/Binance P2P|El Dorado/);
+    }
+    expect(document.body).not.toHaveTextContent(/Bybit|OKX|thousands of actual transactions|miles de transacciones reales/);
+    expect(screen.getByText(language === 'es' ? /Puede haber una sola fuente/ : /may have just one source/)).toBeInTheDocument();
+    expect(screen.getByText(language === 'es' ? /Solo mostramos las plataformas/ : /We name platforms only/)).toBeInTheDocument();
     expect(mocks.rate).toHaveBeenCalledTimes(1);
     expect(mocks.history).toHaveBeenCalledWith('1W');
   });
@@ -68,12 +76,13 @@ for (const language of ['es', 'en']) describe(`Comparison source copy (${languag
     mount();
     const section = within(metrics());
     await section.findByText('12.02 / 11.98 BOB/USDT');
-    expect(section.getByText(language === 'es' ? 'Referencia P2P (compras / vendes USDT)' : 'P2P reference (you buy / sell USDT)')).toBeInTheDocument();
+    expect(section.getByText(language === 'es' ? 'Referencia P2P (comprás / vendés USDT)' : 'P2P reference (you buy / sell USDT)')).toBeInTheDocument();
     expect(section.getByText(language === 'es' ? 'BCB (la entidad compra / vende USD)' : 'BCB (the institution buys / sells USD)')).toBeInTheDocument();
-    const explanation = section.getByText(language === 'es' ? /compra = BOB que pagas por 1 USDT; venta = BOB que recibes por 1 USDT/ : /buy = BOB you pay for 1 USDT; sell = BOB you receive for 1 USDT/);
+    const explanation = section.getByText(language === 'es' ? /Compra indica cuántos bolivianos pagás por 1 USDT. Venta indica cuántos recibís/ : /Buy shows what you pay in bolivianos for 1 USDT. Sell shows what you receive/);
     expect(explanation).toHaveTextContent(language === 'es' ? 'antes de comisiones' : 'before fees');
-    expect(explanation).toHaveTextContent(language === 'es' ? 'USDT no es USD en efectivo' : 'USDT is not cash USD');
-    expect(explanation).toHaveTextContent(language === 'es' ? 'no representan la misma dirección para el cliente' : 'do not represent the same customer direction');
+    expect(explanation).toHaveTextContent(language === 'es' ? 'USDT es un activo digital' : 'USDT is a digital asset');
+    expect(explanation).toHaveTextContent(language === 'es' ? 'Al cambiar efectivo' : 'Cash exchange prices can differ');
+    expect(section.getByText(language === 'es' ? /Si vendés dólares, la entidad compra/ : /When you sell dollars, the institution buys them/)).toBeInTheDocument();
     const faq = mocks.meta.mock.lastCall[0].structuredData.find(schema => schema['@type'] === 'FAQPage');
     const answer = faq.mainEntity[1].acceptedAnswer.text;
     expect(screen.getByText(answer)).toBeInTheDocument();
@@ -103,7 +112,7 @@ for (const language of ['es', 'en']) describe(`Comparison source copy (${languag
     const section = within(metrics());
     expect(section.getAllByText('—')).toHaveLength(4);
     expect(section.getByRole('link', { name: language === 'es' ? 'Metodología P2P' : 'P2P methodology' })).toBeInTheDocument();
-    expect(section.getByText(language === 'es' ? /compra = BOB que pagas/ : /buy = BOB you pay/)).toBeInTheDocument();
+    expect(section.getByText(language === 'es' ? /Compra indica cuántos bolivianos pagás/ : /Buy shows what you pay/)).toBeInTheDocument();
     await act(async () => resolveRate(rate));
     expect(section.getByText('12.02 / 11.98 BOB/USDT')).toBeInTheDocument();
   });

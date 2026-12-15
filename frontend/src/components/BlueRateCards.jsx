@@ -1,3 +1,4 @@
+import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import React, { useState, useEffect, memo, useCallback, useMemo } from 'react';
 import PageHead from './PageHead';
 import useCardFee from '../hooks/useCardFee';
@@ -154,7 +155,7 @@ function BlueRateCards({ showOfficial = false, setShowOfficial, showTimestampInC
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
   const { currency } = useCurrency();
-  const [loadedData, setData] = useState(null);
+  const [loadedData, setData] = useState(() => currency === 'USD' ? dollarSeed() : null);
   const [cardRates, setCardRates] = useState(null);
   const [cardError, setCardError] = useState(null);
   const [isCardLoading, setIsCardLoading] = useState(true);
@@ -199,11 +200,11 @@ function BlueRateCards({ showOfficial = false, setShowOfficial, showTimestampInC
 
   const abortControllerRef = React.useRef(null);
   const currentCurrencyRef = React.useRef(currency);
-  const dataRef = React.useRef(null);
+  const dataRef = React.useRef(loadedData);
   // A currency change renders before the debounced request starts. Never label
   // a previous currency's quote (or stale fallback) as the new currency.
   const data = loadedData?.currency === currency ? loadedData : null;
-  const isLoading = requestLoading || currentCurrencyRef.current !== currency;
+  const isLoading = !data && (requestLoading || currentCurrencyRef.current !== currency);
 
   const loadData = useCallback(async (targetCurrency, { silent = false } = {}) => {
     if (abortControllerRef.current) {
@@ -244,7 +245,8 @@ function BlueRateCards({ showOfficial = false, setShowOfficial, showTimestampInC
       const result = await fetchBlueRate(targetCurrency);
       
       if (isCurrentRequest()) {
-        const nextData = { ...result, currency: targetCurrency };
+        const update = targetCurrency === 'USD' ? checkedUpdate(result, dataRef.current) : result;
+        const nextData = { ...update, currency: targetCurrency };
         setData(nextData);
         dataRef.current = nextData;
         setError(null);

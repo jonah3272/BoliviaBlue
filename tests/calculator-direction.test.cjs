@@ -83,7 +83,7 @@ describe('calculator P2P direction', () => {
   it('matches the homepage sell reference and both USDT trade directions before fees', async () => {
     mount(); await result('1197.00', '100');
     const home = readFileSync(path.join(repo, 'frontend/src/pages/Home.jsx'), 'utf8');
-    assert.match(home, /Number\(quickUsd\) \* Number\(currentRate\.sell\)/);
+    assert.match(home, /estimateSale\(normalizedAmount, quote\[side\]\)/);
     assert.equal(Number(bob().value), 100 * fixture.sell_bob_per_usd);
     click('USDT'); await result('1197.00', '100');
     change(bob(), '1201'); await result('1201', '100.0000');
@@ -106,11 +106,28 @@ describe('calculator P2P direction', () => {
     assert.deepEqual(Object.keys(events.find(([event]) => event === 'used')[1]).sort(), ['from_currency', 'language', 'to_currency', 'use_official']);
   });
   it('applies quick amounts in both directions without duplicate history entries', async () => {
-    mount(); await result('1197.00', '100'); assert.equal(history().length, 1);
-    click('$500'); await result('5985.00', '500'); assert.equal(history().length, 2);
-    change(bob(), '1201'); await result('1201', '100.0000');
-    click('1,000 Bs'); await result('1000', '83.2639');
-    assert.equal(history().length, 4);
+    // localStorage is written by a separate effect after the amount renders.
+    const historySize = n => waitFor(() => assert.equal(history().length, n));
+    mount(); await result('1197.00', '100'); await historySize(1);
+    click('$500'); await result('5985.00', '500'); await historySize(2);
+    change(bob(), '1201'); await result('1201', '100.0000'); await historySize(3);
+    click('1,000 Bs'); await result('1000', '83.2639'); await historySize(4);
+  });
+  it('never shows the default USD input as the answer to a BOB handoff while quotes load', async () => {
+    let resolve;
+    rateResponse = () => new Promise(done => { resolve = done; });
+    mount('/calculadora?bob=1000&rate=official');
+    await result('1000', '');
+    assert.equal(history().length, 0);
+    await React.act(async () => resolve(fixture));
+    await result('1000', (1000 / fixture.official_sell).toFixed(4));
+  });
+  it('opens the official handoff with the chosen amount and returns to parallel on regular presets', async () => {
+    mount('/calculadora?usd=50&rate=official'); await result('343.00', '50');
+    await React.act(async () => navigate('/calculadora?bob=696&rate=official&lang=en'));
+    await result('696', '100.0000');
+    await React.act(async () => navigate('/calculadora?usd=50'));
+    await result('598.50', '50');
   });
   it('uses URL USD and BOB presets, resets incompatible currency/rate modes, and handles Back', async () => {
     mount('/calculadora?usd=1000'); await result('11970.00', '1000');
@@ -345,7 +362,7 @@ describe('calculator P2P direction', () => {
     rateResponse = () => new Promise(() => {}); mount('/calculadora', CalculatorPage);
     assert.doesNotMatch(document.body.textContent, /~0 BOB|~0.00 USD/);
     assert.equal(schema.structuredData.length, 1);
-    assert.equal(screen.getAllByRole('link', { name: /dólares a bolivianos|bolivianos a dólares/ }).length, 5);
+    assert.equal(screen.getAllByRole('link', { name: /dólares a bolivianos|bolivianos a dólares/ }).length, 8);
   });
 });
 

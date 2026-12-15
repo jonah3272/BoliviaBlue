@@ -7,6 +7,7 @@ import Navigation from '../components/Navigation';
 import BinanceBanner from '../components/BinanceBanner';
 import { Link } from 'react-router-dom';
 import { fetchBlueRate, fetchBlueHistory } from '../utils/api';
+import { withQuoteBackup, siteDollarQuote } from '../utils/quoteBackup';
 import { MAX_OBSERVATION_AGE_MS as BCB_MAX_AGE_MS } from '../../../shared/officialProvenance.cjs';
 import { officialRateModel } from '../utils/officialRate';
 import { observationLabel, sourceObservationModel } from '../utils/sourceObservation';
@@ -42,7 +43,7 @@ function Comparison() {
   useEffect(() => {
     const loadRate = async () => {
       try {
-        const data = await fetchBlueRate();
+        const data = await withQuoteBackup(fetchBlueRate, siteDollarQuote);
         if (data && data.buy && data.sell) {
           setCurrentRate(data);
         }
@@ -65,7 +66,8 @@ function Comparison() {
         if (points.length === 0) return;
         let sumBob = 0, sumPct = 0, n = 0;
         points.forEach(p => {
-          const blueMid = p.mid != null ? p.mid : (p.buy + p.sell) / 2;
+          if (!(p.buy > 0 && p.sell > 0)) return;
+          const blueMid = (p.buy + p.sell) / 2;
           const offMid = officialRateModel(p).official_mid;
           if (Number.isFinite(blueMid) && Number.isFinite(offMid) && offMid > 0) {
             sumBob += blueMid - offMid;
@@ -116,10 +118,11 @@ function Comparison() {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [p2p.observedAt, official.official_observed_at, official.official_source_date]);
-  const hasOfficial = official.available;
+  const hasOfficial = official.available && Date.parse(official.official_observed_at) <= now;
+  const twoSides = hasOfficial && official.official_buy !== official.official_sell;
   const hasP2p = p2p.buy != null && p2p.sell != null;
   const blueMid = hasP2p ? (p2p.buy + p2p.sell) / 2 : null;
-  const canCompare = hasP2p && p2p.observedAt && !p2p.stale && official.available && !official.stale;
+  const canCompare = hasP2p && Date.parse(p2p.observedAt) <= now && !p2p.stale && hasOfficial && !official.stale;
   const officialMid = official.official_mid;
   const spreadBob = canCompare && Number.isFinite(officialMid) ? blueMid - officialMid : null;
   const spreadPct = (spreadBob != null && officialMid > 0) ? (spreadBob / officialMid) * 100 : null;
@@ -132,8 +135,8 @@ function Comparison() {
           : 'What is the US Dollar reference rate (BCB)?',
       a:
         language === 'es'
-          ? 'El BCB publica el tipo de cambio oficial (TCO), una mediana ponderada por monto de compras elegibles de dólares estadounidenses. No es una cotización garantizada de efectivo o tarjeta.'
-          : 'The BCB publishes the official exchange rate (TCO), a volume-weighted median of eligible US-dollar purchases. It is not a guaranteed cash or card quote.',
+          ? 'El Banco Central de Bolivia (BCB) publica una referencia en bolivianos por dólar. Tu banco o casa de cambio puede ofrecerte otra tasa.'
+          : 'The Central Bank of Bolivia (BCB) publishes a reference in bolivianos per US dollar. Your bank or exchange office may offer a different rate.',
     },
     { q: language === 'es' ? '¿Qué es el dólar blue?' : 'What is the blue dollar?', a: language === 'es' ? 'El dólar blue es el tipo de cambio del mercado paralelo. En esta página usamos una referencia agregada de precios públicos P2P USDT/BOB para aproximarlo. No es una cotización garantizada de dólares en efectivo.' : 'The blue dollar is the parallel market exchange rate. On this page we approximate it with an aggregated reference from public P2P USDT/BOB prices. It is not a guaranteed cash-dollar quote.' },
     {
@@ -143,8 +146,8 @@ function Comparison() {
           : 'Why is there a difference between blue and the reference rate?',
       a:
         language === 'es'
-          ? 'El BCB calcula su referencia con operaciones elegibles de compra de USD. El mercado P2P muestra ofertas por USDT, con otros participantes, medios de pago y condiciones. Por eso la brecha puede cambiar con el tiempo.'
-          : 'The BCB calculates its reference from eligible USD purchases. The P2P market lists offers for USDT, with different participants, payment methods and terms. The gap can therefore change over time.',
+          ? 'La referencia del BCB corresponde al dólar estadounidense. El mercado P2P muestra ofertas por USDT, con otros participantes, medios de pago y condiciones. Por eso la brecha puede cambiar con el tiempo.'
+          : 'The BCB reference covers US dollars. The P2P market lists offers for USDT, with different participants, payment methods and terms. The gap can therefore change over time.',
     }
   ];
   const webPageSchema = getWebPage({
@@ -204,7 +207,7 @@ function Comparison() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{language === 'es' ? 'Referencia P2P (compras / vendes USDT)' : 'P2P reference (you buy / sell USDT)'}</p>
+              <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{language === 'es' ? 'Referencia P2P (comprás / vendés USDT)' : 'P2P reference (you buy / sell USDT)'}</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {hasP2p ? `${p2p.buy.toFixed(2)} / ${p2p.sell.toFixed(2)} BOB/USDT` : '—'}
               </p>
@@ -218,7 +221,9 @@ function Comparison() {
                 {p2p.stale && <span className="block font-medium">{language === 'es' ? 'Lectura desactualizada' : 'Stale observation'}</span>}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                {p2p.available && <>{p2p.platforms.map(platform => platform.name).join(', ')}.{' '}</>}
+                {p2p.available
+                  ? <>{p2p.platforms.map(platform => platform.name).join(', ')}.{' '}</>
+                  : language === 'es' ? 'Fuente: referencia P2P agregada. ' : 'Source: aggregated P2P reference. '}
                 <Link
                   to={language === 'es' ? '/fuente-de-datos' : '/fuente-de-datos?lang=en'}
                   onClick={trackRel('/fuente-de-datos', 'quote_methodology')}
@@ -230,19 +235,23 @@ function Comparison() {
             </div>
             <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-                {language === 'es' ? 'Tipo de cambio oficial (BCB)' : 'Official exchange rate (BCB)'}
+                {twoSides
+                  ? (language === 'es' ? 'BCB (la entidad compra / vende USD)' : 'BCB (the institution buys / sells USD)')
+                  : (language === 'es' ? 'Referencia del BCB' : 'BCB reference rate')}
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {hasOfficial ? `${officialMid.toFixed(2)} BOB/USD` : '—'}
+                {twoSides
+                  ? `${official.official_buy.toFixed(2)} / ${official.official_sell.toFixed(2)} BOB/USD`
+                  : hasOfficial ? `${officialMid.toFixed(2)} BOB/USD` : '—'}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><OfficialRateNote rate={official} language={language} /></p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><OfficialRateNote rate={hasOfficial || !official.available ? official : null} language={language} /></p>
             </div>
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4">
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{language === 'es' ? 'Brecha de referencia' : 'Reference gap'}</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {spreadBob != null ? `${spreadBob >= 0 ? '+' : ''}${spreadBob.toFixed(2)} BOB` : '—'}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{language === 'es' ? 'Punto medio P2P menos TCO' : 'P2P midpoint minus TCO'}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{language === 'es' ? 'Punto medio P2P menos referencia BCB' : 'P2P midpoint minus BCB reference'}</p>
             </div>
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4">
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{language === 'es' ? 'Diferencia (%)' : 'Difference (%)'}</p>
@@ -256,9 +265,14 @@ function Comparison() {
           </div>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             {language === 'es'
-              ? 'En P2P, compra = BOB que pagás por 1 USDT; venta = BOB que recibís por 1 USDT, antes de comisiones. La brecha compara el punto medio P2P con el TCO del BCB. Son referencias distintas: no representan el precio de una misma operación en efectivo y la brecha no es un ahorro estimado.'
-              : 'For P2P, buy = BOB you pay for 1 USDT; sell = BOB you receive for 1 USDT, before fees. The gap compares the P2P midpoint with the BCB official rate (TCO). These benchmarks do not price the same cash transaction, so the gap is not an estimate of savings.'}
+              ? 'Compra indica cuántos bolivianos pagás por 1 USDT. Venta indica cuántos recibís, antes de comisiones. USDT es un activo digital y el USD es la moneda de referencia del BCB. La brecha compara los puntos medios. Al cambiar efectivo podés recibir otro precio.'
+              : 'Buy shows what you pay in bolivianos for 1 USDT. Sell shows what you receive before fees. USDT is a digital asset and USD is the currency quoted by the BCB. The gap compares midpoints. Cash exchange prices can differ.'}
           </p>
+          {twoSides && (
+            <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+              {language === 'es' ? 'En la columna del BCB, compra y venta se leen desde la entidad. Si vendés dólares, la entidad compra.' : 'The BCB column shows the institution’s side. When you sell dollars, the institution buys them.'}
+            </p>
+          )}
           {!rateLoading && !canCompare && (
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               {language === 'es' ? 'La brecha se muestra solo cuando ambas referencias están disponibles y no están marcadas como desactualizadas, y la lectura P2P tiene fecha.' : 'The gap is shown only when both references are available and not marked stale, and the P2P observation has a timestamp.'}
@@ -287,8 +301,8 @@ function Comparison() {
           </h2>
           <p className="text-gray-700 dark:text-gray-300 mb-2">
             {language === 'es'
-              ? 'El TCO del Banco Central de Bolivia (BCB) refleja operaciones elegibles de compra de dólares. La referencia P2P de esta página toma la mediana de las cotizaciones por plataforma, por separado para compra y venta. Las fuentes disponibles pueden cambiar entre lecturas, incluso quedar una sola. El precio final depende del monto, método de pago, contraparte y comisiones.'
-              : 'The Central Bank of Bolivia’s official rate (TCO) reflects eligible US-dollar purchases. Our P2P reference takes the median of per-platform quotes, separately for buy and sell. Available sources can change between readings, and sometimes only one is available. The final price depends on amount, payment method, counterparty and fees.'}
+              ? 'El BCB publica una referencia para el dólar estadounidense. La referencia P2P de esta página toma la mediana de las cotizaciones por plataforma, por separado para compra y venta. Puede haber una sola fuente. Solo mostramos las plataformas cuando sus precios y su hora coinciden con la lectura guardada. El precio final depende del monto, método de pago, contraparte y comisiones.'
+              : 'The BCB publishes a reference rate for the US dollar. Our P2P reference takes the median of per-platform quotes, separately for buy and sell. A reading may have just one source. We name platforms only when their prices and time match the stored reading. The final price depends on amount, payment method, counterparty and fees.'}
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             {language === 'es' ? 'Metodología: ' : 'Methodology: '}
@@ -317,9 +331,16 @@ function Comparison() {
           </h2>
           <p className="text-gray-700 dark:text-gray-300 mb-3">
             {language === 'es'
-              ? 'Al comparar con otro sitio, como BolivianBlue.net, revisá la hora de la lectura, la moneda (USD en efectivo o USDT), el sentido de la operación y si incluye comisiones. Para decidir cómo pagar, usá tu cotización real de efectivo y la tasa neta de tu tarjeta.'
-              : 'When comparing with another site such as BolivianBlue.net, check the observation time, currency (cash USD or USDT), transaction direction, and whether fees are included. To decide how to pay, use your actual cash quote and your card’s net rate.'}
+              ? 'Al comparar cotizaciones, revisá la hora de la lectura, la moneda (USD en efectivo o USDT), el sentido de la operación y si incluye comisiones. Para decidir cómo pagar, usá tu cotización real de efectivo y la tasa neta de tu tarjeta.'
+              : 'When comparing quotes, check the observation time, currency (cash USD or USDT), transaction direction, and whether fees are included. To decide how to pay, use your actual cash quote and your card’s net rate.'}
           </p>
+          <Link
+            to={language === 'es' ? '/calculadora' : '/calculadora?lang=en'}
+            onClick={trackRel('/calculadora', 'calculator')}
+            className="mr-5 inline-block py-2 text-blue-700 dark:text-blue-300 underline font-medium"
+          >
+            {language === 'es' ? 'Calculá tu cambio' : 'Calculate your exchange'}
+          </Link>
           <Link
             to={language === 'es' ? '/efectivo-o-tarjeta-bolivia' : '/efectivo-o-tarjeta-bolivia?lang=en'}
             onClick={trackRel('/efectivo-o-tarjeta-bolivia', 'cash_card_compare')}

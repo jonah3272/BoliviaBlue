@@ -98,7 +98,7 @@ async function mount(options) {
   render(React.createElement(MemoryRouter, null, React.createElement(Comparison)));
   await waitFor(() => assert.ok(response));
   await waitFor(() => assert.ok(screen.queryByText(`${response.buy.toFixed(2)} / ${response.sell.toFixed(2)} BOB/USDT`)));
-  const section = screen.getByRole('region', { name: language === 'es' ? 'Cotización actual: blue vs valor referencial (BCB)' : 'Current quote: blue vs reference rate (BCB)' });
+  const section = screen.getByRole('region', { name: language === 'es' ? 'Últimas lecturas: referencia P2P y BCB' : 'Latest observations: P2P and BCB references' });
   return [...section.querySelectorAll('p.text-2xl')].map(element => element.textContent);
 }
 
@@ -126,13 +126,43 @@ for (const locale of ['es', 'en']) describe(`Comparison actual reader to UI (${l
   for (const status of ['verified', 'stale']) it(`preserves verified provenance and dates (${status})`, async () => {
     language = locale;
     const fields = { ...official, official_observation: { ...official.official_observation, status } };
-    assert.deepEqual(await mount({ fields }), ['12.02 / 11.98 BOB/USDT', '6.86 / 6.96 BOB/USD', '+5.09 BOB', '+73.7%']);
+    const gap = status === 'stale' ? ['—', '—'] : ['+5.09 BOB', '+73.7%'];
+    assert.deepEqual(await mount({ fields }), ['12.02 / 11.98 BOB/USDT', '6.86 / 6.96 BOB/USD', ...gap]);
     assert.equal(response.official_status, status);
     assert.equal(response.official_observed_at, observedAt);
     assert.equal(response.official_source_date, sourceDate);
     assert.ok(document.querySelector(`time[datetime="${observedAt}"]`));
     assert.ok(screen.getByText(sourceDate));
     if (status === 'stale') assert.ok(screen.getByText(locale === 'es' ? 'Último BCB verificado' : 'Last verified BCB'));
+  });
+
+  it('shows a single BCB reference when both verified sides match', async () => {
+    language = locale;
+    const fields = { official_buy: 11.87, official_sell: 11.87, official_mid: 11.87,
+      official_observation: { ...official.official_observation, buy: 11.87, sell: 11.87, mid: 11.87 } };
+    assert.deepEqual(await mount({ fields }), ['12.02 / 11.98 BOB/USDT', '11.87 BOB/USD', '+0.13 BOB', '+1.1%']);
+    assert.ok(document.querySelector(`a[href="${locale === 'es' ? '/calculadora' : '/calculadora?lang=en'}"]`));
+  });
+
+  it('hides the spread for a timestamp in the future', async () => {
+    language = locale;
+    const fields = { ...official, t: new Date(Date.now() + 120000).toISOString() };
+    assert.deepEqual(await mount({ fields }), ['12.02 / 11.98 BOB/USDT', '6.86 / 6.96 BOB/USD', '—', '—']);
+  });
+
+  it('expires the gap when a sleeping tab becomes visible', async t => {
+    language = locale;
+    await mount({ fields: official });
+    assert.ok(screen.getByText('+73.7%'));
+    const later = Date.now() + 46 * 60000;
+    t.mock.method(Date, 'now', () => later);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    try {
+      await React.act(async () => document.dispatchEvent(new window.Event('visibilitychange')));
+      assert.equal(screen.queryByText('+73.7%'), null);
+      assert.equal(screen.queryByText('+5.09 BOB'), null);
+      assert.ok(screen.getByText(locale === 'es' ? 'Lectura desactualizada' : 'Stale observation'));
+    } finally { delete document.visibilityState; }
   });
 
   it('keeps a legitimate zero difference visible', async () => {

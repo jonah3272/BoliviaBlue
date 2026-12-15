@@ -56,7 +56,7 @@ describe('initial calculator content', () => {
   it('canonicalizes amounts and arbitrary query parameters to the existing locale page', () => {
     for (const language of ['es', 'en']) {
       const page = getCalculatorPage(language);
-      assert.deepEqual(page.presets.map((preset) => preset.preset), [{ usd: '15' }, { usd: '100' }, { usd: '1000' }, { usd: '10000' }, { bob: '5000' }]);
+      assert.deepEqual(page.presets.map((preset) => preset.preset), [{ usd: '2.99' }, { usd: '15' }, { usd: '30' }, { usd: '100' }, { usd: '900' }, { usd: '1000' }, { usd: '10000' }, { bob: '5000' }]);
       for (const query of ['usd=15', 'usd=100', 'usd=1000', 'usd=10000', 'bob=5000', 'usd=%3Cscript%3E&ref=tracking']) {
         const html = renderCalculatorHtml(template, `?lang=${language}&${query}`);
         assertPage(html, page);

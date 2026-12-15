@@ -1,3 +1,5 @@
+import ReportLinks from '../components/ReportLinks';
+import DollarComparison from '../components/DollarComparison';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { estimateSale } from '../utils/estimateSale.js';
 import HomeMarketSummary from '../components/HomeMarketSummary';
@@ -173,6 +175,8 @@ function Home() {
               error={rateError}
               language={language}
             />
+            <DollarComparison rate={currentRate} language={language} home />
+            <HomeMarketSummary language={language} />
             <div className="google-anno-skip mt-4 w-full min-w-0 max-w-md mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white/80 dark:bg-gray-800/80 p-3">
               <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1" htmlFor="home-quick-usd">
                 {language === 'es' ? 'Vender USDT → recibir bolivianos (antes de comisiones)' : 'Sell USDT → receive bolivianos (before fees)'}
@@ -189,7 +193,9 @@ function Home() {
                   className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
                 />
                 <div className="flex min-w-0 items-center px-2 rounded-lg bg-sky-50 dark:bg-sky-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] break-all justify-end">
-                  {quickResult === null ? '—' : `${quickResult} Bs`}
+                  {quickResult !== null ? `${quickResult} Bs` : liveSeo.isStale
+                    ? (language === 'es' ? 'Dato anterior' : 'Stale quote')
+                    : (language === 'es' ? 'Ingresá un monto' : 'Enter amount')}
                 </div>
               </div>
               <Link to={language === 'es' ? '/calculadora' : '/calculadora?lang=en'} className="mt-2 inline-block text-xs font-medium text-sky-700 dark:text-sky-300">
@@ -244,7 +250,7 @@ function Home() {
             </div>
           </div>
         </section>
-        <HomeMarketSummary language={language} />
+        <ReportLinks language={language} />
         <SourceObservationPanel homepage rate={currentRate} language={language} loading={rateLoading} error={rateError} />
 
         {/* Chart */}

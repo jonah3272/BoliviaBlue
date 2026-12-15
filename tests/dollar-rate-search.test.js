@@ -107,7 +107,7 @@ describe('primary dollar search copy', () => {
       for (const [i, key] of ['BUILD_RATE_BUY', 'BUILD_RATE_SELL'].entries()) if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i];
     }
   });
-  it('keeps the page available with an explicit missing-rate state when the API fails', async () => {
+  it('returns retryable HTML when the API, database and embedded primary quotes are all missing', async () => {
     const original = globalThis.fetch;
     try {
       for (const path of Object.keys(DOLLAR_SEARCH_PAGES)) for (const language of ['es', 'en']) {
@@ -118,9 +118,11 @@ describe('primary dollar search copy', () => {
           return new Response(sourceHtml(path), { headers: { 'content-type': 'text/html' } });
         };
         const response = await middleware(new Request(`https://www.boliviablue.com${path}${language === 'en' ? '?lang=en' : ''}`, { headers: { Accept: 'text/html' } }));
-        assert.equal(response.status, 200);
+        const primary = ['/', '/cotiza-dolar-paralelo', '/dolar-blue-hoy'].includes(path);
+        assert.equal(response.status, primary ? 503 : 200);
+        if (primary) assert.equal(response.headers.get('retry-after'), '60');
         assert.equal(response.headers.get('x-bb-live-seo'), '0');
-        assert.equal(calls.length, path === '/' ? 3 : 2);
+        assert.equal(calls.length, (path === '/' ? 3 : 2) + Number(primary));
         assertParity(await response.text(), buildLiveRateSeoMeta({ page: DOLLAR_SEARCH_PAGES[path], language }));
       }
     } finally { globalThis.fetch = original; }

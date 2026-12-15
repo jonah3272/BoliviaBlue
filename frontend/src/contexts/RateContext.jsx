@@ -1,3 +1,4 @@
+import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { fetchBlueRate } from '../utils/api';
 import { isStale } from '../utils/formatters';
@@ -19,16 +20,16 @@ export function useOptionalRate() {
 }
 
 export function RateProvider({ children }) {
-  const [rateData, setRateData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [rateData, setRateData] = useState(dollarSeed);
+  const [isLoading, setIsLoading] = useState(!rateData);
   const [error, setError] = useState(null);
   const [fetchedAt, setFetchedAt] = useState(null);
-  const lastValidRef = useRef(null);
+  const lastValidRef = useRef(rateData);
 
   const loadRate = useCallback(async () => {
     try {
       setError(null);
-      const data = await fetchBlueRate();
+      const data = checkedUpdate(await fetchBlueRate(), lastValidRef.current);
 
       const official = officialPayload(data);
       const standardized = {

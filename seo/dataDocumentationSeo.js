@@ -1,3 +1,4 @@
+import { reportLinks } from '../frontend/src/data/reportLinks.js';
 import { getDataDocumentationPage, PUBLIC_HISTORY_CSV, PUBLIC_HISTORY_JSON } from '../frontend/src/data/dataDocumentation.js';
 import { getSourceCompositionExample } from '../frontend/src/data/sourceCompositionExample.js';
 import { getDataInquiry } from '../frontend/src/data/dataInquiry.js';
@@ -84,6 +85,7 @@ export function renderDataDocumentationHtml(html, path, search = '') {
   const shell = `<main data-seo-shell="${esc(path.slice(1))}" class="max-w-4xl mx-auto px-4 py-8 space-y-8 text-gray-900 dark:text-white">
 ${nav(page.breadcrumbs.map(({ name, url }) => [url, name]))}
 <header class="space-y-4">${history ? paragraph(copy.eyebrow) : ''}<h1 class="text-3xl sm:text-4xl font-bold">${esc(copy.heading)}</h1>${intro}</header>
+${history ? nav(reportLinks(language)) : ''}
 ${history ? historyContent(page) : sourceContent(page)}</main>`;
   const noindex = /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
   let out = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')

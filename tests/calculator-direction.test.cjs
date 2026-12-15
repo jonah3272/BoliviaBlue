@@ -345,7 +345,7 @@ describe('calculator P2P direction', () => {
     rateResponse = () => new Promise(() => {}); mount('/calculadora', CalculatorPage);
     assert.doesNotMatch(document.body.textContent, /~0 BOB|~0.00 USD/);
     assert.equal(schema.structuredData.length, 1);
-    assert.equal(screen.getAllByRole('link', { name: /dólares a bolivianos|bolivianos a dólares/ }).length, 5);
+    assert.equal(screen.getAllByRole('link', { name: /dólares a bolivianos|bolivianos a dólares/ }).length, 8);
   });
 });
 

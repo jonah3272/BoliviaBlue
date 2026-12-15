@@ -1,6 +1,6 @@
 import DollarGuide from '../components/DollarGuide';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -10,7 +10,9 @@ import BlueRateCards from '../components/BlueRateCards';
 import RateTrioStrip from '../components/RateTrioStrip';
 import BinanceBanner from '../components/BinanceBanner';
 import { Link } from 'react-router-dom';
-import { fetchBlueRate } from '../utils/api';
+import { useRate } from '../contexts/RateContext';
+import DollarComparison from '../components/DollarComparison';
+import SourceObservationPanel from '../components/SourceObservationPanel';
 import { getWebPage, getBreadcrumbList, getOrganizationSchema, getWebSiteSchema } from '../utils/seoSchema';
 import AiCitationBlock from '../components/AiCitationBlock';
 import CiteShareBar from '../components/CiteShareBar';
@@ -28,22 +30,7 @@ function DolarBlueHoy() {
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
   const [showOfficial, setShowOfficial] = useState(false);
-  const [currentRate, setCurrentRate] = useState(null);
-
-  useEffect(() => {
-    const loadRate = async () => {
-      try {
-        const data = await fetchBlueRate();
-        setCurrentRate(data);
-      } catch (err) {
-        console.error('Error loading rate:', err);
-      }
-    };
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
-
+  const { rateData: currentRate, error, isLoading } = useRate();
   const liveSeo = buildLiveRateSeoMeta({
     ...normalizeDollarRatePayload(currentRate),
     language,
@@ -127,6 +114,8 @@ function DolarBlueHoy() {
           </p>
         </div>
 
+        <DollarComparison rate={currentRate} language={language} />
+        <SourceObservationPanel homepage rate={currentRate} language={language} loading={isLoading} error={error} />
         {/* Rate Cards — first on mobile */}
         <section>
           <BlueRateCards showOfficial={showOfficial} setShowOfficial={setShowOfficial} showCrossSourceBadge={false} />

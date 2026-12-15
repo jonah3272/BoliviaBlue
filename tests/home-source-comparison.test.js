@@ -93,7 +93,7 @@ test('homepage owns one comparison; the summary, QR/card/share flows and other s
  assert.ok(home.indexOf('<HomeMarketSummary')<home.indexOf('<SourceObservationPanel'));
  assert.ok(home.indexOf('<SourceObservationPanel')<home.indexOf('<RateTrioStrip'));
  for(const marker of ['<ShareRate compact','<BlueRateCards','<RateTrioStrip','showOfficialReference={false}','/comparar-qr-tarjeta']) assert.ok(home.includes(marker),marker);
- for(const path of ['/bolivian-blue','/cuanto-esta-dolar-bolivia','/dolar-blue-hoy']) assert.doesNotMatch(renderDollarRateHtml(template,path,normalizeHomeRatePayload(rate),'en',now),/data-home-source-comparison/);
+ for(const path of ['/bolivian-blue','/cuanto-esta-dolar-bolivia']) assert.doesNotMatch(renderDollarRateHtml(template,path,normalizeHomeRatePayload(rate),'en',now),/data-home-source-comparison/);
 });
 
 test('middleware ES/EN GET shares existing data requests and preserve metadata, summary and a single table', async () => {
@@ -105,7 +105,8 @@ test('middleware ES/EN GET shares existing data requests and preserve metadata, 
    const method='GET';
    calls.length=0;
    const response=await middleware(new Request('https://www.boliviablue.com/'+(language==='en'?'?lang=en':''),{method,headers:{accept:'text/html'}}));
-   assert.equal(response.status,200);assert.equal(calls.length,3);
+   assert.equal(response.status,200);assert.equal(calls.length,4);
+   assert.ok(calls.some(url=>url.includes('feature=dollar-snapshot')));
    const html=await response.text();if(method==='HEAD'){assert.equal(html,'');continue;}
    const document=documentFor(html);
    assert.equal(document.querySelectorAll('[data-home-source-comparison]').length,1);

@@ -33,21 +33,22 @@
 .bb-market {
   --inset:clamp(20px,2.5vw,36px);
   display:flex;flex-direction:column;justify-content:space-between;
-  background:linear-gradient(139deg,#19449d 0%,#102d6a 56%,#0f234d 100%);
+  background:radial-gradient(ellipse at 80% 0%,#314982 0%,transparent 42%),
+    linear-gradient(140deg,#133970 0%,#112e63 47%,#0c1e42 100%);
   color:#fff;overflow:hidden;position:relative;isolation:isolate;
-  border:1px solid #3966aa;
+  border:1px solid #375c91;
 }
 .bb-landscape {display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:18px var(--inset) 8px;min-height:88px}
 .bb-landscape::before {
   content:'';position:absolute;right:0;top:0;z-index:-1;width:min(82%,335px);height:125px;
-  background:url('/illimani.svg') top right / auto 100% no-repeat;
-  mask-image:linear-gradient(180deg,#000 55%,transparent 100%),linear-gradient(90deg,transparent 8%,#000 58%);
+  background:url('/illimani-dusk.avif') top right / auto 100% no-repeat;
+  mask-image:linear-gradient(180deg,#000 60%,transparent 100%),linear-gradient(90deg,transparent,#000 45%);
   mask-composite:intersect;
 }
 .bb-landscape>span:first-child {display:inline-flex;align-items:center;gap:.5rem;font-weight:750;font-size:.87rem;letter-spacing:.09em;color:#fff}
 .bb-landscape>span:first-child::before {content:'';width:9px;height:9px;background:#50e7c3;box-shadow:0 0 0 4px #50e7c31c;border-radius:50%}
 .bb-market:has([data-state]:not([data-state="ready"])) .bb-landscape>span:first-child::before{background:#ffcd70;box-shadow:none}
-.bb-landscape small {font-size:.78rem;color:#d9e7ff;margin-top:4px}
+.bb-landscape small {font-size:.78rem;color:#e1edff;text-shadow:0 1px 4px #071634;margin-top:4px}
 .bb-market [data-home-hero-rates] {padding:0 var(--inset);display:flex;flex-direction:column;gap:10px}
 .bb-market [data-home-rate-line] {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;color:white;
@@ -175,14 +176,17 @@
 .bb-tabs {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));isolation:isolate;
   margin:0 var(--inset) 18px;padding:3px;gap:3px;flex-shrink:0;
-  background:#061c4c99;border:1px solid #ffffff36;border-radius:14px;
+  background:#071934a8;border:1px solid #c5d9ff45;border-radius:14px;
 }
 .bb-tabs button,.bb-fees button {
   color:#dfebff;border-radius:10px;min-height:44px;font-size:.92rem;font-weight:650;
   touch-action:manipulation;transition:color .15s,background .15s;
 }
 .bb-tabs button:hover,.bb-fees button:hover {background:#ffffff18}
-.bb-tabs button[aria-selected=true],.bb-fees button[aria-pressed=true] {
+.bb-tabs button[aria-selected=true] {
+  color:#102955;background:linear-gradient(#fff,#f2f5ff);box-shadow:0 1px 6px #011b3b66;
+}
+.bb-fees button[aria-pressed=true] {
   color:#123985;background:white;box-shadow:0 2px 5px #00113229;
 }
 .bb-tabs button:focus-visible,.bb-fees button:focus-visible,.bb-market a:focus-visible {outline:2px solid #88ffe0;outline-offset:1px}

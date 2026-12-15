@@ -3,7 +3,6 @@ import logger from './logger';
 import { sourceObservationModel } from './sourceObservation';
 import { officialPayload } from './officialRate';
 import historicalQuality from '../../../shared/historicalQuality.cjs';
-const { excludedP2P, maskExcludedOfficial } = historicalQuality;
 
 /**
  * Retry wrapper for API calls
@@ -643,6 +642,7 @@ export async function fetchBlueHistory(range = '1W', currency = 'USD') {
   
   // Remove reviewed erroneous USD observations before chart thinning, range
   // statistics, and currency conversion. Mask rejected BCB sides independently.
+  const { excludedP2P, maskExcludedOfficial } = historicalQuality;
   points = points.filter(point => !excludedP2P(point)).map(maskExcludedOfficial);
 
   // Map currency-specific fields to generic buy/sell/mid for chart compatibility

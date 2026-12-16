@@ -101,3 +101,32 @@ for (const route of durable.routes) for (const lang of ['es','en']) {
     }
   });
 }
+
+test('calculator HTML shows both directions, original clock and dated BCB, including fallback', async () => {
+  const previous = globalThis.fetch;
+  try {
+    for (const stale of [false, true]) {
+      const row = sample(stale ? 90 : 1);
+      globalThis.fetch = async url => {
+        if (url.pathname.endsWith('index.html')) return new Response('<html lang="es"><head></head><body><div id="root"></div></body></html>');
+        if (stale && url.pathname === '/api/blue-rate') return new Response(null, { status: 503 });
+        return Response.json(row);
+      };
+      const res = await middleware(new Request('https://www.boliviablue.com/calculadora?lang=en', { headers: { accept: 'text/html' } }));
+      const html = await res.text();
+      assert.ok(html.includes(row.t));
+      assert.ok(html.includes('178.80 Bs'));
+      assert.ok(html.includes('83.33 USD'));
+      assert.ok(html.includes('BCB ' + row.official_observation.source_date));
+      assert.equal(html.includes('Older reading'), stale);
+      assert.ok(!html.includes('</script>private'));
+    }
+  } finally { globalThis.fetch = previous; }
+});
+
+test('reviewed anomalous readings cannot return as cached snapshots', () => {
+  const row = sample(1, 77.77);
+  row.t = row.source_observation.observed_at = '2026-12-14T04:57:44Z';
+  row.sell = row.source_observation.platforms[0].sell = 78.88;
+  assert.equal(durable.snapshot(row, Date.parse(row.t)), null);
+});

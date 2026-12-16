@@ -101,3 +101,16 @@ test('search, human and HEAD requests receive the same content and private previ
     assert.doesNotMatch(await down.text(),/data-buy=|data-sell=/);
   }finally{globalThis.fetch=prev;}
 });
+
+test('localized answers use correct sides and omit stale estimates', () => {
+  for (const lang of Object.keys(paths)) {
+    const model = bolivianoRates(data, now);
+    const doc = new JSDOM(renderComparison(lang, model)).window.document;
+    const answers = doc.querySelectorAll('.conversion-answer');
+    assert.match(answers[0].textContent, /1000 BOB ≈ 80[.,]00 USD/);
+    assert.match(answers[0].textContent, /62[.,]50 EUR/);
+    assert.match(answers[1].textContent.replace(/[\s,.]/g,''), /100EUR≈151235BOB/);
+    for (const rate of Object.values(model.rates)) rate.stale = true;
+    assert.ok(!renderComparison(lang, model).includes('class="conversion-answer"'));
+  }
+});

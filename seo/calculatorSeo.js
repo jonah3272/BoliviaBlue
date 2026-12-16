@@ -1,3 +1,5 @@
+import durable from '../shared/dollarSnapshot.cjs';
+import { conversionExamples } from '../frontend/src/utils/conversionExamples.js';
 import comparisonPaths from '../shared/bolivianoPaths.cjs';
 import { getCalculatorPage } from '../frontend/src/data/calculatorPage.js';
 import { renderContextualDiscoveryLink } from './contextualDiscoverySeo.js';
@@ -13,13 +15,15 @@ export function calculatorPageForSearch(search = '') {
   return getCalculatorPage(params.get('lang') === 'en' ? 'en' : 'es');
 }
 
-/** No live-rate request or amount-specific output: one useful page in both locales. */
-export function renderCalculatorHtml(html, search = '') {
+
+export function renderCalculatorHtml(html, search = '', raw = null) {
+  const quote = durable.snapshot(raw);
   const page = calculatorPageForSearch(search);
   const { language, canonical } = page;
   const es = language === 'es';
   const shell = `<main data-seo-shell="calculadora" class="google-anno-skip max-w-3xl mx-auto px-4 py-8 space-y-6 text-gray-900 dark:text-white">
 <header class="space-y-3"><h1 class="text-3xl font-bold">${esc(page.heading)}</h1><p>${esc(page.introduction)}</p></header>
+${conversionExamples(quote, language)}
 <a class="${linkClass}" href="${comparisonPaths[language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
 <a class="${linkClass}" href="${es ? '/' : '/?lang=en'}">${es ? 'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today'}</a>
 <noscript><p>${esc(page.interactiveNote)}</p></noscript>
@@ -46,6 +50,8 @@ ${page.sections.map(({ id, title, paragraphs, contextualLink }) => `<section id=
     ...[['og:type', 'website'], ['og:url', canonical], ['og:title', page.title], ['og:description', page.description], ['og:locale', es ? 'es_BO' : 'en_US'], ['og:locale:alternate', es ? 'en_US' : 'es_BO'], ['og:site_name', 'Bolivia Blue'], ['og:image', BASE + '/header-og-image.jpg']].map(([property, content]) => `<meta property="${property}" content="${esc(content)}" data-rh="true" />`),
     `<script type="application/ld+json" data-rh="true">${JSON.stringify(page.webAppSchema).replace(/</g, '\\u003c')}</script>`,
   ];
+  out = out.replace(/<script type="application\/json" id="bb-dollar-snapshot">[^<]*<\/script>/gi, '');
+  if (quote) tags.push(`<script type="application/json" id="bb-dollar-snapshot">${JSON.stringify(quote).replaceAll('<', '\\u003c')}</script>`);
   out = out.replace('</head>', () => tags.join('\n') + '\n</head>');
   return out.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*(?:<script|<\/body>))/, (_match, open, close) => open + shell + close);
 }

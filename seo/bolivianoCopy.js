@@ -1,5 +1,7 @@
 export const copy = {
   es: {
+    thousand: '¿Cuántos dólares o euros recibís por 1.000 bolivianos al cambio paralelo?',
+    hundred: '¿Cuántos bolivianos recibís por 100 dólares o 100 euros?',
     name: 'Español', locale: 'es-BO',
     heading: 'Bolivianos a dólares y euros',
     description: 'Convertí bolivianos a dólares y euros o calculá cuántos Bs recibís. Compará el dólar blue, el euro paralelo y el tipo de cambio oficial del BCB en Bolivia.',
@@ -13,6 +15,8 @@ export const copy = {
     history: 'Historial', detail: 'Metodología', refresh: 'Actualizar', data: 'Datos', compare: 'Comparar', privacy: 'Privacidad',
   },
   en: {
+    thousand: 'How much is 1,000 bolivianos in dollars or euros at the parallel rate?',
+    hundred: 'How many bolivianos can you get for 100 dollars or 100 euros?',
     name: 'English', locale: 'en-US',
     heading: 'Bolivianos to US dollars and euros',
     description: 'Convert Bolivian bolivianos to US dollars and euros or check how many bolivianos you would receive. Compare the blue dollar, parallel euro and official USD rate in Bolivia.',
@@ -26,6 +30,8 @@ export const copy = {
     history: 'History', detail: 'Methodology', refresh: 'Refresh', data: 'Data', compare: 'Compare', privacy: 'Privacy',
   },
   pt: {
+    thousand: 'Quanto valem 1.000 bolivianos em dólares ou euros no câmbio paralelo?',
+    hundred: 'Quantos bolivianos você recebe por 100 dólares ou 100 euros?',
     name: 'Português', locale: 'pt-BR',
     heading: 'Bolivianos em dólares e euros',
     description: 'Converta bolivianos em dólares americanos e euros e faça a conversão inversa. Compare o dólar paralelo, o euro paralelo e a cotação oficial do dólar na Bolívia.',
@@ -39,6 +45,8 @@ export const copy = {
     history: 'Histórico', detail: 'Metodologia', refresh: 'Atualizar', data: 'Dados', compare: 'Comparar', privacy: 'Privacidade',
   },
   fr: {
+    thousand: 'Combien valent 1 000 bolivianos en dollars ou en euros au taux du marché parallèle ?',
+    hundred: 'Combien de bolivianos obtient-on pour 100 dollars ou 100 euros ?',
     name: 'Français', locale: 'fr-FR',
     heading: 'Bolivianos en dollars et en euros',
     description: 'Convertissez des bolivianos en dollars américains et en euros, ou inversement. Comparez les cours parallèles et le taux de change officiel du dollar en Bolivie.',
@@ -52,6 +60,8 @@ export const copy = {
     history: 'Historique', detail: 'Méthode', refresh: 'Actualiser', data: 'Données', compare: 'Comparer', privacy: 'Confidentialité',
   },
   de: {
+    thousand: 'Wie viel sind 1.000 Bolivianos in Dollar oder Euro zum Parallelkurs?',
+    hundred: 'Wie viele Bolivianos bekommt man für 100 Dollar oder 100 Euro?',
     name: 'Deutsch', locale: 'de-DE',
     heading: 'Bolivianos in US-Dollar und Euro',
     description: 'Bolivianos in US-Dollar und Euro umrechnen und umgekehrt. Parallelkurse mit dem offiziellen Dollarkurs der bolivianischen Zentralbank vergleichen.',
@@ -65,6 +75,8 @@ export const copy = {
     history: 'Verlauf', detail: 'Methode', refresh: 'Aktualisieren', data: 'Daten', compare: 'Vergleich', privacy: 'Datenschutz',
   },
   it: {
+    thousand: 'Quanto valgono 1.000 boliviani in dollari o euro al cambio parallelo?',
+    hundred: 'Quanti boliviani si ricevono per 100 dollari o 100 euro?',
     name: 'Italiano', locale: 'it-IT',
     heading: 'Da boliviani a dollari ed euro',
     description: 'Converti boliviani in dollari statunitensi ed euro e viceversa. Confronta i tassi del mercato parallelo con il cambio ufficiale del dollaro in Bolivia.',

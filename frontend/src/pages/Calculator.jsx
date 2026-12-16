@@ -1,3 +1,5 @@
+import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
+import { conversionExamples } from '../utils/conversionExamples';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import Header from '../components/Header';
 import BlueRateCards from '../components/BlueRateCards';
@@ -135,7 +137,7 @@ function Calculator() {
   const language = languageContext?.language || 'es';
   const page = getCalculatorPage(language);
   const [showOfficial, setShowOfficial] = useState(false);
-  const [currentRate, setCurrentRate] = useState(null);
+  const [currentRate, setCurrentRate] = useState(dollarSeed);
   const [weekChangePct, setWeekChangePct] = useState(null);
   const [presetRequest, setPresetRequest] = useState(null);
   
@@ -145,13 +147,18 @@ function Calculator() {
       try {
         const data = await fetchBlueRate();
         if (calculatorRate(data, 'USD', false, false) && calculatorRate(data, 'USD', false, true)) {
-          setCurrentRate({
+          const next = {
             ...data,
             buy: Number(data.buy_bob_per_usd ?? data.buy),
             sell: Number(data.sell_bob_per_usd ?? data.sell),
+          };
+          setCurrentRate(previous => {
+            try { return checkedUpdate(next, previous); }
+            catch { return { ...previous, is_stale: true }; }
           });
         }
       } catch (error) {
+        setCurrentRate(previous => previous && { ...previous, is_stale: true });
         console.error('Error loading rate:', error);
       }
     };
@@ -162,7 +169,7 @@ function Calculator() {
 
   useEffect(() => {
     fetchBlueHistory('1W')
-      .then((points) => {
+      .then(({ points }) => {
         if (!points?.length || points.length < 2) return;
         const first = points[0].buy ?? points[0].mid;
         const last = points[points.length - 1].buy ?? points[points.length - 1].mid;
@@ -212,6 +219,7 @@ function Calculator() {
 
         <CurrencyCalculator presetRequest={presetRequest} />
         <ContextualDiscoveryLink link={page.realGuidance} />
+        <div dangerouslySetInnerHTML={{ __html: conversionExamples(currentRate, language) }} />
         <CalculatorStats language={language} currentRate={currentRate} weekChangePct={weekChangePct} />
 
         {currentRate && (

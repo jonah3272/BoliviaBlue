@@ -89,11 +89,12 @@ describe('initial calculator content', () => {
 });
 
 describe('calculator middleware', () => {
-  it('serves localized GET/HEAD for browsers and bots with one static-shell fetch and no rate requests', async () => {
+  it('serves localized GET/HEAD for browsers and bots when both rate sources fail', async () => {
     const previous = globalThis.fetch;
     const calls = [];
     globalThis.fetch = async (url, options) => {
       calls.push({ url: String(url), options });
+      if (new URL(url).pathname.startsWith('/api/')) return new Response(null, { status: 503 });
       assert.equal(new URL(url).pathname, '/calculadora/index.html');
       return new Response(renderCalculatorHtml(template), { headers: { 'content-type': 'text/html', 'content-length': '1', 'x-existing': 'keep' } });
     };
@@ -101,11 +102,11 @@ describe('calculator middleware', () => {
       for (const path of ['/calculadora', '/calculadora/', '/calculadora/index.html']) for (const method of ['GET', 'HEAD']) for (const userAgent of ['Mozilla/5.0', 'Googlebot']) for (const language of ['es', 'en']) {
         calls.length = 0;
         const response = await middleware(new Request(`https://www.boliviablue.com${path}?usd=100&lang=${language}`, { method, headers: { accept: 'text/html', 'user-agent': userAgent } }));
-        assert.equal(response.status, 200); assert.equal(calls.length, 1);
+        assert.equal(response.status, 200); assert.equal(calls.length, method === 'HEAD' ? 1 : 3);
         assert.equal(calls[0].options.headers['x-bb-skip-live-seo'], '1');
         assert.equal(response.headers.get('x-existing'), 'keep');
         assert.equal(response.headers.get('content-length'), null);
-        assert.equal(response.headers.get('cache-control'), 'public, s-maxage=300, stale-while-revalidate=900');
+        assert.equal(response.headers.get('cache-control'), 'public, s-maxage=60, stale-while-revalidate=60');
         const html = await response.text();
         if (method === 'HEAD') assert.equal(html, '');
         else assertPage(html, getCalculatorPage(language));

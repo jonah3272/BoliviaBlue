@@ -888,9 +888,22 @@ export default async function middleware(request) {
       if (!shell.ok) throw new Error('Calculator shell unavailable');
       const headers = new Headers(shell.headers);
       headers.set('content-type', 'text/html; charset=utf-8');
-      headers.set('cache-control', 'public, s-maxage=300, stale-while-revalidate=900');
-      headers.delete('content-length');
-      return new Response(request.method === 'HEAD' ? null : renderCalculatorHtml(await shell.text(), url.search), { status: 200, headers });
+      headers.set('cache-control', 'public, s-maxage=60, stale-while-revalidate=60');
+      for (const name of ['content-length', 'etag', 'last-modified']) headers.delete(name);
+      let quote = null;
+      if (request.method !== 'HEAD') {
+        for (const endpoint of ['/api/blue-rate', '/api/historical-data?feature=dollar-snapshot']) {
+          try {
+            const res = await fetch(new URL(endpoint, url.origin), {
+              headers: { [SKIP_HEADER]: '1', Accept: 'application/json' },
+              signal: withTimeout(1800),
+            });
+            if (res.ok) quote = durable.bestSnapshot([quote, await res.json()]);
+            if (durable.hasBoard(quote) && !quote.is_stale) break;
+          } catch { /* Keep the verified reading or the static guide. */ }
+        }
+      }
+      return new Response(request.method === 'HEAD' ? null : renderCalculatorHtml(await shell.text(), url.search, quote), { status: 200, headers });
     } catch {
       const es = calculatorPageForSearch(url.search).language === 'es';
       const title = es ? 'Calculadora temporalmente no disponible' : 'Calculator temporarily unavailable';

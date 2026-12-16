@@ -1,3 +1,4 @@
+const { excludedP2P, maskExcludedOfficial } = require('./historicalQuality.cjs');
 const { sourcePayload } = require('./rateProvenance.cjs');
 const { officialPayload } = require('./officialProvenance.cjs');
 
@@ -13,9 +14,10 @@ function snapshot(row, now = Date.now()) {
   if (typeof t !== 'string' || typeof buy !== 'number' || typeof sell !== 'number') return null;
   const age = now - Date.parse(t);
   if (!Number.isFinite(age) || age < 0 || !(buy >= 1 && sell >= 1)) return null;
+  if (excludedP2P({ t, buy, sell })) return null;
   const evidence = sourcePayload({ t, buy, sell, source_observation: row.source_observation });
   if (!evidence.source_count) return null;
-  const official = officialPayload(row, { now });
+  const official = officialPayload(maskExcludedOfficial({ ...row, t }), { now });
   if (Date.parse(official.official_observed_at) > now) Object.assign(official, officialPayload(null, { now }));
   return {
     ...evidence, ...official, updated_at_iso: t, buy_bob_per_usd: buy, sell_bob_per_usd: sell,

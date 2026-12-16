@@ -54,7 +54,11 @@ export function renderComparison(lang, model, indexable = true) {
       if (!r || r.stale) return '—';
       return reverse ? format(n * r.sell) + ' BOB' : format(n / r.buy, n === 1 ? 4 : 2) + ' ' + code;
     };
-    return `<section><h2>${reverse ? t.reverse : t.title}</h2>
+    const examples = currencies.filter(code => rates[code] && !rates[code].stale)
+      .map(code => (reverse ? '100 ' + code : '1000 BOB') + ' ≈ ' + cell(code, reverse ? 100 : 1000));
+    const answer = examples.length ? `<h3>${reverse ? t.hundred : t.thousand}</h3>
+      <p class="conversion-answer">${examples.join('<br>')} · ${t.before}</p>` : '';
+    return `<section><h2>${reverse ? t.reverse : t.title}</h2>${answer}
       <table><caption>${t.before}</caption><thead><tr><th scope="col">${t.have}</th>${currencies.map(c => `<th scope="col">${reverse ? c + ' → BOB' : 'BOB → ' + c}</th>`).join('')}</tr></thead>
       <tbody>${[1,10,50,100,500,1000].map(n => `<tr><th scope="row">${n}${reverse ? '' : ' Bs'}</th>${currencies.map(c => `<td>${cell(c,n)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
   }

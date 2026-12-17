@@ -72,7 +72,10 @@ describe('Euro next-step choices', () => {
     assert.match(input, /inputMode="decimal"/);
     assert.match(input, /value=\{convertEur\}/);
     assert.match(input, /onChange=\{\(e\) => setConvertEur\(e.target.value\)\}/);
-    assert.match(page, /Number\(convertEur\) \* buy\)\.toFixed\(2\)/);
+    assert.match(page, /euroConversion\(currentRate, Number\(convertEur\), direction\)/);
+    assert.match(page, /<output aria-live="polite">\{conversion === null \? '—' :/);
+    assert.match(page, /<select id="euro-direction" value=\{direction\}/);
+    for (const direction of ['buy', 'sell', 'bob']) assert.ok(page.includes(`<option value="${direction}">`));
   });
   it('replaces only the generic banner after the EUR snapshot and keeps the dollar-rate related link', () => {
     const render = page.slice(page.indexOf('\nfunction EuroToBoliviano()'));
@@ -82,7 +85,7 @@ describe('Euro next-step choices', () => {
     const related = render.slice(render.indexOf('{/* Related Links */}'));
     assert.match(related, /to="\/dolar-blue-hoy"/);
     assert.match(render, /fetchBlueHistory\('1W', 'EUR'\)/);
-    assert.match(render, /Number\(convertEur\) \* buy/);
+    assert.match(render, /euroConversion\(currentRate, Number\(convertEur\), direction\)/);
     assert.match(render, /canonical="\/euro-a-boliviano"/);
   });
 });

@@ -1,5 +1,5 @@
 import { currencyHtml } from './currencyHtml.js';
-import { euroRateModel, euroExamples } from '../frontend/src/utils/euroRateModel.js';
+import { euroRateModel, euroExamples, euroConversionTable, euroSearchMeta, euroSnapshot } from '../frontend/src/utils/euroRateModel.js';
 import comparisonPaths from '../shared/bolivianoPaths.cjs';
 export { euroRateModel };
 import { sanitizeLangSearch } from '../frontend/src/utils/urlLang.js';
@@ -12,21 +12,9 @@ export function renderEuroRateHtml(html, search = '', rate = null, now = Date.no
   const es = language === 'es';
   const suffix = es ? '' : '?lang=en';
   const model = euroRateModel(rate, now);
-  const heading = es ? 'Euro Blue Bolivia – EUR a BOB' : 'Euro Blue Bolivia – EUR to BOB';
-  const title = model.available
-    ? `${es ? (model.stale ? 'Euro Blue Bolivia: Última lectura' : 'Euro Blue Bolivia Hoy') : (model.stale ? 'Euro Blue Bolivia: Last reading' : 'Euro Blue Bolivia Today')}: ${es ? 'Compra' : 'Buy'} ${model.buy} · ${es ? 'Venta' : 'Sell'} ${model.sell}`
-    : es ? 'Euro Blue Bolivia | EUR a BOB (Mercado Paralelo)' : 'Euro Blue Bolivia | EUR to BOB (Parallel Market)';
-  const quote = model.available
-    ? (es ? `Euro blue / paralelo en Bolivia: compra Bs ${model.buy} y venta Bs ${model.sell} por EUR.` : `Euro blue / parallel in Bolivia: buy Bs ${model.buy}, sell Bs ${model.sell} per EUR.`)
-    : (es ? 'Referencia EUR/BOB no disponible. No mostramos una cotización de reemplazo.' : 'EUR/BOB reference unavailable. We do not display a replacement quote.');
-  const when = model.observedAt ? new Intl.DateTimeFormat(es ? 'es-BO' : 'en-US', {
-    timeZone: 'America/La_Paz', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(model.observedAt)) : null;
-  const status = model.stale
-    ? (es ? 'Última lectura disponible (desactualizada); no es una cotización actual.' : 'Last available reading (stale); not a current quote.')
-    : '';
-  const qualification = es ? 'Derivado vía USDT; no es una cotización de efectivo ni el tipo oficial.' : 'Derived via USDT; not a cash quote or the official rate.';
-  const description = [quote, status, when ? `${es ? 'Lectura EUR' : 'EUR observation'}: ${when} (Bolivia).` : '', qualification].filter(Boolean).join(' ');
+  const { heading, title, quote, when, status, qualification, description } = euroSearchMeta(rate, language, now);
+  const table = euroConversionTable(rate, language, now);
+  const tableHtml = table ? `<section data-euro-conversions class="mx-auto max-w-3xl text-left rounded-xl border border-gray-200 dark:border-gray-700 p-3 sm:p-5 space-y-2"><h2 class="font-semibold text-lg">${esc(table.heading)}</h2><p class="text-sm">${esc(table.note)}</p><table class="w-full text-sm tabular-nums text-right"><thead><tr>${table.columns.map((c,i)=>`<th scope="col" class="${i===0?'text-left':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(([amount,buy,sell])=>`<tr class="border-t border-gray-200 dark:border-gray-700"><th scope="row" class="text-left py-2">${esc(amount)}</th><td>${esc(buy)}</td><td>${esc(sell)}</td></tr>`).join('')}</tbody></table></section>` : '';
   const examples = euroExamples(rate, model, language);
   const links = [
     ['/fuente-de-datos', es ? 'Metodología' : 'Methodology'], ['/calculadora', es ? 'Calculadora' : 'Calculator'],
@@ -39,9 +27,14 @@ export function renderEuroRateHtml(html, search = '', rate = null, now = Date.no
 ${status ? `<p class="text-sm text-amber-700 dark:text-amber-300" data-euro-stale>${esc(status)}</p>` : ''}
 <p class="text-sm text-gray-600 dark:text-gray-400">${esc(qualification)}</p>
 ${when ? `<p class="text-sm text-gray-600 dark:text-gray-400">${es ? 'Lectura EUR' : 'EUR observation'}: <time datetime="${esc(model.observedAt)}">${esc(when)}</time> (${es ? 'hora de Bolivia' : 'Bolivia time'}).</p>` : ''}
+${tableHtml}
 <div class="max-w-2xl mx-auto space-y-3">${examples.map(([q,a]) => `<section><h2 class="font-semibold">${esc(q)}</h2><p>${esc(a)}</p></section>`).join('')}
 <a class="text-blue-700 underline" href="${comparisonPaths[language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a></div>
 <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="${es ? 'Enlaces relacionados' : 'Related links'}">${links.map(([path, label]) => `<a href="${path + suffix}" class="text-blue-600 dark:text-blue-400 font-medium">${esc(label)}</a>`).join('')}</nav>
 </div></main>`;
-  return currencyHtml(html, { path: PATH, language, heading, title, description, shell });
+  const quoteSnapshot = euroSnapshot(rate, now);
+  let out = currencyHtml(html, { path: PATH, language, heading, title, description, shell });
+  out = out.replace(/<script type="application\/json" id="bb-euro-snapshot">[^<]*<\/script>/gi, '');
+  if (quoteSnapshot) out = out.replace('</head>', () => `<script type="application/json" id="bb-euro-snapshot">${JSON.stringify(quoteSnapshot).replaceAll('<', '\\u003c')}</script></head>`);
+  return out;
 }

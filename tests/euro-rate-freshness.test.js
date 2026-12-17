@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import middleware from '../middleware.js';
 import { euroRateModel, renderEuroRateHtml } from '../seo/euroRateSeo.js';
+import { euroSnapshot, bestEuroQuote, euroConversionTable, euroConversion, euroSearchMeta } from '../frontend/src/utils/euroRateModel.js';
 
 const require = createRequire(import.meta.url);
 const { ROUTES, replaceMeta, injectRootShell, injectStaticJsonLd, applyLiveRatesToRoutes } = require('../frontend/scripts/inject-seo-shell.cjs');
@@ -165,4 +166,51 @@ test('an upstream 200 login/error page is never relabeled as a valid EUR documen
     const html = await response.text();
     assert.match(html, /Page temporarily unavailable/); assert.doesNotMatch(html, /Protected content|Log in/);
   } finally { globalThis.fetch = originalFetch; }
+});
+
+
+test('fresh conversion table has eight amounts and uses separate purchase and sale sides in both languages', () => {
+  for (const [language, search] of [['es', ''], ['en', '?lang=en']]) {
+    const table = euroConversionTable(payload, language, now);
+    assert.equal(table.rows.length, 8);
+    assert.equal(table.rows[4][0], '100 EUR');
+    assert.equal(Number(table.rows[4][1].replace(/[^0-9]/g, '')), 134055);
+    assert.equal(Number(table.rows[4][2].replace(/[^0-9]/g, '')), 135000);
+    const html = renderEuroRateHtml(template, search, payload, now);
+    const rendered = html.match(/<section data-euro-conversions[\s\S]*?<\/section>/)?.[0];
+    assert.ok(rendered);
+    assert.equal((rendered.match(/<th scope="row"/g) || []).length, 8);
+    assert.ok(rendered.includes(table.rows[4][1]));
+    assert.ok(rendered.includes(table.rows[4][2]));
+    assert.equal(title(html), euroSearchMeta(payload, language, now).title);
+  }
+  assert.equal(euroConversion(payload, 100, 'buy', now), 1340.55);
+  assert.equal(euroConversion(payload, 100, 'sell', now), 1350);
+  assert.equal(euroConversion(payload, 1000, 'bob', now), 1000 / payload.buy_bob_per_eur);
+  assert.equal(euroConversion(payload, -100, 'buy', now), null);
+  assert.equal(euroConversion(payload, Infinity, 'sell', now), null);
+});
+
+test('EUR seed keeps exact reading, omits unrelated fields, replaces older HTML, and goes stale truthfully', () => {
+  const html = renderEuroRateHtml(template, '', payload, now);
+  const match = html.match(/<script type="application\/json" id="bb-euro-snapshot">([^<]+)<\/script>/);
+  assert.ok(match);
+  const snapshot = JSON.parse(match[1]);
+  assert.deepEqual(snapshot, euroSnapshot(payload, now));
+  assert.equal(snapshot.eur_updated_at_iso, payload.eur_updated_at_iso);
+  assert.equal(snapshot.buy_bob_per_usd, undefined);
+  assert.equal(bestEuroQuote(null, snapshot, false, now).is_stale, false);
+  assert.equal(bestEuroQuote(null, snapshot, true, now).is_stale, true);
+  const older = bestEuroQuote(old, snapshot, false, now);
+  assert.equal(older.eur_updated_at_iso, payload.eur_updated_at_iso);
+  assert.equal(older.is_stale, true);
+  const fresh = {...payload, eur_updated_at_iso: '2026-10-28T02:59:01Z'};
+  assert.equal(bestEuroQuote(fresh, older, false, now).eur_updated_at_iso, fresh.eur_updated_at_iso);
+  for (const quote of [old, null, {...payload, is_stale: true}]) {
+    const rendered = renderEuroRateHtml(html, '', quote, now);
+    assert.doesNotMatch(rendered, /data-euro-conversions/);
+    assert.equal(euroConversionTable(quote, 'es', now), null);
+    assert.equal(euroConversion(quote, 100, 'buy', now), null);
+    assert.equal((rendered.match(/id="bb-euro-snapshot"/g) || []).length, quote ? 1 : 0);
+  }
 });

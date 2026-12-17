@@ -1,4 +1,4 @@
-import { euroRateModel, euroExamples } from '../utils/euroRateModel.js';
+import { euroRateModel, euroExamples, euroSeed, bestEuroQuote, euroConversion, euroConversionTable, euroSearchMeta } from '../utils/euroRateModel.js';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -12,7 +12,6 @@ import { Link } from 'react-router-dom';
 import { fetchBlueHistory } from '../utils/api';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
-import { buildLiveRateSeoMeta } from '../utils/seoRateMeta';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { travelGuidePath } from '../config/travelGuide';
 import { localizedLocation } from '../utils/pageLocale';
@@ -58,9 +57,18 @@ function EuroToBoliviano() {
   const t = languageContext?.t || ((key) => key || '');
 
   const language = languageContext?.language || 'es';
-  const { rateData: currentRate, isLoading: isRateLoading, error: rateCtxError } = useRate();
+  const { rateData: contextRate, isLoading: isRateLoading, error: rateCtxError } = useRate();
   const rateError = rateCtxError;
   const [convertEur, setConvertEur] = useState('100');
+  const [direction, setDirection] = useState('buy');
+  const [lastEuroQuote, setLastEuroQuote] = useState(() => euroSeed());
+  const unavailable = Boolean(rateCtxError) || (!isRateLoading && !euroRateModel(contextRate).available);
+  const currentRate = bestEuroQuote(contextRate, lastEuroQuote, unavailable);
+  useEffect(() => {
+    if (euroRateModel(contextRate).available) {
+      setLastEuroQuote(previous => bestEuroQuote(contextRate, previous, unavailable));
+    }
+  }, [contextRate, unavailable]);
   const [weekHistory, setWeekHistory] = useState(null);
 
   const model = euroRateModel(currentRate);
@@ -95,13 +103,9 @@ function EuroToBoliviano() {
   const sellStr = Number.isFinite(sell) ? sell.toFixed(2) : null;
   const hundredStr = examples.length ? (sell * 100).toFixed(2) : null;
 
-  const liveSeo = buildLiveRateSeoMeta({
-    buy: model.stale ? null : buy,
-    sell: model.stale ? null : sell,
-    updatedAt: observedIso,
-    language,
-    page: 'euro',
-  });
+  const liveSeo = euroSearchMeta(currentRate, language);
+  const conversion = euroConversion(currentRate, Number(convertEur), direction);
+  const table = euroConversionTable(currentRate, language);
 
   const derivation = currentRate?.eur_derivation || 'usdt-cross';
   const derivationEs =
@@ -160,9 +164,7 @@ function EuroToBoliviano() {
         />
 
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2 text-center">
-          {language === 'es'
-            ? 'Euro Blue Bolivia – EUR a BOB (Mercado Paralelo)'
-            : 'Euro Blue Bolivia – EUR to BOB (Parallel Market)'}
+          {liveSeo.heading}
         </h1>
         <p className="text-center text-base sm:text-lg text-gray-600 dark:text-gray-400 mb-2 min-h-[1.75rem]">
           {lastUpdated
@@ -185,9 +187,16 @@ function EuroToBoliviano() {
           </Link>
         </p>
         <div className="max-w-md mx-auto mb-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-white/90 dark:bg-gray-800/90 p-3">
-          <label htmlFor="euro-quick" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
-            {language === 'es' ? '¿Cuánto cuesta comprar estos euros en Bs?' : 'Cost to buy this amount of EUR in BOB'}
+          <label htmlFor="euro-direction" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+            {language === 'es' ? 'Convertir euros y bolivianos' : 'Convert euros and bolivianos'}
           </label>
+          <select id="euro-direction" value={direction} onChange={e => setDirection(e.target.value)}
+            className="w-full min-h-[44px] mb-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm">
+            <option value="buy">{language === 'es' ? 'Comprar euros · costo en Bs' : 'Buy euros · cost in BOB'}</option>
+            <option value="sell">{language === 'es' ? 'Vender euros · recibís Bs' : 'Sell euros · receive BOB'}</option>
+            <option value="bob">{language === 'es' ? 'Tengo Bs · recibo euros' : 'Give BOB · receive euros'}</option>
+          </select>
+          <label htmlFor="euro-quick" className="sr-only">{direction === 'bob' ? 'BOB' : 'EUR'}</label>
           <div className="flex gap-2">
             <input
               id="euro-quick"
@@ -199,9 +208,7 @@ function EuroToBoliviano() {
               className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-base tabular-nums min-h-[44px]"
             />
             <div className="flex items-center px-3 rounded-lg bg-blue-50 dark:bg-blue-950 text-sm font-mono font-semibold tabular-nums min-h-[44px] min-w-[7.5rem] justify-end">
-              {!model.stale && Number(convertEur) > 0 && Number.isFinite(buy) && Number.isFinite(Number(convertEur) * buy)
-                ? `${(Number(convertEur) * buy).toFixed(2)} Bs`
-                : '—'}
+              <output aria-live="polite">{conversion === null ? '—' : `${conversion.toFixed(2)} ${direction === 'bob' ? 'EUR' : 'Bs'}`}</output>
             </div>
           </div>
         </div>
@@ -239,6 +246,15 @@ function EuroToBoliviano() {
             ? 'Compra: Bs para obtener 1 EUR vía USDT. Venta: Bs al vender 1 EUR. Referencia P2P, no ventanilla.'
             : 'Buy: Bs to obtain 1 EUR via USDT. Sell: Bs when selling 1 EUR. P2P reference, not a cash desk.'}
         />
+
+        {table && <section data-euro-conversions className="mx-auto max-w-3xl text-left rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 sm:p-5 space-y-2 text-gray-800 dark:text-gray-100">
+          <h2 className="font-semibold text-lg">{table.heading}</h2>
+          <p className="text-sm">{table.note}</p>
+          <table className="w-full text-sm tabular-nums text-right">
+            <thead><tr>{table.columns.map((column, i) => <th key={column} scope="col" className={i === 0 ? 'text-left' : undefined}>{column}</th>)}</tr></thead>
+            <tbody>{table.rows.map(([amount, cost, proceeds]) => <tr key={amount} className="border-t border-gray-200 dark:border-gray-700"><th scope="row" className="text-left py-2">{amount}</th><td>{cost}</td><td>{proceeds}</td></tr>)}</tbody>
+          </table>
+        </section>}
 
         <section className="mx-auto max-w-3xl rounded-xl border border-blue-100 bg-white p-5 dark:border-gray-700 dark:bg-gray-800 space-y-4 text-gray-800 dark:text-gray-100">
           {examples.map(([question, answer]) => (

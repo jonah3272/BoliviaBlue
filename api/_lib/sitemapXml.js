@@ -22,7 +22,7 @@ const PAGES = [
   { path: '/bolivian-blue', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.95' },
   { path: '/calculadora', changefreq: 'daily', priority: '0.9' },
   { path: '/cuanto-esta-dolar-bolivia', changefreq: 'hourly', priority: '0.85' },
-  { path: '/cotiza-dolar-paralelo', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.85' },
+  { path: '/cotiza-dolar-paralelo', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.85' },
   { path: '/que-es-dolar-blue', lastmod: '2026-12-21', changefreq: 'weekly', priority: '0.85' },
   { path: '/dolar-blue-la-paz', changefreq: 'hourly', priority: '0.85' },
   { path: '/dolar-blue-santa-cruz', lastmod: '2026-10-22', changefreq: 'hourly', priority: '0.85' },

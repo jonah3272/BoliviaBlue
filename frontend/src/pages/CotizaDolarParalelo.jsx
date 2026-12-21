@@ -1,5 +1,6 @@
 import { localizedHref } from '../utils/pageLocale.js';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
+import OfferComparison from '../components/OfferComparison';
 import DollarGuide from '../components/DollarGuide';
 import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -58,6 +59,7 @@ function CotizaDolarParalelo() {
         <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white text-center">
           {language === 'es' ? 'Cómo cotizar el dólar paralelo en Bolivia' : 'How to compare parallel dollar quotes in Bolivia'}
         </h1>
+        <OfferComparison language={language} />
         <p className="max-w-3xl mx-auto text-gray-700 dark:text-gray-300">{liveSeo.answer}</p>
         <DollarComparison rate={currentRate} language={language} />
         <SourceObservationPanel homepage rate={currentRate} language={language} loading={isLoading} error={error} />

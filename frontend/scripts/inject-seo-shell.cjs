@@ -1098,8 +1098,11 @@ async function main() {
   for (const route of rateGuidePaths) {
     const dir = path.join(DIST, route.slice(1));
     fs.mkdirSync(dir, { recursive: true });
+    // A directory index is served before conditional rewrites on Vercel.
+    // Route both languages to named assets so the language rule runs first.
+    fs.rmSync(path.join(dir, 'index.html'), { force: true });
     for (const lang of ['es', 'en']) {
-      const filename = lang === 'en' ? 'english.html' : 'index.html';
+      const filename = lang === 'en' ? 'english.html' : 'spanish.html';
       fs.writeFileSync(path.join(dir, filename), renderRateGuide(originalHtml, route, lang), 'utf8');
     }
   }

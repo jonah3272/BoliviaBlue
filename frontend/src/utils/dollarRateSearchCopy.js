@@ -99,7 +99,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   const description = page === 'dolar-blue-hoy'
     ? (es ? 'Seguí la evolución del dólar blue en Bolivia. Revisá el gráfico, la hora de cada lectura P2P y los datos históricos de compra y venta.' : 'Track Bolivia’s blue dollar on the chart. Check observation times and compare historical P2P buy and sell rates.')
     : page === 'cotiza'
-    ? (es ? 'Aprendé a comparar ofertas de USDT en bolivianos. Calculá cuánto pagás o recibís después de comisiones con un ejemplo paso a paso.' : 'Compare USDT offers in bolivianos with a worked example. Calculate how much you pay or receive after fees.')
+    ? (es ? 'Compará dos ofertas de dólar paralelo en Bolivia. Ingresá el precio por USDT y las comisiones para ver cuánto pagás o recibís en bolivianos.' : 'Compare two USDT offers in Bolivia. Enter prices and fees to see which offer costs less when buying or pays more bolivianos when selling.')
     : page === 'bolivian-blue'
     ? (es ? 'Qué significa dólar paralelo en Bolivia, por qué difiere del tipo de cambio del BCB y cómo comparar ofertas con comisiones.' : 'Learn how Bolivia’s blue dollar differs from the official rate and compare two exchange offers after fees with a worked example.')
     : page === 'home'

@@ -15,7 +15,7 @@ for (const path of rateGuidePaths) {
       const guide = rateGuide(path, lang);
       const url = base + path + (lang === 'en' ? '?lang=en' : '');
       const rule = rewrites.find(r => r.source === path && (!r.has || r.has.every(h => h.type === 'query' && h.key === 'lang' && h.value === lang)));
-      assert.equal(rule.destination, path + (lang === 'en' ? '/english.html' : '/index.html'));
+      assert.equal(rule.destination, path + (lang === 'en' ? '/english.html' : '/spanish.html'));
       const html = renderRateGuide(shell, path, lang);
       assert.ok(html.includes('<html lang="' + lang + '">'));
       assert.equal(html.match(/rel="canonical"/g).length, 1);
@@ -40,4 +40,14 @@ test('preserves staging noindex', () => {
 test('sitemap uses unique URLs', () => {
   const urls = sitemap.match(/<loc>[^<]+/g);
   assert.equal(urls.length, new Set(urls).size);
+});
+import { compareOffers } from '../frontend/src/utils/offerComparison.js';
+test('offer winner changes at the fee break-even point', () => {
+  const offers = [{ price: '12.00', fee: '12' }, { price: '12,05', fee: '0' }];
+  assert.deepEqual(compareOffers('100', offers, 'buy'), {totals:[121200,120500], winner:'B', savings:700});
+  assert.equal(compareOffers('240', offers, 'buy').winner, null);
+  assert.equal(compareOffers('241', offers, 'buy').winner, 'A');
+  assert.deepEqual(compareOffers('100', offers, 'sell'), {totals:[118800,120500], winner:'B', savings:1700});
+  for (const invalid of ['0', '1e5', '-500', '', '1,200.50', '0.0001']) assert.equal(compareOffers(invalid, offers, 'buy'), null);
+  assert.equal(compareOffers('1', offers, 'sell'), null);
 });

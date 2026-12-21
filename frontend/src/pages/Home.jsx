@@ -452,6 +452,8 @@ function Home() {
 
         <section className="max-w-3xl mx-auto space-y-4 text-gray-700 dark:text-gray-200" data-rate-reading-guide>
           <div className="flex flex-wrap gap-4 text-sm text-sky-700 dark:text-sky-300 underline">
+            <Link to={localizedHref('/plataformas', language)}>{es ? 'Plataformas y comisiones' : 'Platforms and fees'}</Link>
+            <Link to={localizedHref('/acerca-de', language)}>{es ? 'Quién publica los datos' : 'Who publishes the rates'}</Link>
             <Link to={localizedHref('/que-es-dolar-blue', language)}>{es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</Link>
             <Link to={localizedHref('/comparacion', language)}>{es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</Link>
           </div>

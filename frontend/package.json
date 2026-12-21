@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm run build:payment-embed && node scripts/inject-seo-shell.cjs && node scripts/drop-static-sitemap.cjs",
+    "build": "vite build && npm run build:payment-embed && node scripts/inject-seo-shell.cjs && node scripts/drop-static-sitemap.cjs && node ../scripts/build-december-study.cjs",
     "preview": "vite preview",
     "test": "vitest",
     "generate-sitemap": "node scripts/generate-sitemap.js",

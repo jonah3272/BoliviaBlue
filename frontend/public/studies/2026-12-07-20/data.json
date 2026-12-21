@@ -1,0 +1,90 @@
+[
+  {
+    "date": "2026-12-07",
+    "revision": 1,
+    "sha256": "98aeae092b675251edbf68bf5952d89333c05eff7dba3b12ddd3ee3ceefa5ddc",
+    "count": 73,
+    "buy100": 9.3,
+    "sell100": 9
+  },
+  {
+    "date": "2026-12-08",
+    "revision": 1,
+    "sha256": "8e8168402455113ea59bf607b87be68a04cf318c3a6046a9f145ce8af3f92959",
+    "count": 74,
+    "buy100": 9,
+    "sell100": 7.1
+  },
+  {
+    "date": "2026-12-09",
+    "revision": 1,
+    "sha256": "2cd55b38bd652dc81d852c59a2c34236cdbc76e38ce042e4cefc391c2f40caa5",
+    "count": 75,
+    "buy100": 8,
+    "sell100": 8.2
+  },
+  {
+    "date": "2026-12-10",
+    "revision": 1,
+    "sha256": "dd39b5458385f48c448dce6ad5970d8b6a01298195f4f2f7202c606241f05ae8",
+    "count": 70,
+    "buy100": 11.95,
+    "sell100": 11.05
+  },
+  {
+    "date": "2026-12-11",
+    "revision": 1,
+    "sha256": "6ac7c1f710cd8cb40755f796b3eb00b77787ea1ff9d43af2d2654ffbcc5fecbc",
+    "count": 73,
+    "buy100": 8.4,
+    "sell100": 9.6
+  },
+  {
+    "date": "2026-12-12",
+    "revision": 1,
+    "sha256": "533e05d3b2fed32f71509cf3c78d9fbc3a8d021b14deb4a4bfdd79bfe1042799",
+    "count": 68,
+    "buy100": 8.2,
+    "sell100": 10.175
+  },
+  {
+    "date": "2026-12-13",
+    "revision": 1,
+    "sha256": "3cba9d36ab8c76e4c58606ac44a806dd96921930d2266e9683070393cdf19670",
+    "count": 71,
+    "buy100": 9,
+    "sell100": 11.1
+  },
+  {
+    "date": "2026-12-17",
+    "revision": 1,
+    "sha256": "c978878ef9c1acc175494abc9912c19570e73036e80bfaa7c4f9282fd76fd473",
+    "count": 646,
+    "buy100": 6.65,
+    "sell100": 8.75
+  },
+  {
+    "date": "2026-12-18",
+    "revision": 1,
+    "sha256": "59b702c24e2888cd4fb39b491dff568814a5e6e897c1ba93790d6e2fcc8f3739",
+    "count": 897,
+    "buy100": 6.5,
+    "sell100": 9.75
+  },
+  {
+    "date": "2026-12-19",
+    "revision": 1,
+    "sha256": "b6d47ec4e1d3daf1ed45fe2913bd80036982c0d3f26c7ba5fbbadb673b0fa1ac",
+    "count": 941,
+    "buy100": 6.35,
+    "sell100": 10.1
+  },
+  {
+    "date": "2026-12-20",
+    "revision": 1,
+    "sha256": "1a7b6d7a1cb7a7350f955c9900577dc7332df65d26a665ec95580625928a525e",
+    "count": 928,
+    "buy100": 7.95,
+    "sell100": 9.75
+  }
+]

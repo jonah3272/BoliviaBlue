@@ -4,7 +4,10 @@
  */
 
 const comparisonPaths = require('../../shared/bolivianoPaths.cjs');
-const englishPages = new Set(['/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',
+const englishPages = new Set([
+  '/que-es-dolar-blue', '/comparacion', '/bancos', '/cotiza-dolar-paralelo',
+  '/comparar-qr-tarjeta', '/dolar-blue-santa-cruz', '/acerca-de', '/plataformas', '/comprar-dolares',
+  '/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',
   '/efectivo-o-tarjeta-bolivia', '/cuanto-esta-dolar-bolivia', '/fuente-de-datos', '/datos-historicos', '/api-docs']);
 const BASE = 'https://www.boliviablue.com';
 
@@ -16,18 +19,18 @@ const PAGES = [
   { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
   { path: '/efectivo-o-tarjeta-bolivia', lastmod: '2026-10-22', changefreq: 'daily', priority: '0.9' },
   { path: '/dolar-blue-hoy', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
-  { path: '/bolivian-blue', changefreq: 'hourly', priority: '0.95' },
+  { path: '/bolivian-blue', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.95' },
   { path: '/calculadora', changefreq: 'daily', priority: '0.9' },
   { path: '/cuanto-esta-dolar-bolivia', changefreq: 'hourly', priority: '0.85' },
   { path: '/cotiza-dolar-paralelo', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.85' },
-  { path: '/que-es-dolar-blue', changefreq: 'weekly', priority: '0.85' },
+  { path: '/que-es-dolar-blue', lastmod: '2026-12-21', changefreq: 'weekly', priority: '0.85' },
   { path: '/dolar-blue-la-paz', changefreq: 'hourly', priority: '0.85' },
   { path: '/dolar-blue-santa-cruz', lastmod: '2026-10-22', changefreq: 'hourly', priority: '0.85' },
   { path: '/dolar-blue-cochabamba', changefreq: 'hourly', priority: '0.85' },
   { path: '/noticias', changefreq: 'hourly', priority: '0.85' },
   { path: '/blog', changefreq: 'weekly', priority: '0.8' },
   { path: '/datos-historicos', changefreq: 'daily', priority: '0.9' },
-  { path: '/comparacion', changefreq: 'weekly', priority: '0.8' },
+  { path: '/comparacion', lastmod: '2026-12-21', changefreq: 'weekly', priority: '0.8' },
   { path: '/comprar-dolares', changefreq: 'weekly', priority: '0.85' },
   { path: '/plataformas', changefreq: 'weekly', priority: '0.85' },
   { path: '/binance-p2p-bolivia', changefreq: 'daily', priority: '0.85' },
@@ -38,7 +41,7 @@ const PAGES = [
   { path: '/sol-a-boliviano', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.9' },
   { path: '/peso-argentino-a-boliviano', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.9' },
   { path: '/peso-chileno-a-boliviano', lastmod: '2026-12-12', changefreq: 'hourly', priority: '0.9' },
-  { path: '/bancos', changefreq: 'monthly', priority: '0.75' },
+  { path: '/bancos', lastmod: '2026-12-21', changefreq: 'monthly', priority: '0.75' },
   { path: '/preguntas-frecuentes', changefreq: 'monthly', priority: '0.85' },
   { path: '/fuente-de-datos', lastmod: '2026-10-10', changefreq: 'monthly', priority: '0.75' },
   { path: '/api-docs', changefreq: 'monthly', priority: '0.75' },

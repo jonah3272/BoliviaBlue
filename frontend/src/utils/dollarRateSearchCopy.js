@@ -12,7 +12,7 @@ export const DOLLAR_SEARCH_PAGES = {
 };
 const TITLES = {
   cotiza: { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  'bolivian-blue': { es: 'Dólar paralelo en Bolivia explicado', en: 'Bolivian blue dollar explained' },
+  'bolivian-blue': { es: 'Bolivian Blue | Cómo leer compra y venta', en: 'Bolivian Blue | Reading buy and sell rates' },
   home: { es: 'Dólar Blue Bolivia', en: 'Bolivia Blue Dollar' },
   'dolar-blue-hoy': { es: 'Dólar Blue Hoy Bolivia', en: 'Blue Dollar Today Bolivia' },
   cuanto: { es: '¿Cuánto está el dólar en Bolivia?', en: 'How Much Is the Dollar in Bolivia?' },
@@ -78,7 +78,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     timeZone: 'America/La_Paz', year: '2-digit', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit',
   }).format(new Date(observedAt)) : null;
   const baseTitle = (TITLES[page] || TITLES.home)[lang];
-  const analyticsTitle = `${baseTitle} | Bolivia Blue`;
+  const analyticsTitle = page === 'bolivian-blue' ? baseTitle : `${baseTitle} | Bolivia Blue`;
   // Search engines may cache a snippet much longer than the quote remains valid.
   // Keep transient prices in the timestamped page answer, not its title.
   const title = page === 'home'

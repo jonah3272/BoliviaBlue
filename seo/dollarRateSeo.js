@@ -18,7 +18,7 @@ import { renderHomeSourceComparison } from '../frontend/src/utils/homeSourceComp
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const HEADINGS = {
   '/cotiza-dolar-paralelo': { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  '/bolivian-blue': { es: '¿Qué es el dólar paralelo en Bolivia?', en: 'What is the blue dollar in Bolivia?' },
+  '/bolivian-blue': { es: 'Cómo leer la cotización de Bolivian Blue', en: 'How to read a Bolivian Blue quote' },
   '/': { es: 'Dólar blue y paralelo en Bolivia hoy', en: 'Bolivia blue dollar rate today' },
   '/dolar-blue-hoy': { es: 'Gráfico del dólar blue en Bolivia y variación diaria', en: 'Bolivia blue dollar chart and daily changes' },
   '/cuanto-esta-dolar-bolivia': { es: '¿Cuánto Está el Dólar en Bolivia?', en: 'How Much is the Dollar in Bolivia?' },
@@ -123,6 +123,8 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
       <a href="${homeHref('/comprar-dolares')}">${es ? 'Cómo comprar dólares' : 'How to buy dollars'}</a>
       <a href="${comparisonPaths[model.language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
       <a href="${homeHref('/euro-a-boliviano')}">${es ? 'Euro blue en Bolivia' : 'Euro to bolivianos'}</a>
+      <a href="${homeHref('/que-es-dolar-blue')}">${es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</a>
+      <a href="${homeHref('/comparacion')}">${es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</a>
     </div></div>
   </section>`;
 

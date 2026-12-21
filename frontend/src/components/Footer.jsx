@@ -17,7 +17,8 @@ function Footer() {
       links: [
         { path: '/acerca-de', label: es ? 'Sobre Bolivia Blue' : 'About Bolivia Blue' },
         { path: '/blog', label: 'Blog' },
-        { path: '/bolivian-blue', label: 'Bolivian Blue' },
+        { path: '/que-es-dolar-blue', label: es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?' },
+        { path: '/bolivian-blue', label: es ? 'Cómo leer la cotización' : 'Reading a blue dollar quote' },
         { path: '/contacto', label: es ? 'Contacto' : 'Contact' },
         { path: '/preguntas-frecuentes', label: 'FAQ' },
         { path: es ? '/guia-dinero-bolivia' : '/bolivia-money-guide', label: es ? 'Guía viajeros' : 'Traveler guide' },

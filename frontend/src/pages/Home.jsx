@@ -451,6 +451,10 @@ function Home() {
         </div>
 
         <section className="max-w-3xl mx-auto space-y-4 text-gray-700 dark:text-gray-200" data-rate-reading-guide>
+          <div className="flex flex-wrap gap-4 text-sm text-sky-700 dark:text-sky-300 underline">
+            <Link to={localizedHref('/que-es-dolar-blue', language)}>{es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</Link>
+            <Link to={localizedHref('/comparacion', language)}>{es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</Link>
+          </div>
           {examples && <div className="space-y-2" data-market-examples>
             <h2 className="text-xl font-bold">{examples.title}</h2>
             <p className="text-sm">{examples.note}</p>

@@ -1,3 +1,5 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import { visiblePoll } from '../utils/visiblePoll.js';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -37,9 +39,7 @@ function BolivianBlue() {
         console.error('Error loading rate:', err);
       }
     };
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
+    return visiblePoll(loadRate, 15 * 60 * 1000);
   }, []);
 
   const liveSeo = buildLiveRateSeoMeta({
@@ -93,8 +93,8 @@ function BolivianBlue() {
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             {language === 'es' 
-              ? '¿Qué es el dólar paralelo en Bolivia?'
-              : 'What is the blue dollar in Bolivia?'}
+              ? 'Cómo leer la cotización de Bolivian Blue'
+              : 'How to read a Bolivian Blue quote'}
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-400">{liveSeo.observation}</p>
         </div>
@@ -142,9 +142,9 @@ function BolivianBlue() {
               </section>
             ))}
             <p className="text-gray-700 dark:text-gray-300 mb-6">
-              <Link to="/fuente-de-datos" className="text-blue-600 dark:text-blue-400 hover:underline">{language === 'es' ? 'Metodología y límites' : 'Methodology and limits'}</Link>
+              <Link to={localizedHref('/fuente-de-datos', language)} className="text-blue-600 dark:text-blue-400 hover:underline">{language === 'es' ? 'Metodología y límites' : 'Methodology and limits'}</Link>
               {' · '}
-              <Link to="/acerca-de" className="text-blue-600 dark:text-blue-400 hover:underline">{language === 'es' ? 'Sobre Bolivia Blue' : 'About Bolivia Blue'}</Link>
+              <Link to={localizedHref('/acerca-de', language)} className="text-blue-600 dark:text-blue-400 hover:underline">{language === 'es' ? 'Sobre Bolivia Blue' : 'About Bolivia Blue'}</Link>
             </p>
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
               {language === 'es' ? 'Gráfico histórico del Bolivian Blue' : 'Historical chart of Bolivian Blue'}
@@ -160,7 +160,7 @@ function BolivianBlue() {
             </h2>
             <div className="grid md:grid-cols-3 gap-4">
               <Link
-                to="/calculadora"
+                to={localizedHref('/calculadora', language)}
                 className="block p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
               >
                 <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
@@ -171,7 +171,7 @@ function BolivianBlue() {
                 </p>
               </Link>
               <Link
-                to="/dolar-blue-hoy"
+                to={localizedHref('/dolar-blue-hoy', language)}
                 className="block p-4 bg-green-50 dark:bg-green-900/20 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
               >
                 <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
@@ -182,7 +182,7 @@ function BolivianBlue() {
                 </p>
               </Link>
               <Link
-                to="/datos-historicos"
+                to={localizedHref('/datos-historicos', language)}
                 className="block p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
               >
                 <h3 className="font-semibold text-gray-900 dark:text-white mb-2">

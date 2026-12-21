@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { renderRateGuide, rateGuidePaths } from '../seo/rateGuideSeo.js';
+import { rateGuide } from '../frontend/src/data/rateGuides.js';
+const require = createRequire(import.meta.url);
+const { rewrites } = require('../vercel.json');
+const { buildSitemapXml } = require('../api/_lib/sitemapXml.js');
+const sitemap = buildSitemapXml();
+const base = 'https://www.boliviablue.com';
+const shell = '<html lang="es"><head><title>Old</title><link rel="canonical" href="https://www.boliviablue.com/"><script type="application/ld+json">{"name":"Old"}</script></head><body><div id="root"></div><script src="/app.js"></script></body></html>';
+for (const path of rateGuidePaths) {
+  for (const lang of ['es', 'en']) {
+    test(path + ' ' + lang + ' renders correct content and identity without JS', () => {
+      const guide = rateGuide(path, lang);
+      const url = base + path + (lang === 'en' ? '?lang=en' : '');
+      const rule = rewrites.find(r => r.source === path && (!r.has || r.has.every(h => h.type === 'query' && h.key === 'lang' && h.value === lang)));
+      assert.equal(rule.destination, path + (lang === 'en' ? '/english.html' : '/index.html'));
+      const html = renderRateGuide(shell, path, lang);
+      assert.ok(html.includes('<html lang="' + lang + '">'));
+      assert.equal(html.match(/rel="canonical"/g).length, 1);
+      assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+      assert.equal(html.match(/<h1\b/g).length, 1);
+      assert.ok(html.includes(guide.intro));
+      assert.ok(html.includes(guide.answer));
+      assert.ok(html.includes('/app.js'));
+      assert.equal(JSON.parse(html.match(/application\/ld\+json"[^>]*>(.*?)<\/script>/)[1]).url, url);
+      const block = sitemap.split('</url>').find(s => s.includes('<loc>' + url + '</loc>'));
+      for (const tag of ['es','en','x-default']) {
+        const alt = 'hreflang="' + tag + '" href="' + base + path + (tag === 'en' ? '?lang=en' : '') + '"';
+        assert.ok(html.includes(alt) && block.includes(alt));
+      }
+      for (const [href] of guide.links) assert.equal(href.includes('?lang=en'), lang === 'en');
+    });
+  }
+}
+test('preserves staging noindex', () => {
+  assert.match(renderRateGuide(shell.replace('<head>', '<head><meta name="robots" content="noindex">'), rateGuidePaths[0], 'en'), /noindex/);
+});
+test('sitemap uses unique URLs', () => {
+  const urls = sitemap.match(/<loc>[^<]+/g);
+  assert.equal(urls.length, new Set(urls).size);
+});

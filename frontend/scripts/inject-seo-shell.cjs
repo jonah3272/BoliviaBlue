@@ -1092,6 +1092,18 @@ async function main() {
     console.log(`[inject-seo-shell] Wrote extra SPA shell ${routePath}`);
   }
 
+  // Write both languages once at build time. The lang=en rewrite selects
+  // the English file without invoking a function on every visit.
+  const { renderRateGuide, rateGuidePaths } = await import('../../seo/rateGuideSeo.js');
+  for (const route of rateGuidePaths) {
+    const dir = path.join(DIST, route.slice(1));
+    fs.mkdirSync(dir, { recursive: true });
+    for (const lang of ['es', 'en']) {
+      const filename = lang === 'en' ? 'english.html' : 'index.html';
+      fs.writeFileSync(path.join(dir, filename), renderRateGuide(originalHtml, route, lang), 'utf8');
+    }
+  }
+
   const notFoundShell = `<main class="max-w-3xl mx-auto px-4 py-16 text-center" data-seo-shell="404"><h1 class="text-3xl font-bold text-gray-900">Página no encontrada</h1><p class="text-gray-600 mt-3">Esa URL no existe. Volvé al inicio o a la cotización del dólar blue hoy.</p><nav class="flex flex-wrap justify-center gap-3 mt-6"><a href="/" class="text-blue-600">Inicio</a><a href="/dolar-blue-hoy" class="text-blue-600">Dólar blue hoy</a><a href="/euro-a-boliviano" class="text-blue-600">Euro blue</a></nav></main>`;
   let notFoundHtml = originalHtml
     .replace(/<title>[^<]*<\/title>/i, '<title>Página no encontrada | Bolivia Blue</title>')

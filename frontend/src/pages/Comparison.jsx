@@ -1,3 +1,6 @@
+import { visiblePoll } from '../utils/visiblePoll.js';
+import { rateGuide } from '../data/rateGuides.js';
+import { RateGuideIntro } from '../components/RateGuideIntro';
 import { useState, useEffect, useReducer, useRef } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -25,6 +28,7 @@ function Comparison() {
   
   const languageContext = useLanguage();
   const language = languageContext?.language || 'es';
+  const guide = rateGuide('/comparacion', language);
   const comparisonViewedRef = useRef(false);
   const [currentRate, setCurrentRate] = useState(null);
   const [rateLoading, setRateLoading] = useState(true);
@@ -53,9 +57,7 @@ function Comparison() {
         setRateLoading(false);
       }
     };
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
+    return visiblePoll(loadRate, 15 * 60 * 1000);
   }, []);
 
   useEffect(() => {
@@ -151,14 +153,8 @@ function Comparison() {
     }
   ];
   const webPageSchema = getWebPage({
-    name:
-      language === 'es'
-        ? 'Dólar blue vs valor referencial (BCB) Bolivia | Comparación'
-        : 'Blue dollar vs US Dollar reference rate (BCB) Bolivia | Comparison',
-    description:
-      language === 'es'
-        ? 'Comparación dólar blue y valor referencial del dólar estadounidense (BCB) en Bolivia. Diferencia en BOB y %. Qué es cada uno y por qué difieren.'
-        : 'Compare blue dollar and the US Dollar reference rate (BCB) in Bolivia. Difference in BOB and %. What each is and why they differ.',
+    name: guide.title,
+    description: guide.description,
     url: '/comparacion',
     inLanguage: language === 'es' ? 'es-BO' : 'en-US',
   });
@@ -168,15 +164,8 @@ function Comparison() {
   return (
     <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
       <PageMeta
-        title={language === 'es'
-          ? 'Dólar blue vs valor referencial (BCB) Bolivia | Diferencia y comparación'
-          : 'Blue dollar vs US Dollar reference rate (BCB) Bolivia | Difference and comparison'}
-        description={language === 'es'
-          ? 'Comparación dólar blue y valor referencial del dólar estadounidense (BCB) en Bolivia. Diferencia en BOB y %. Qué es cada uno, por qué difieren y cómo no confundirlos.'
-          : 'Compare blue dollar and the US Dollar reference rate (BCB) in Bolivia. Difference in BOB and %. What each is, why they differ, and how not to confuse them.'}
-        keywords={language === 'es'
-          ? 'dólar blue vs valor referencial BCB, diferencia dólar blue y valor referencial, valor referencial del dólar estadounidense BCB Bolivia, blue dollar vs US dollar reference rate (BCB)'
-          : 'blue dollar vs US dollar reference rate (BCB), difference blue and reference rate, US dollar reference rate (BCB) Bolivia'}
+        title={guide.title}
+        description={guide.description}
         canonical="/comparacion"
         structuredData={[webPageSchema, breadcrumbSchema, faqSchema]}
       />
@@ -189,16 +178,8 @@ function Comparison() {
       <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:py-8 space-y-6 md:space-y-8">
         <Breadcrumbs items={breadcrumbs} />
 
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-2 text-center">
-          {language === 'es'
-            ? 'Dólar blue vs valor referencial del dólar estadounidense (BCB)'
-            : 'Blue dollar vs US Dollar reference rate (BCB)'}
-        </h1>
-        <p className="text-center text-lg text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto">
-          {language === 'es'
-            ? 'Comparación entre el dólar blue (mercado paralelo) y el valor referencial del dólar estadounidense (BCB). Brecha en bolivianos y en porcentaje, cuando ambas lecturas permiten compararlas.'
-            : 'Comparison between the blue dollar (parallel market) and the US Dollar reference rate (BCB). See the gap in bolivianos and as a percentage when both readings can be compared.'}
-        </p>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-2 text-center">{guide.heading}</h1>
+        <RateGuideIntro guide={guide} />
 
         {/* Blue vs official – current metrics */}
         <section className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sm:p-8 mb-8" aria-labelledby="blue-vs-oficial-heading">

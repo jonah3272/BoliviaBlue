@@ -16,6 +16,9 @@ export default function MobileHeroRates({ live, rate, loading, error, language }
   const hasQuote = Boolean(live.buyStr && live.sellStr);
   const pending = !hasQuote && loading && !error;
   const conversion = hasQuote ? estimateSale(100, rate?.buy_bob_per_usd ?? rate?.buy) ?? live.times(100) : null;
+  const age = Date.now() - Date.parse(rate?.updated_at_iso);
+  const sale = hasQuote && observed && !rate?.is_stale && !error && age >= 0 && age <= 45 * 60000
+    ? estimateSale(100, rate?.sell_bob_per_usd ?? rate?.sell) : null;
   const state = hasQuote ? (rate?.is_stale ? 'stale' : 'ready') : pending ? 'loading' : 'unavailable';
 
   return (
@@ -25,6 +28,7 @@ export default function MobileHeroRates({ live, rate, loading, error, language }
         <span><small>{es ? 'Venta' : 'Sell'} <Movement value={rate?.sell_change_24h} stale={rate?.is_stale} /></small> <strong data-live-sell>{live.sellStr || '—'}</strong></span>
       </p>
       <p data-home-conversion className="mt-2 min-h-5 text-sm font-semibold leading-5 md:min-h-7 md:text-lg md:leading-7 text-gray-800 dark:text-gray-200">
+        {sale && <span className="block" data-home-sale>{conversionCopy.sale} {sale} Bs</span>}
         {conversionCopy.prefix} {conversion || '—'} Bs
         <span className="mt-1 block text-xs font-normal leading-4 text-gray-500 dark:text-gray-400">{conversionCopy.note}</span>
       </p>

@@ -68,7 +68,8 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
     : '';
   const pair = path === '/' ? `<p data-home-rate-line class="font-bold text-gray-900 tabular-nums"><span><small>${es ? 'Compra' : 'Buy'}</small> <strong data-live-buy>${model.buyStr || '—'}</strong></span> <span><small>${es ? 'Venta' : 'Sell'}</small> <strong data-live-sell>${model.sellStr || '—'}</strong></span></p>` : '';
   const conversionCopy = homeConversionCopy(language);
-  const homeConversion = `<p data-home-conversion class="font-semibold text-gray-800">${escape(conversionCopy.prefix)} <span data-live-usd100>${model.hasRates ? saved ? estimateSale(100, saved.buy_bob_per_usd) : Math.round(Number(model.buyStr) * 100) : '—'}</span> Bs<span class="mt-1 block text-xs font-normal leading-4 text-gray-500">${escape(conversionCopy.note)}</span></p>`;
+  const output = saved && !model.isStale ? estimateSale(100, saved.sell_bob_per_usd) : null;
+  const homeConversion = `<p data-home-conversion class="font-semibold text-gray-800">${output ? `<span class="block" data-home-sale>${escape(conversionCopy.sale)} ${output} Bs</span>` : ''}${escape(conversionCopy.prefix)} <span data-live-usd100>${model.hasRates ? saved ? estimateSale(100, saved.buy_bob_per_usd) : Math.round(Number(model.buyStr) * 100) : '—'}</span> Bs<span class="mt-1 block text-xs font-normal leading-4 text-gray-500">${escape(conversionCopy.note)}</span></p>`;
   const observed = formatDateTime(model.observedAt, es ? 'es-BO' : 'en-US');
   const homeObservation = `<p data-home-observation class="text-gray-500">${observed
     ? `<span class="block">${es ? 'Lectura P2P' : 'P2P reading'}: <time datetime="${escape(model.observedAt)}">${escape(observed)}</time></span> <span class="block">${es ? '(hora de Bolivia)' : '(Bolivia time)'}${model.isStale ? (es ? ' · dato desactualizado' : ' · stale reading') : ''}</span>`
@@ -87,7 +88,6 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   // The retained shell cannot open the React-only alert form while its module is unavailable.
   const x = homeExchange(path === '/' ? saved : null, language, now);
   const suffix = es ? '' : '?lang=en';
-  const output = saved && !model.isStale ? estimateSale(100, saved.sell_bob_per_usd) : null;
   const homeHero = `<section data-home-rate-hero class="bb-home">
     <div class="bb-title"><h1 ${headingAttributes}>${HEADINGS['/'][model.language]}</h1>
       <div class="bb-jumps"><a href="${homeHref('/dolar-blue-hoy')}">${es ? 'Gráfico del dólar blue hoy' : 'Today’s blue dollar chart'} ↗</a><a href="${homeHref('/cotiza-dolar-paralelo')}">${es ? 'Cómo comparar ofertas' : 'Compare quotes'} ↗</a></div>

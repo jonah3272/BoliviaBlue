@@ -122,7 +122,7 @@ describe('primary dollar search copy', () => {
         assert.equal(response.status, primary ? 503 : 200);
         if (primary) assert.equal(response.headers.get('retry-after'), '60');
         assert.equal(response.headers.get('x-bb-live-seo'), '0');
-        assert.equal(calls.length, (path === '/' ? 3 : 2) + Number(primary));
+        assert.equal(calls.length, (['/', '/dolar-blue-hoy'].includes(path) ? 3 : 2) + Number(primary));
         assertParity(await response.text(), buildLiveRateSeoMeta({ page: DOLLAR_SEARCH_PAGES[path], language }));
       }
     } finally { globalThis.fetch = original; }
@@ -173,4 +173,48 @@ it('primary search snippets do not retain time-sensitive prices', () => {
       if (copy.hasRates) assert.match(copy.answer, /12\.34/);
     }
   }
+});
+
+describe('bilingual chart discovery', () => {
+  it('publishes a single dated comparison and links back to the matching rate page', async () => {
+    const report = { date: '2026-10-03', median: 12.5, revision: 1,
+      generated_at: '2026-10-04T05:00:00Z', sha256: 'a'.repeat(64),
+      path: '/prensa/informes/2026-10-03/v1',
+      comparison: { date: '2026-10-02', change: 0.1, change_percent: 0.806 } };
+    const path = '/dolar-blue-hoy';
+    const observed = new Date(Date.now() - 60000).toISOString();
+    const rate = { buy: 12, sell: 11.92, updated_at_iso: observed, source_observation: {
+      version: 1, method: 'median_of_platform_quotes', quote_asset: 'USDT', fiat: 'BOB',
+      observed_at: observed, platforms: [{ id: 'binance', buy: 12, sell: 11.92 }],
+    } };
+    const original = globalThis.fetch;
+    try {
+      globalThis.fetch = async input => String(input).includes('/api/daily-report')
+        ? Response.json({ report }) : String(input).includes('/api/blue-rate')
+          ? Response.json(rate)
+          : new Response(sourceHtml(path), { headers: { 'content-type': 'text/html' } });
+      for (const suffix of ['', '?lang=en']) {
+        const url = 'https://www.boliviablue.com' + path + suffix;
+        const response = await middleware(new Request(url, { headers: { Accept: 'text/html' } }));
+        const html = await response.text();
+        assert.equal(response.status, 200);
+        assert.equal(html.split('data-home-market-summary').length, 2);
+        assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+        assert.ok(html.includes('href="/' + suffix + '"'));
+        assert.ok(html.includes('href="' + report.path + suffix + '"'));
+        assert.ok(html.includes('+0.806%'));
+        assert.match(html, suffix ? /<title>Bolivia blue dollar chart/ : /<title>Gráfico del dólar blue/);
+      }
+    } finally { globalThis.fetch = original; }
+  });
+
+  it('generates crawlable locale links before a click', async () => {
+    const { localizedHref } = await import('../frontend/src/utils/pageLocale.js');
+    assert.equal(localizedHref('/', 'en'), '/?lang=en');
+    assert.equal(localizedHref('/dolar-blue-hoy?lang=en', 'es'), '/dolar-blue-hoy');
+    assert.equal(localizedHref('/calculadora?bob=100#result', 'en'), '/calculadora?bob=100&lang=en#result');
+    assert.equal(localizedHref('/guia-dinero-bolivia', 'en'), '/bolivia-money-guide');
+    assert.equal(localizedHref('/prensa?lang=en', 'en'), '/prensa?lang=en');
+    assert.equal(localizedHref('https://example.org/', 'en'), 'https://example.org/');
+  });
 });

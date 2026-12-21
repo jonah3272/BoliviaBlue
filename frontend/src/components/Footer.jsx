@@ -1,3 +1,4 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -26,7 +27,8 @@ function Footer() {
     {
       title: es ? 'Cotización' : 'Rates',
       links: [
-        { path: '/dolar-blue-hoy', label: es ? 'Dólar blue hoy' : 'Blue dollar today' },
+        { path: '/', label: es ? 'Dólar blue hoy en Bolivia' : 'Bolivia blue exchange rate today' },
+        { path: '/dolar-blue-hoy', label: es ? 'Gráfico del dólar blue' : 'Blue dollar chart' },
         { path: '/dolar-paralelo-bolivia-en-vivo', label: es ? 'En vivo' : 'Live' },
         { path: '/calculadora', label: es ? 'Calculadora' : 'Calculator' },
         { path: `/comparar-qr-tarjeta${es ? '' : '?lang=en'}`, label: es ? 'QR vs. tarjeta' : 'QR vs. card' },
@@ -76,7 +78,7 @@ function Footer() {
                 {col.links.map((link) => (
                   <li key={link.path}>
                     <Link
-                      to={link.path}
+                      to={localizedHref(link.path, language)}
                       className="text-sm text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
                       {link.label}

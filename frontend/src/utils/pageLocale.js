@@ -40,3 +40,14 @@ export function localizedLocation({ pathname = '/', search = '', hash = '' }, la
   const query = params.toString();
   return pathname + (query ? `?${query}` : '') + hash;
 }
+
+// Render the destination in the anchor itself so new tabs and crawlers get
+// the same locale as an in-app navigation.
+export function localizedHref(href, language) {
+  if (typeof href !== 'string' || !/^\/(?!\/)/.test(href)) return href;
+  const { pathname, search, hash } = new URL(href, 'https://www.boliviablue.com');
+  if (Object.values(comparisonPaths).includes(pathname)) {
+    return comparisonPaths[language === 'en' ? 'en' : 'es'] + search + hash;
+  }
+  return localizedLocation({ pathname, search, hash }, language);
+}

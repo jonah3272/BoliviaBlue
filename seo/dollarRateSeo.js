@@ -19,7 +19,7 @@ const HEADINGS = {
   '/cotiza-dolar-paralelo': { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
   '/bolivian-blue': { es: 'Bolivian Blue – Tipo de Cambio Dólar Blue Bolivia', en: 'Bolivian Blue – Bolivia Blue Dollar Exchange Rate' },
   '/': { es: 'Dólar blue y paralelo en Bolivia hoy', en: 'Blue dollar in Bolivia today' },
-  '/dolar-blue-hoy': { es: 'Dólar blue hoy en Bolivia: gráfico y evolución', en: 'Bolivia blue dollar today: chart and price movements' },
+  '/dolar-blue-hoy': { es: 'Gráfico del dólar blue en Bolivia y variación diaria', en: 'Bolivia blue dollar chart and daily changes' },
   '/cuanto-esta-dolar-bolivia': { es: '¿Cuánto Está el Dólar en Bolivia?', en: 'How Much is the Dollar in Bolivia?' },
 };
 
@@ -46,7 +46,7 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   const saved = enhanced && durable.snapshot(raw, now);
   const sourceComparison = enhanced ? renderHomeSourceComparison(raw, language, now) : '';
   const comparison = saved && path !== '/' ? comparisonHtml(dollarComparison(saved, language, false, now)) : '';
-  const summary = path === '/' ? homeMarketSummary(homeSummary, language, now) : null;
+  const summary = (path === '/' || path === '/dolar-blue-hoy') ? homeMarketSummary(homeSummary, language, now) : null;
   const summaryHtml = summary ? `<section data-home-market-summary class="max-w-3xl mx-auto rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-700 space-y-2"><h2 class="font-semibold text-gray-900">${escape(summary.heading)}</h2><p>${escape(summary.summary)} ${escape(summary.change)}</p><p class="text-xs text-gray-600">${escape(summary.caveat)}</p><a class="text-emerald-700 underline" href="${escape(summary.href)}">${escape(summary.link)}</a></section>` : '';
   let out = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escape(model.title)}</title>`);
   for (const [attribute, name, value] of [
@@ -60,7 +60,7 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   const mainPattern = /<main\b[^>]*data-seo-shell=["'][^"']*["'][^>]*>[\s\S]*?<\/main>/i;
   const previous = out.match(mainPattern)?.[0] || '';
   const oldNav = [...previous.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi)].map((m) => m[0]).filter(nav => !nav.includes('data-home-source-links')).join('');
-  const nav = es ? (oldNav || '<nav><a href="/">Inicio</a> · <a href="/dolar-blue-hoy">Dólar blue hoy</a> · <a href="/fuente-de-datos">Metodología</a> · <a href="/datos-historicos">Historial</a></nav>') : `<nav class="flex flex-wrap justify-center gap-3 mt-4"><a href="/?lang=en">Home</a><a href="/dolar-blue-hoy?lang=en">Today's quote</a><a href="/fuente-de-datos?lang=en">Methodology</a><a href="/datos-historicos?lang=en">Historical data</a></nav>`;
+  const nav = es ? (oldNav || '<nav><a href="/">Inicio</a> · <a href="/dolar-blue-hoy">Dólar blue hoy</a> · <a href="/fuente-de-datos">Metodología</a> · <a href="/datos-historicos">Historial</a></nav>') : `<nav class="flex flex-wrap justify-center gap-3 mt-4"><a href="/?lang=en">Bolivia blue exchange rate today</a><a href="/dolar-blue-hoy?lang=en">Blue dollar chart</a><a href="/fuente-de-datos?lang=en">Methodology</a><a href="/datos-historicos?lang=en">Historical data</a></nav>`;
   const conversionGuide = path === '/cuanto-esta-dolar-bolivia' ? getCuantoConversionGuide(language) : null;
   // This route delegates amount estimates to the calculator; homepage arithmetic stays unchanged.
   const conversion = conversionGuide
@@ -121,7 +121,7 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
 
   const shell = path === '/'
     ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${nav}${readingGuide}</main>`
-    : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${nav}</div>${sourceComparison}${readingGuide}</main>`;
+    : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${nav}</div>${summaryHtml}${sourceComparison}${readingGuide}</main>`;
   out = out.replace(mainPattern, () => shell);
   out = out.replace(/<script\b[^>]*id=["']home-market-summary-data["'][^>]*>[\s\S]*?<\/script>/gi, '');
   if (summary) out = out.replace('</head>', () => `<script type="application/json" id="home-market-summary-data">${JSON.stringify(homeSummary).replaceAll('<', '\\u003c')}</script></head>`);

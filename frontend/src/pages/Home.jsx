@@ -1,3 +1,4 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import QuoteCheck from '../components/QuoteCheck.jsx';
 import RateAlertFab from '../components/RateAlertFab';
 import ReportLinks from '../components/ReportLinks';
@@ -292,13 +293,13 @@ function Home() {
             <div className="bb-share"><ShareRate compact placement="home_hero" /></div>
             <div className="hidden md:flex flex-wrap items-center justify-center gap-3 mt-4" data-home-secondary-actions>
               <Link
-                to="/efectivo-o-tarjeta-bolivia"
+                to={localizedHref('/efectivo-o-tarjeta-bolivia', language)}
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-500 px-5 text-sm font-bold text-white shadow-md shadow-sky-500/25 transition hover:bg-sky-400"
               >
                 {language === 'es' ? 'Efectivo vs. tarjeta hoy' : 'Cash vs. card today'}
               </Link>
               <Link
-                to="/comprar-dolares"
+                to={localizedHref('/comprar-dolares', language)}
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-300 dark:border-gray-600 bg-white/70 dark:bg-gray-800/70 px-5 text-sm font-semibold text-gray-800 dark:text-gray-100 backdrop-blur transition hover:bg-white dark:hover:bg-gray-800"
               >
                 {language === 'es' ? 'Cómo comprar dólares' : 'How to buy dollars'}
@@ -414,19 +415,19 @@ function Home() {
               aria-label={language === 'es' ? 'Cotización por ciudad' : 'Rate by city'}
             >
               <Link
-                to="/dolar-blue-santa-cruz"
+                to={localizedHref('/dolar-blue-santa-cruz', language)}
                 className="rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1.5 text-gray-700 dark:text-gray-300 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
               >
                 Santa Cruz
               </Link>
               <Link
-                to="/dolar-blue-la-paz"
+                to={localizedHref('/dolar-blue-la-paz', language)}
                 className="rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1.5 text-gray-700 dark:text-gray-300 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
               >
                 La Paz
               </Link>
               <Link
-                to="/dolar-blue-cochabamba"
+                to={localizedHref('/dolar-blue-cochabamba', language)}
                 className="rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1.5 text-gray-700 dark:text-gray-300 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300"
               >
                 Cochabamba
@@ -542,7 +543,7 @@ function Home() {
                 </p>
               </div>
               <Link
-                to="/blog"
+                to={localizedHref('/blog', language)}
                 className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors font-medium"
               >
                 {language === 'es' ? 'Ver Todos' : 'View All'}
@@ -592,7 +593,7 @@ function Home() {
           </div>
 
             <Link
-              to="/blog"
+              to={localizedHref('/blog', language)}
               className="sm:hidden mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors font-medium"
             >
               {language === 'es' ? 'Ver Todos los Artículos' : 'View All Articles'}
@@ -619,25 +620,25 @@ function Home() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/widget"
+              to={localizedHref('/widget', language)}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700"
             >
               Widget
             </Link>
             <Link
-              to="/prensa"
+              to={localizedHref('/prensa', language)}
               className="px-4 py-2 bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 rounded-lg text-sm font-semibold"
             >
               {language === 'es' ? 'Kit de prensa' : 'Press kit'}
             </Link>
             <Link
-              to="/datos-historicos"
+              to={localizedHref('/datos-historicos', language)}
               className="px-4 py-2 bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 rounded-lg text-sm font-semibold"
             >
               CSV / JSON
             </Link>
             <Link
-              to="/fuente-de-datos"
+              to={localizedHref('/fuente-de-datos', language)}
               className="px-4 py-2 bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 rounded-lg text-sm font-semibold"
             >
               {language === 'es' ? 'Método y fuentes' : 'Method and sources'}

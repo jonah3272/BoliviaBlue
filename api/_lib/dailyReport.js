@@ -7,7 +7,9 @@ function client() {
   const key = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_KEY;
   return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 }
+const { publicMemo } = require('./publicMemo');
 function createHandler(getClient = client) {
+  const memo = publicMemo(6);
   return async function handler(req, res) {
     if (!['GET','HEAD'].includes(req.method)) return res.status(405).end();
     const format = String(req.query.format || 'json'), lang = req.query.lang === 'en' ? 'en' : 'es';
@@ -16,8 +18,9 @@ function createHandler(getClient = client) {
       if (req.query.view === 'home-summary') {
         const { homeReportSummary } = require('./homeReportSummary');
         const now = new Date();
-        const report = await homeReportSummary(getClient(), now);
-        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+        const report = await memo('home:' + completedDate(now), 240000,
+          () => homeReportSummary(getClient(), now));
+        res.setHeader('Cache-Control', report ? 'public, max-age=0, s-maxage=600, must-revalidate' : 'no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         return send(200, 'application/json; charset=utf-8', JSON.stringify({ report, latest_completed_date: completedDate(now), unavailable: false }));
       }
@@ -26,15 +29,17 @@ function createHandler(getClient = client) {
         const now = new Date();
         // Bound the query before selecting 30 dates: unfinished days must not
         // displace eligible dates. Ignore archive cursors on the canonical feed.
-        const archive = await listReports(getClient(), feedBefore(now));
+        const archive = await memo('feed:' + completedDate(now), 240000,
+          () => listReports(getClient(), feedBefore(now)), value => !value.unavailable);
         if (archive.unavailable) throw new Error('Report storage unavailable');
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, must-revalidate');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         return send(200, 'application/rss+xml; charset=utf-8', renderFeed(archive.reports, now));
       }
       if (req.query.view === 'archive') {
-        const archive = await listReports(getClient(), req.query.before || null);
-        archive.reports = archive.reports.filter(r => r.date <= completedDate());
+        const result = req.query.before ? await listReports(getClient(), req.query.before)
+          : await memo('archive:' + completedDate(), 240000, () => listReports(getClient(), null), value => !value.unavailable);
+        const archive = { ...result, reports: result.reports.filter(r => r.date <= completedDate()) };
         res.setHeader('Cache-Control', archive.unavailable ? 'no-store' : 'public, s-maxage=300, stale-while-revalidate=600');
         return send(200,'application/json; charset=utf-8', JSON.stringify({ ...archive, latest_completed_date: completedDate(), checked_at: new Date().toISOString() }));
       }
@@ -49,7 +54,10 @@ function createHandler(getClient = client) {
         res.setHeader('Cache-Control','no-store'); res.setHeader('X-Robots-Tag','noindex, follow');
         return send(404,format === 'html'?'text/html; charset=utf-8':'application/json; charset=utf-8',format === 'html'?`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><title>${lang==='en'?'Report not published':'Informe no publicado'} | Bolivia Blue</title></head><body><h1>${lang==='en'?'Report not published':'Informe no publicado'}</h1><p>${lang==='en'?'This date or revision is not available. Reports require completed-day coverage.':'Esta fecha o revisión no está disponible. Los informes requieren cobertura del día completo.'}</p><a href="/prensa#informes-diarios">${lang==='en'?'Report archive':'Archivo de informes'}</a></body></html>`:JSON.stringify({error:'Report not published'}));
       }
-      res.setHeader('Cache-Control','public, s-maxage=300, stale-while-revalidate=600');
+      // Versioned files are fixed. HTML also points to subsequent corrections.
+      res.setHeader('Cache-Control', format === 'html'
+        ? 'public, max-age=0, s-maxage=900, must-revalidate'
+        : 'public, max-age=300, s-maxage=86400, must-revalidate');
       res.setHeader('X-Evidence-SHA256',report.sha256);
       res.setHeader('X-Content-Type-Options','nosniff');
       if (format !== 'html') res.setHeader('Content-Disposition',`attachment; filename="bolivia-blue-${date}-v${revision}.${format}"`);
@@ -60,6 +68,8 @@ function createHandler(getClient = client) {
       const revisions = await revisionsForDate(database, date);
       return send(200,'text/html; charset=utf-8',reportHtml(report,lang,{laterRevisions:revisions.filter(r=>r.revision>revision)}));
     } catch (error) {
+      res.removeHeader?.('Content-Disposition');
+      res.removeHeader?.('X-Evidence-SHA256');
       const invalid = /Invalid report date|Invalid revision|Invalid format/.test(error.message);
       res.setHeader('Cache-Control','no-store'); res.setHeader('X-Robots-Tag','noindex, follow');
       const message = invalid ? 'Invalid report request' : 'Report evidence temporarily unavailable';

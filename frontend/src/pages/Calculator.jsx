@@ -1,3 +1,4 @@
+import { visiblePoll } from '../utils/visiblePoll.js';
 import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import { conversionExamples } from '../utils/conversionExamples';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
@@ -162,9 +163,7 @@ function Calculator() {
         console.error('Error loading rate:', error);
       }
     };
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
+    return visiblePoll(loadRate, 15 * 60 * 1000);
   }, []);
 
   useEffect(() => {

@@ -12,11 +12,21 @@ function encodeReport(report) {
   if (Buffer.byteLength(content) > MAX_CONTENT_BYTES) throw new Error('Evidence record exceeds bounded storage limit');
   return content;
 }
+// Reuse only byte-identical verified records. A correction or corruption forces
+// full verification. Keep private copies so consumers cannot mutate cached evidence.
+const verified = new Map();
 function decodeReport(content) {
   if (typeof content !== 'string' || Buffer.byteLength(content) > MAX_CONTENT_BYTES) throw new Error('Invalid evidence storage');
   const match = content.match(/<!-- daily-evidence-gzip-v1:([A-Za-z0-9+/=]+) -->/);
   if (!match) throw new Error('Missing evidence payload');
-  return verifyReport(JSON.parse(gunzipSync(Buffer.from(match[1], 'base64'), { maxOutputLength: 8000000 }).toString('utf8')));
+  if (verified.has(content)) return JSON.parse(verified.get(content));
+  const raw = gunzipSync(Buffer.from(match[1], 'base64'), { maxOutputLength: 8000000 }).toString('utf8');
+  const report = verifyReport(JSON.parse(raw));
+  if (raw.length <= 1000000) {
+    if (verified.size >= 6) verified.delete(verified.keys().next().value);
+    verified.set(content, raw);
+  }
+  return report;
 }
 function summary(report) { return { date: report.date, revision: report.revision, path: report.path, generated_at: report.generated_at, sha256: report.sha256 }; }
 function seedReport(date, revision) { const seed = seeds.find(r => r.date === date && r.revision === revision); return seed ? verifyReport(require(`../../data/daily-evidence/${seed.date}-v${seed.revision}.json`)) : null; }

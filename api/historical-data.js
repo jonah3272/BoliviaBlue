@@ -15,7 +15,7 @@ function client() {
 module.exports = async function handler(req, res) {
   // Share this existing function so evidence reports stay within the free function cap.
   if (req.query.feature === 'daily-evidence') return require('./_lib/dailyReport')(req, res);
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -56,6 +56,9 @@ module.exports = async function handler(req, res) {
     res.setHeader('Access-Control-Expose-Headers', Object.keys(coverageHeaders).join(', '));
     const wantJson = req.query.format === 'json' || (req.url && req.url.includes('.json'));
 
+    if (result.count > 0) {
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=900, must-revalidate');
+    }
     if (wantJson) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       return res.status(200).json(result);
@@ -64,6 +67,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     return res.status(200).send(toCsv(result.points));
   } catch (err) {
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(err.statusCode || 500).json({ error: err.statusCode === 400 ? 'Invalid export request' : 'Internal server error', message: err.message });
   }
 };

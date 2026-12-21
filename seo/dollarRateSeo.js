@@ -1,3 +1,4 @@
+import { marketExamples } from '../frontend/src/utils/marketExamples.js';
 import { homeExchange } from '../frontend/src/utils/homeExchange.js';
 import { estimateSale } from '../frontend/src/utils/estimateSale.js';
 import { reportLinks } from '../frontend/src/data/reportLinks.js';
@@ -17,8 +18,8 @@ import { renderHomeSourceComparison } from '../frontend/src/utils/homeSourceComp
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const HEADINGS = {
   '/cotiza-dolar-paralelo': { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  '/bolivian-blue': { es: 'Bolivian Blue – Tipo de Cambio Dólar Blue Bolivia', en: 'Bolivian Blue – Bolivia Blue Dollar Exchange Rate' },
-  '/': { es: 'Dólar blue y paralelo en Bolivia hoy', en: 'Blue dollar in Bolivia today' },
+  '/bolivian-blue': { es: '¿Qué es el dólar paralelo en Bolivia?', en: 'What is the blue dollar in Bolivia?' },
+  '/': { es: 'Dólar blue y paralelo en Bolivia hoy', en: 'Bolivia blue dollar rate today' },
   '/dolar-blue-hoy': { es: 'Gráfico del dólar blue en Bolivia y variación diaria', en: 'Bolivia blue dollar chart and daily changes' },
   '/cuanto-esta-dolar-bolivia': { es: '¿Cuánto Está el Dólar en Bolivia?', en: 'How Much is the Dollar in Bolivia?' },
 };
@@ -77,6 +78,12 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   const page = DOLLAR_SEARCH_PAGES[path];
   const guide = ['cotiza', 'dolar-blue-hoy'].includes(page) ? dollarGuide(page, language)
     : path === '/bolivian-blue' ? bolivianBlueGuide(language) : rateReadingGuide(language);
+  const examples = path === '/' && saved && marketExamples(saved, language, now);
+  const exampleTable = examples ? `<section data-market-examples class="max-w-3xl mx-auto space-y-2">
+    <h2 class="text-xl font-bold">${escape(examples.title)}</h2><p class="text-sm">${escape(examples.note)}</p>
+    <table class="w-full text-sm text-right tabular-nums"><caption class="text-left pb-2"><time datetime="${escape(examples.iso)}">${escape(examples.stamp)}</time></caption>
+    <thead><tr>${examples.labels.map(label => `<th scope="col" class="p-2 first:text-left">${escape(label)}</th>`).join('')}</tr></thead>
+    <tbody>${examples.rows.map(row => `<tr class="border-t"><th scope="row" class="p-2 text-left"><a class="underline text-sky-700" href="${escape(row.href)}">${row.amount}</a></th><td class="p-2">${escape(row.buy)}</td><td class="p-2">${escape(row.sell)}</td></tr>`).join('')}</tbody></table></section>` : '';
   const readingGuide = `<section class="max-w-3xl mx-auto space-y-4" data-rate-reading-guide><h2 class="text-2xl font-bold">${escape(guide.heading)}</h2>${guide.items.map(([q, a]) => `<div><h3 class="font-semibold">${escape(q)}</h3><p>${escape(a)}</p></div>`).join('')}<p><a href="/prensa#corte-informativo">${es ? 'Corte informativo para prensa' : 'Newsroom snapshot'}</a> · <a href="/fuente-de-datos">${es ? 'Metodología y límites' : 'Methodology and limits'}</a> · <a href="/datos-historicos">${es ? 'Gráfico y descargas históricas' : 'History chart and downloads'}</a></p></section>`;
   const headingAttributes = path === '/'
     ? 'data-home-heading class="font-bold text-gray-900"'
@@ -120,7 +127,7 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   </section>`;
 
   const shell = path === '/'
-    ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${nav}${readingGuide}</main>`
+    ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${nav}${exampleTable}${readingGuide}</main>`
     : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${nav}</div>${summaryHtml}${sourceComparison}${readingGuide}</main>`;
   out = out.replace(mainPattern, () => shell);
   out = out.replace(/<script\b[^>]*id=["']home-market-summary-data["'][^>]*>[\s\S]*?<\/script>/gi, '');

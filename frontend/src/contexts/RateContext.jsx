@@ -1,3 +1,4 @@
+import { visiblePoll } from '../utils/visiblePoll.js';
 import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { fetchBlueRate } from '../utils/api';
@@ -97,9 +98,7 @@ export function RateProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    loadRate();
-    const interval = setInterval(loadRate, 15 * 60 * 1000);
-    return () => clearInterval(interval);
+    return visiblePoll(loadRate, 15 * 60 * 1000);
   }, [loadRate]);
 
   const observedAt = rateData?.updated_at_iso || null;

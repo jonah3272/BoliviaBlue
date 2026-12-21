@@ -27,7 +27,14 @@ const HISTORY_TIMEOUT_MS = 45000; // long ranges paginate many Supabase pages
 
 // In-memory cache to reduce Supabase calls on free tier (slower). TTL short so data stays fresh.
 const RATE_CACHE_TTL_MS = 90 * 1000;   // 90s - rate updates ~every 15 min, so this is safe
-const HISTORY_CACHE_TTL_MS = 60 * 1000; // 60s - chart range toggles feel instant on repeat
+const HISTORY_CACHE_TTL_MS = 15 * 60 * 1000;
+const pendingReads = new Map();
+function shareRead(key, load) {
+  if (!pendingReads.has(key)) {
+    pendingReads.set(key, Promise.resolve().then(load).finally(() => pendingReads.delete(key)));
+  }
+  return pendingReads.get(key);
+}
 const rateCache = new Map(); // key = currency, value = { data, expiresAt }
 const historyCache = new Map(); // key = `${range}-${currency}`, value = { data, expiresAt }
 
@@ -119,6 +126,9 @@ function stripInterpolatedGapRates(points) {
  * @param {string} currency - Currency code: 'USD', 'BRL', 'EUR', or 'COP' (default: 'USD')
  */
 export async function fetchBlueRate(currency = 'USD') {
+  return shareRead('rate:' + currency, () => loadBlueRate(currency));
+}
+async function loadBlueRate(currency) {
   const now = Date.now();
   const cached = rateCache.get(currency);
   if (cached && cached.expiresAt > now) {
@@ -421,6 +431,9 @@ export async function fetchBlueRate(currency = 'USD') {
  * @param {string} currency - Currency code: 'USD', 'BRL', 'EUR', or 'COP' (default: 'USD')
  */
 export async function fetchBlueHistory(range = '1W', currency = 'USD') {
+  return shareRead('history:' + range + ':' + currency, () => loadBlueHistory(range, currency));
+}
+async function loadBlueHistory(range, currency) {
   const cacheKey = `${range}-${currency}`;
   const nowMs = Date.now();
   const cached = historyCache.get(cacheKey);
@@ -730,7 +743,10 @@ export async function fetchBlueHistory(range = '1W', currency = 'USD') {
     currency,
     points
   };
-  historyCache.set(cacheKey, { data: result, expiresAt: Date.now() + HISTORY_CACHE_TTL_MS });
+  if (points.length) {
+    if (historyCache.size >= 12) historyCache.delete(historyCache.keys().next().value);
+    historyCache.set(cacheKey, { data: result, expiresAt: Date.now() + HISTORY_CACHE_TTL_MS });
+  }
   return result;
   })(), range === '1Y' || range === 'ALL' ? HISTORY_TIMEOUT_MS : 25000);
 }

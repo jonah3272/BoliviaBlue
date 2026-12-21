@@ -1,3 +1,4 @@
+import { visiblePoll } from '../utils/visiblePoll.js';
 import { useCallback, useEffect, useState } from 'react';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { fetchCardRates } from '../utils/api';
@@ -58,9 +59,8 @@ export default function useHomeQuotes(rate, language) {
         busy = false;
       }
     };
-    refresh();
-    const timer = setInterval(refresh, 60000);
-    return () => { disposed = true; clearInterval(timer); };
+    const stop = visiblePoll(refresh, 60000);
+    return () => { disposed = true; stop(); };
   }, []);
 
   const quote = homeQuote({ mode, currency, rate, card, feeId, language });

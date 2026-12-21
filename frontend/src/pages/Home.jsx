@@ -9,6 +9,7 @@ import HomeMarketSummary from '../components/HomeMarketSummary';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
 import Header from '../components/Header';
 import SourceObservationPanel from '../components/SourceObservationPanel';
+import { marketExamples } from '../utils/marketExamples.js';
 import { rateReadingGuide } from '../data/rateReadingGuide';
 import MobileHeroRates from '../components/MobileHeroRates';
 import MobileMoneyActions from '../components/MobileMoneyActions';
@@ -64,6 +65,7 @@ function Home() {
   const language = languageContext?.language || 'es';
   const { rateData: contextRate, error: rateError, isLoading: rateLoading } = useRate();
   const currentRate = contextRate;
+  const examples = rateError ? null : marketExamples(currentRate, language);
   const [isNewsExpanded, setIsNewsExpanded] = useState(false);
   const [isArticlesExpanded, setIsArticlesExpanded] = useState(false);
   const [amount, setAmount] = useState('100');
@@ -192,7 +194,7 @@ function Home() {
           <div className="bb-title">
             <div className="bb-heading">
               <h1 className="text-2xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight tracking-tight">
-                {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'}
+                {language === 'es' ? 'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today'}
               </h1>
               <RateAlertFab inline />
             </div>
@@ -449,6 +451,18 @@ function Home() {
         </div>
 
         <section className="max-w-3xl mx-auto space-y-4 text-gray-700 dark:text-gray-200" data-rate-reading-guide>
+          {examples && <div className="space-y-2" data-market-examples>
+            <h2 className="text-xl font-bold">{examples.title}</h2>
+            <p className="text-sm">{examples.note}</p>
+            <table className="w-full text-sm text-right tabular-nums">
+              <caption className="text-left pb-2"><time dateTime={examples.iso}>{examples.stamp}</time></caption>
+              <thead><tr>{examples.labels.map(label => <th scope="col" key={label} className="p-2 first:text-left">{label}</th>)}</tr></thead>
+              <tbody>{examples.rows.map(row => <tr key={row.amount} className="border-t">
+                <th scope="row" className="p-2 text-left"><Link className="underline text-sky-700 dark:text-sky-300" to={row.href}>{row.amount}</Link></th>
+                <td className="p-2">{row.buy}</td><td className="p-2">{row.sell}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
           <h2 className="text-2xl font-bold">{rateReadingGuide(language).heading}</h2>
           {rateReadingGuide(language).items.map(([question, answer]) => <div key={question}><h3 className="font-semibold">{question}</h3><p className="text-sm">{answer}</p></div>)}
         </section>

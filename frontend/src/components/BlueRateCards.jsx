@@ -1,3 +1,4 @@
+import { visiblePoll } from '../utils/visiblePoll.js';
 import { dollarSeed, checkedUpdate } from '../utils/dollarSeed';
 import React, { useState, useEffect, memo, useCallback, useMemo } from 'react';
 import PageHead from './PageHead';
@@ -282,17 +283,14 @@ function BlueRateCards({ showOfficial = false, setShowOfficial, showTimestampInC
   }, [t]);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      loadData(currency);
-    }, 100);
-    
-    const interval = setInterval(() => {
-      loadData(currency, { silent: true });
-    }, 60000);
-    
+    let first = true;
+    const stop = visiblePoll(() => {
+      const silent = !first;
+      first = false;
+      return loadData(currency, { silent });
+    }, 60000, 100);
     return () => {
-      clearTimeout(timeoutId);
-      clearInterval(interval);
+      stop();
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }

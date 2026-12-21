@@ -18,7 +18,7 @@ import { renderHomeSourceComparison } from '../frontend/src/utils/homeSourceComp
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const HEADINGS = {
   '/cotiza-dolar-paralelo': { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  '/bolivian-blue': { es: '¿Qué es el dólar paralelo en Bolivia?', en: 'What is the blue dollar in Bolivia?' },
+  '/bolivian-blue': { es: 'Cómo leer la cotización de Bolivian Blue', en: 'How to read a Bolivian Blue quote' },
   '/': { es: 'Dólar blue y paralelo en Bolivia hoy', en: 'Bolivia blue dollar rate today' },
   '/dolar-blue-hoy': { es: 'Gráfico del dólar blue en Bolivia y variación diaria', en: 'Bolivia blue dollar chart and daily changes' },
   '/cuanto-esta-dolar-bolivia': { es: '¿Cuánto Está el Dólar en Bolivia?', en: 'How Much is the Dollar in Bolivia?' },
@@ -84,11 +84,11 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
     <table class="w-full text-sm text-right tabular-nums"><caption class="text-left pb-2"><time datetime="${escape(examples.iso)}">${escape(examples.stamp)}</time></caption>
     <thead><tr>${examples.labels.map(label => `<th scope="col" class="p-2 first:text-left">${escape(label)}</th>`).join('')}</tr></thead>
     <tbody>${examples.rows.map(row => `<tr class="border-t"><th scope="row" class="p-2 text-left"><a class="underline text-sky-700" href="${escape(row.href)}">${row.amount}</a></th><td class="p-2">${escape(row.buy)}</td><td class="p-2">${escape(row.sell)}</td></tr>`).join('')}</tbody></table></section>` : '';
-  const readingGuide = `<section class="max-w-3xl mx-auto space-y-4" data-rate-reading-guide><h2 class="text-2xl font-bold">${escape(guide.heading)}</h2>${guide.items.map(([q, a]) => `<div><h3 class="font-semibold">${escape(q)}</h3><p>${escape(a)}</p></div>`).join('')}<p><a href="/prensa#corte-informativo">${es ? 'Corte informativo para prensa' : 'Newsroom snapshot'}</a> · <a href="/fuente-de-datos">${es ? 'Metodología y límites' : 'Methodology and limits'}</a> · <a href="/datos-historicos">${es ? 'Gráfico y descargas históricas' : 'History chart and downloads'}</a></p></section>`;
+  const homeHref = (pathname) => `${pathname}${es ? '' : '?lang=en'}`;
+  const readingGuide = `<section class="max-w-3xl mx-auto space-y-4" data-rate-reading-guide><h2 class="text-2xl font-bold">${escape(guide.heading)}</h2>${guide.items.map(([q, a]) => `<div><h3 class="font-semibold">${escape(q)}</h3><p>${escape(a)}</p></div>`).join('')}<p><a href="${homeHref('/plataformas')}">${es ? 'Plataformas y comisiones' : 'Platforms and fees'}</a> · <a href="${homeHref('/acerca-de')}">${es ? 'Quién publica los datos' : 'Who publishes the rates'}</a> · <a href="${homeHref('/prensa')}#corte-informativo">${es ? 'Corte informativo para prensa' : 'Newsroom snapshot'}</a> · <a href="${homeHref('/fuente-de-datos')}">${es ? 'Metodología y límites' : 'Methodology and limits'}</a> · <a href="${homeHref('/datos-historicos')}">${es ? 'Gráfico y descargas históricas' : 'History chart and downloads'}</a></p></section>`;
   const headingAttributes = path === '/'
     ? 'data-home-heading class="font-bold text-gray-900"'
     : 'class="text-3xl sm:text-5xl font-bold text-gray-900"';
-  const homeHref = (pathname) => `${pathname}${es ? '' : '?lang=en'}`;
   const cashCardLink = `<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es ? '¿Efectivo o tarjeta en Bolivia?' : 'Cash or card in Bolivia?'}</h2><p>${es ? 'Compará el dólar blue, la referencia BCB y el costo de tu tarjeta después de comisiones.' : 'Compare the blue dollar, BCB reference and your card cost after fees.'}</p><a class="text-sky-700 underline" href="${homeHref('/efectivo-o-tarjeta-bolivia')}">${es ? 'Ver el comparador del día' : 'Open the daily comparison'}</a></aside>`;
   const homeCitationLinks = `<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-600"><a href="${homeHref('/fuente-de-datos')}" class="font-medium text-emerald-700">${es ? 'Metodología' : 'Methodology'}</a><a href="${homeHref('/prensa')}" class="font-medium text-emerald-700">${es ? 'Cómo citar' : 'How to cite'}</a><a href="/llms.txt" class="font-medium text-emerald-700">llms.txt</a><a href="${homeHref('/api-docs')}" class="font-medium text-emerald-700">API</a></div>`;
   const homeAnswer = `<section class="rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3 py-3 sm:px-6 sm:py-5 mt-4 max-w-3xl mx-auto text-left" aria-label="${es ? 'Respuesta sobre el dólar blue hoy' : 'Blue dollar answer for today'}" data-ai-citation="rate-answer"><details><summary class="cursor-pointer list-none text-sm text-gray-800"><span class="font-medium">${es ? 'Referencia P2P · Bolivia Blue' : 'P2P reference · Bolivia Blue'}</span> <span class="text-xs text-emerald-700">(${es ? 'metodología' : 'methodology'})</span></summary><p class="mt-2 text-sm leading-relaxed text-gray-800" data-dollar-rate-answer>${escape(model.answer)}</p>${homeCitationLinks}</details></section>`;
@@ -123,6 +123,8 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
       <a href="${homeHref('/comprar-dolares')}">${es ? 'Cómo comprar dólares' : 'How to buy dollars'}</a>
       <a href="${comparisonPaths[model.language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
       <a href="${homeHref('/euro-a-boliviano')}">${es ? 'Euro blue en Bolivia' : 'Euro to bolivianos'}</a>
+      <a href="${homeHref('/que-es-dolar-blue')}">${es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</a>
+      <a href="${homeHref('/comparacion')}">${es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</a>
     </div></div>
   </section>`;
 

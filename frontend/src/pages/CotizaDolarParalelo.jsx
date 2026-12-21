@@ -1,4 +1,6 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
+import OfferComparison from '../components/OfferComparison';
 import DollarGuide from '../components/DollarGuide';
 import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -57,6 +59,7 @@ function CotizaDolarParalelo() {
         <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white text-center">
           {language === 'es' ? 'Cómo cotizar el dólar paralelo en Bolivia' : 'How to compare parallel dollar quotes in Bolivia'}
         </h1>
+        <OfferComparison language={language} />
         <p className="max-w-3xl mx-auto text-gray-700 dark:text-gray-300">{liveSeo.answer}</p>
         <DollarComparison rate={currentRate} language={language} />
         <SourceObservationPanel homepage rate={currentRate} language={language} loading={isLoading} error={error} />
@@ -91,7 +94,7 @@ function CotizaDolarParalelo() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             <Link
-              to="/dolar-paralelo-bolivia-en-vivo"
+              to={localizedHref('/dolar-paralelo-bolivia-en-vivo', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -102,7 +105,7 @@ function CotizaDolarParalelo() {
               </div>
             </Link>
             <Link
-              to="/dolar-blue-hoy"
+              to={localizedHref('/dolar-blue-hoy', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -113,7 +116,7 @@ function CotizaDolarParalelo() {
               </div>
             </Link>
             <Link
-              to="/cuanto-esta-dolar-bolivia"
+              to={localizedHref('/cuanto-esta-dolar-bolivia', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -124,7 +127,7 @@ function CotizaDolarParalelo() {
               </div>
             </Link>
             <Link
-              to="/calculadora"
+              to={localizedHref('/calculadora', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">

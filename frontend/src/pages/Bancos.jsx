@@ -1,3 +1,6 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import { rateGuide } from '../data/rateGuides.js';
+import { RateGuideIntro } from '../components/RateGuideIntro';
 import { useState, useMemo } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -16,6 +19,7 @@ function Bancos() {
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
+  const guide = rateGuide('/bancos', language);
   const [showOfficial, setShowOfficial] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -198,17 +202,13 @@ function Bancos() {
       noRestrictions: filtered.filter(b => b.restrictions === 'none').length,
       withRestrictions: filtered.filter(b => b.restrictions !== 'none').length
     };
-  }, [selectedFilter, searchQuery]);
+  }, [selectedFilter, searchQuery, language]);
 
   const bancosSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": language === 'es' 
-      ? "Límites y Restricciones de Bancos Bolivianos para Compras Internacionales"
-      : "Limits and Restrictions of Bolivian Banks for International Purchases",
-    "description": language === 'es'
-      ? "Guía completa sobre los límites mensuales y restricciones de los principales bancos bolivianos para compras internacionales con tarjeta de crédito o débito."
-      : "Complete guide on monthly limits and restrictions of major Bolivian banks for international purchases with credit or debit cards.",
+    "headline": guide.heading,
+    "description": guide.description,
     "author": {
       "@type": "Organization",
       "name": "Bolivia Blue"
@@ -220,15 +220,8 @@ function Bancos() {
   return (
     <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
       <PageMeta
-        title={language === 'es'
-          ? 'Límites y Restricciones de Bancos Bolivianos | Bolivia Blue'
-          : 'Bolivian Bank Limits and Restrictions | Bolivia Blue'}
-        description={language === 'es'
-          ? 'Guía completa sobre límites mensuales y restricciones de bancos bolivianos para compras internacionales. Compara restricciones del Banco Unión, Bisa, Nacional, y más.'
-          : 'Complete guide on monthly limits and restrictions of Bolivian banks for international purchases. Compare restrictions from Banco Unión, Bisa, Nacional, and more.'}
-        keywords={language === 'es'
-          ? "límites bancos bolivia, restricciones bancos bolivia, banco unión límites, banco bisa restricciones, compras internacionales bolivia, límite mensual dólares bolivia, banco nacional bolivia, banco económico bolivia, restricciones tarjeta bolivia"
-          : "bolivian bank limits, bank restrictions bolivia, banco union limits, banco bisa restrictions, international purchases bolivia, monthly dollar limit bolivia, banco nacional bolivia, banco economico bolivia, card restrictions bolivia"}
+        title={guide.title}
+        description={guide.description}
         canonical="/bancos"
         structuredData={bancosSchema}
       />
@@ -250,23 +243,10 @@ function Bancos() {
         />
 
         <article className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 sm:p-8 lg:p-12">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            {language === 'es' 
-              ? 'Límites y Restricciones de Bancos Bolivianos'
-              : 'Limits and Restrictions of Bolivian Banks'}
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300 mb-2">
-            {language === 'es'
-              ? 'La mayoría de bancos en Bolivia tienen un límite base de $100 USD mensuales para compras internacionales. Sin embargo, cada banco aplica sus propias restricciones sobre dónde y cómo puedes usar ese límite.'
-              : 'Most banks in Bolivia have a base limit of $100 USD per month for international purchases. However, each bank applies its own restrictions on where and how you can use that limit.'}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            {language === 'es'
-              ? 'Última actualización: 11 de enero de 2025'
-              : 'Last updated: January 11, 2025'}
-          </p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">{guide.heading}</h1>
+        <RateGuideIntro guide={guide} />
 
-          {/* Quick Stats */}
+        {/* Quick Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
               <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
@@ -506,7 +486,7 @@ function Bancos() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Link
-                to="/comprar-dolares"
+                to={localizedHref('/comprar-dolares', language)}
                 className="group p-5 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md transition-all"
               >
                 <div className="flex items-start gap-3">
@@ -529,7 +509,7 @@ function Bancos() {
                 </div>
               </Link>
               <Link
-                to="/calculadora"
+                to={localizedHref('/calculadora', language)}
                 className="group p-5 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md transition-all"
               >
                 <div className="flex items-start gap-3">
@@ -552,7 +532,7 @@ function Bancos() {
                 </div>
               </Link>
               <Link
-                to="/bolivian-blue"
+                to={localizedHref('/bolivian-blue', language)}
                 className="group p-5 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md transition-all"
               >
                 <div className="flex items-start gap-3">
@@ -575,7 +555,7 @@ function Bancos() {
                 </div>
               </Link>
               <Link
-                to="/preguntas-frecuentes"
+                to={localizedHref('/preguntas-frecuentes', language)}
                 className="group p-5 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md transition-all"
               >
                 <div className="flex items-start gap-3">

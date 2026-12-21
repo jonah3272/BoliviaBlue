@@ -12,7 +12,7 @@ export const DOLLAR_SEARCH_PAGES = {
 };
 const TITLES = {
   cotiza: { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  'bolivian-blue': { es: 'Dólar paralelo en Bolivia explicado', en: 'Bolivian blue dollar explained' },
+  'bolivian-blue': { es: 'Bolivian Blue | Cómo leer compra y venta', en: 'Bolivian Blue | Reading buy and sell rates' },
   home: { es: 'Dólar Blue Bolivia', en: 'Bolivia Blue Dollar' },
   'dolar-blue-hoy': { es: 'Dólar Blue Hoy Bolivia', en: 'Blue Dollar Today Bolivia' },
   cuanto: { es: '¿Cuánto está el dólar en Bolivia?', en: 'How Much Is the Dollar in Bolivia?' },
@@ -78,7 +78,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     timeZone: 'America/La_Paz', year: '2-digit', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit',
   }).format(new Date(observedAt)) : null;
   const baseTitle = (TITLES[page] || TITLES.home)[lang];
-  const analyticsTitle = `${baseTitle} | Bolivia Blue`;
+  const analyticsTitle = page === 'bolivian-blue' ? baseTitle : `${baseTitle} | Bolivia Blue`;
   // Search engines may cache a snippet much longer than the quote remains valid.
   // Keep transient prices in the timestamped page answer, not its title.
   const title = page === 'home'
@@ -99,7 +99,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   const description = page === 'dolar-blue-hoy'
     ? (es ? 'Seguí la evolución del dólar blue en Bolivia. Revisá el gráfico, la hora de cada lectura P2P y los datos históricos de compra y venta.' : 'Track Bolivia’s blue dollar on the chart. Check observation times and compare historical P2P buy and sell rates.')
     : page === 'cotiza'
-    ? (es ? 'Aprendé a comparar ofertas de USDT en bolivianos. Calculá cuánto pagás o recibís después de comisiones con un ejemplo paso a paso.' : 'Compare USDT offers in bolivianos with a worked example. Calculate how much you pay or receive after fees.')
+    ? (es ? 'Compará dos ofertas de dólar paralelo en Bolivia. Ingresá el precio por USDT y las comisiones para ver cuánto pagás o recibís en bolivianos.' : 'Compare two USDT offers in Bolivia. Enter prices and fees to see which offer costs less when buying or pays more bolivianos when selling.')
     : page === 'bolivian-blue'
     ? (es ? 'Qué significa dólar paralelo en Bolivia, por qué difiere del tipo de cambio del BCB y cómo comparar ofertas con comisiones.' : 'Learn how Bolivia’s blue dollar differs from the official rate and compare two exchange offers after fees with a worked example.')
     : page === 'home'

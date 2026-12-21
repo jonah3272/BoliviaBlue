@@ -961,7 +961,8 @@ export default async function middleware(request) {
   }
 
   try {
-    const homeSummaryPromise = path === '/' ? loadHomeSummary(url.origin) : Promise.resolve(null);
+    const showDailySummary = path === '/' || path === '/dolar-blue-hoy';
+    const homeSummaryPromise = showDailySummary ? loadHomeSummary(url.origin) : Promise.resolve(null);
     const assetPath = path === '/' ? '/index.html' : `${path}/index.html`;
     const htmlUrl = new URL(assetPath, url.origin);
     const htmlRes = await fetch(htmlUrl, {
@@ -1015,7 +1016,7 @@ export default async function middleware(request) {
       };
     }
 
-    if (path === '/') {
+    if (showDailySummary) {
       let summary = await homeSummaryPromise;
       if (!summary) {
         try {

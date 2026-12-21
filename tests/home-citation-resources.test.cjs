@@ -9,6 +9,6 @@ test('homepage media resources explain reader tasks in both languages without a 
   assert.doesNotMatch(section, /Every linked mention|Cada mención con enlace|#1/);
 });
 test('homepage media resources retain existing destinations and add localized methodology access', () => {
-  for (const target of ['/widget', '/prensa', '/datos-historicos', '/fuente-de-datos']) assert.ok(section.includes(`to="${target}"`));
+  for (const target of ['/widget', '/prensa', '/datos-historicos', '/fuente-de-datos']) assert.ok(section.includes(`to={localizedHref('${target}', language)}`));
   assert.match(section, /'Método y fuentes' : 'Method and sources'/);
 });

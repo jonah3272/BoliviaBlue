@@ -26,8 +26,9 @@ it('omits absent invalid future and unsafe report projections',()=>{
  for(const r of [null,{...report,median:NaN},{...report,date:'2026-10-22'},{...report,path:'javascript:alert(1)'},{...report,revision:1e20},{...report,generated_at:'2099-01-01'}]) {
   assert.equal(homeMarketSummary(r,'es',now),null);
   assert.doesNotMatch(renderDollarRateHtml(template,'/',null,'es',now,r),/data-home-market-summary|home-market-summary-data/);
+  assert.doesNotMatch(renderDollarRateHtml(template,'/dolar-blue-hoy',null,'es',now,r),/data-home-market-summary|home-market-summary-data/);
  }
- assert.doesNotMatch(renderDollarRateHtml(template,'/dolar-blue-hoy',null,'es',now,report),/data-home-market-summary/);
+ assert.doesNotMatch(renderDollarRateHtml(template,'/cotiza-dolar-paralelo',null,'es',now,report),/data-home-market-summary/);
 });
 it('does not invent a comparison when previous-day evidence is missing or invalid',()=>{
  for(const comparison of [null,{...report.comparison,date:'2026-10-19'},{...report.comparison,change:NaN}]) {

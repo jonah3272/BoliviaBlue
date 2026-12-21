@@ -84,7 +84,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   const title = page === 'home'
     ? (es ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate')
     : page === 'dolar-blue-hoy'
-      ? (es ? 'Dólar blue hoy en Bolivia | Gráfico y evolución' : 'Bolivia blue dollar today | Chart and price movements')
+      ? (es ? 'Gráfico del dólar blue en Bolivia | Evolución diaria' : 'Bolivia blue dollar chart | Daily changes and history')
       : analyticsTitle;
   const observation = !hasRates
     ? (es ? 'Lectura P2P no disponible.' : 'P2P reading unavailable.')

@@ -351,24 +351,24 @@ const ROUTES = {
     getJsonLd: () => buildStaticJsonLd('/', 'Inicio', 'Dólar Blue Bolivia Hoy', 'Dólar blue Bolivia hoy: compra y venta de referencia P2P (USDT), actualizadas cada 15 min.', [])
   },
   '/dolar-blue-hoy': {
-    title: 'Dólar Blue Hoy Bolivia | Precio Actualizado Ahora',
-    description: 'Dólar blue hoy en Bolivia: precio de compra y venta actualizado cada 15 min. Cotización del mercado paralelo, gratis y sin registro.',
+    title: 'Gráfico del dólar blue en Bolivia | Evolución diaria',
+    description: 'Consultá el gráfico del dólar blue, la evolución de compra y venta y el historial de cotizaciones P2P en Bolivia.',
     canonical: BASE_URL + '/dolar-blue-hoy',
     shell: `
 <main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="dolar-blue-hoy">
   <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Dólar blue hoy en Bolivia: gráfico y evolución</h1>
+    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Gráfico del dólar blue en Bolivia y variación diaria</h1>
     <p class="text-base text-gray-600">Cotización del dólar blue hoy: compra <span data-live-buy>—</span> · venta <span data-live-sell>—</span> Bs por USD. Referencia P2P (USDT).</p>
     <p class="text-sm text-gray-700 max-w-2xl mx-auto">Lectura: <time data-live-when datetime="">—</time> (hora de Bolivia). Metodología: <a href="/fuente-de-datos">fuente de datos</a>.</p>
     <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Enlaces relacionados">
-      <a href="/" class="text-blue-600 font-medium">Inicio</a>
+      <a href="/" class="text-blue-600 font-medium">Dólar blue hoy en Bolivia</a>
       <a href="/euro-a-boliviano" class="text-blue-600 font-medium">Euro blue</a>
       <a href="/calculadora" class="text-blue-600 font-medium">Calculadora</a>
       <a href="/datos-historicos" class="text-blue-600 font-medium">Datos históricos</a>
     </nav>
   </div>
 </main>`.replace(/\n/g, '').trim(),
-    getJsonLd: () => buildStaticJsonLd('/dolar-blue-hoy', 'Dólar Blue Hoy', 'Dólar blue hoy en Bolivia: gráfico y evolución', 'Esta es la cotización del dólar blue hoy en Bolivia, actualizada cada 15 minutos.', [])
+    getJsonLd: () => buildStaticJsonLd('/dolar-blue-hoy', 'Dólar Blue Hoy', 'Gráfico del dólar blue en Bolivia y variación diaria', 'Evolución de la referencia P2P en Bolivia y datos históricos.', [])
   },
   '/dolar-paralelo-bolivia-en-vivo': {
     title: 'Dólar Paralelo Bolivia EN VIVO | Cotización Ahora',

@@ -1,3 +1,4 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useState, useEffect, useRef } from 'react';
@@ -7,6 +8,7 @@ import NavIcon from './NavIcon';
 function Navigation() {
   const location = useLocation();
   const languageContext = useLanguage();
+  const language = languageContext?.language || 'es';
   const t = languageContext?.t || ((key) => key || '');
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreMenuRef = useRef(null);
@@ -30,7 +32,7 @@ function Navigation() {
             return (
               <Link
                 key={`${item.path}-${item.key}`}
-                to={item.path}
+                to={localizedHref(item.path, language)}
                 className={`flex items-center gap-2 px-2 min-[850px]:px-4 lg:px-6 py-3 text-sm font-medium whitespace-nowrap transition-smooth hover-lift-sm ${
                   isActive
                     ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
@@ -79,7 +81,7 @@ function Navigation() {
                   return (
                     <Link
                       key={`${item.path}-${item.key}`}
-                      to={item.path}
+                      to={localizedHref(item.path, language)}
                       onClick={() => setIsMoreOpen(false)}
                       className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
                         isActive

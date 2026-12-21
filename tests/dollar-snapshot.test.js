@@ -88,8 +88,8 @@ for (const route of durable.routes) for (const lang of ['es','en']) {
             assert.doesNotMatch(doc.title,/en vivo/i);
             assert.equal(response.headers.get('cache-control'),'no-store');
           } else if (route==='/' && lang==='es') {
-            assert.match(doc.title,/Cotización en Vivo/);
-            assert.match(doc.querySelector('meta[name=description]').content,/oficial BCB, histórico y calculadora/);
+            assert.match(doc.title,/^Dólar blue hoy en Bolivia \| Compra, venta y dólar oficial$/);
+            assert.match(doc.querySelector('meta[name=description]').content,/100 dólares.*compará con el BCB y descontá tu comisión/);
           }
           doc.defaultView.close();
         }

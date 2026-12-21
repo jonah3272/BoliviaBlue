@@ -1,3 +1,4 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
@@ -95,7 +96,7 @@ function MobileMenu() {
               return (
                 <Link
                   key={`${item.path}-${item.key}`}
-                  to={item.path}
+                  to={localizedHref(item.path, language)}
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 mx-2 rounded-lg transition-colors ${
                     isActive

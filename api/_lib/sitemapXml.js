@@ -12,10 +12,10 @@ const BASE = 'https://www.boliviablue.com';
 // The methodology gained a reproducible source-composition example on 2026-10-10.
 const PAGES = [
   ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
-  { path: '/', lastmod: '2026-12-14', changefreq: 'hourly', priority: '1.0' },
+  { path: '/', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
   { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
   { path: '/efectivo-o-tarjeta-bolivia', lastmod: '2026-10-22', changefreq: 'daily', priority: '0.9' },
-  { path: '/dolar-blue-hoy', lastmod: '2026-12-12', changefreq: 'hourly', priority: '1.0' },
+  { path: '/dolar-blue-hoy', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
   { path: '/bolivian-blue', changefreq: 'hourly', priority: '0.95' },
   { path: '/calculadora', changefreq: 'daily', priority: '0.9' },
   { path: '/cuanto-esta-dolar-bolivia', changefreq: 'hourly', priority: '0.85' },

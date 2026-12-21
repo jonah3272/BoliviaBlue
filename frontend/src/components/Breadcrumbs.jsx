@@ -1,7 +1,9 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
 function Breadcrumbs({ items }) {
+  const { language } = useLanguage();
   // BreadcrumbList JSON-LD is emitted only via PageMeta (single source of truth). This component renders the visual nav only.
 
   return (
@@ -24,7 +26,7 @@ function Breadcrumbs({ items }) {
                   </span>
                 ) : (
                   <Link
-                    to={itemUrl}
+                    to={localizedHref(itemUrl, language)}
                     className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                   >
                     {itemName}

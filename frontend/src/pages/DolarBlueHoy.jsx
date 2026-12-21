@@ -1,3 +1,5 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import HomeMarketSummary from '../components/HomeMarketSummary';
 import DollarGuide from '../components/DollarGuide';
 import { normalizeDollarRatePayload } from '../utils/dollarRateSearchCopy.js';
 import { useState } from 'react';
@@ -104,7 +106,7 @@ function DolarBlueHoy() {
             {language === 'es' ? 'Hoy es' : 'Today is'} {today}
           </div>
           <h1 className="text-xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2 leading-tight">
-            {language === 'es' ? 'Dólar blue hoy en Bolivia: gráfico y evolución' : 'Bolivia blue dollar today: chart and price movements'}
+            {language === 'es' ? 'Gráfico del dólar blue en Bolivia y variación diaria' : 'Bolivia blue dollar chart and daily changes'}
           </h1>
           <p className="text-gray-700 dark:text-gray-300">
             {language === 'es' ? 'Compra' : 'Buy'} {liveSeo.buyStr || '—'} · {language === 'es' ? 'Venta' : 'Sell'} {liveSeo.sellStr || '—'} Bs/USDT
@@ -149,13 +151,15 @@ function DolarBlueHoy() {
           />
         </section>
 
+        <HomeMarketSummary language={language} />
+
         {/* Chart */}
         <section>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
             {language === 'es' ? (
-              <>Evolución reciente del dólar blue. Para el histórico completo: <Link to="/datos-historicos" className="text-blue-600 dark:text-blue-400 hover:underline">Datos históricos</Link>.</>
+              <>Evolución reciente del dólar blue. Para el histórico completo: <Link to={localizedHref('/datos-historicos', language)} className="text-blue-600 dark:text-blue-400 hover:underline">Datos históricos</Link>.</>
             ) : (
-              <>Recent blue dollar evolution. For full history: <Link to="/datos-historicos" className="text-blue-600 dark:text-blue-400 hover:underline">Historical data</Link>.</>
+              <>Track changes in the blue dollar rate. For earlier quotes, see <Link to={localizedHref('/datos-historicos', language)} className="text-blue-600 dark:text-blue-400 hover:underline">Historical data</Link>.</>
             )}
           </p>
           <Suspense fallback={
@@ -182,18 +186,18 @@ function DolarBlueHoy() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             <Link
-              to="/dolar-paralelo-bolivia-en-vivo"
+              to={localizedHref('/', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
-                {language === 'es' ? 'Dólar paralelo EN VIVO' : 'Parallel dollar LIVE'}
+                {language === 'es' ? 'Dólar blue hoy en Bolivia' : 'Bolivia blue exchange rate today'}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
-                {language === 'es' ? 'Cotización en tiempo real' : 'Real-time quote'}
+                {language === 'es' ? 'Compra, venta y dólar oficial' : 'Buy, sell and official rates'}
               </div>
             </Link>
             <Link
-              to="/cuanto-esta-dolar-bolivia"
+              to={localizedHref('/cuanto-esta-dolar-bolivia', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -204,7 +208,7 @@ function DolarBlueHoy() {
               </div>
             </Link>
             <Link
-              to="/datos-historicos"
+              to={localizedHref('/datos-historicos', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -215,7 +219,7 @@ function DolarBlueHoy() {
               </div>
             </Link>
             <Link
-              to="/calculadora"
+              to={localizedHref('/calculadora', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">

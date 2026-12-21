@@ -1,3 +1,4 @@
+import { localizedHref } from '../utils/pageLocale.js';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -55,7 +56,7 @@ export default function MobileBottomNav() {
           return (
             <Link
               key={tab.path}
-              to={tab.path}
+              to={localizedHref(tab.path, language)}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold touch-manipulation min-h-[44px] ${
                 active
                   ? 'text-sky-600 dark:text-sky-400'

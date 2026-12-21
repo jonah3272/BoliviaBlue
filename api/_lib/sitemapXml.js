@@ -13,7 +13,9 @@ const BASE = 'https://www.boliviablue.com';
 
 // Set lastmod only for a verified significant edit; ordinary deploys must not bump it.
 // The methodology gained a reproducible source-composition example on 2026-10-10.
+const study = { es: '/estudios/dolar-paralelo-bolivia-diciembre-2026.html', en: '/research/bolivia-blue-dollar-december-2026.html' };
 const PAGES = [
+  ...Object.values(study).map(path => ({ path, lastmod: '2026-12-21', changefreq: 'yearly', priority: '0.7' })),
   ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
   { path: '/', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
   { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
@@ -46,7 +48,7 @@ const PAGES = [
   { path: '/fuente-de-datos', lastmod: '2026-10-10', changefreq: 'monthly', priority: '0.75' },
   { path: '/api-docs', changefreq: 'monthly', priority: '0.75' },
   { path: '/widget', changefreq: 'monthly', priority: '0.9' },
-  { path: '/prensa', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
+  { path: '/prensa', lastmod: '2026-12-21', changefreq: 'monthly', priority: '0.9' },
   { path: '/guia-dinero-bolivia', changefreq: 'weekly', priority: '0.9' },
   { path: '/bolivia-money-guide', changefreq: 'weekly', priority: '0.9' },
   { path: '/publicitar', changefreq: 'monthly', priority: '0.85' },
@@ -67,8 +69,9 @@ const BLOG = [
 function urlEntry(locPath, lastmod, changefreq, priority) {
   const basePath = locPath.split('?')[0];
   const isGuide = ['/guia-dinero-bolivia', '/bolivia-money-guide'].includes(basePath);
-  const esPath = isGuide ? '/guia-dinero-bolivia' : basePath;
-  const enPath = isGuide ? '/bolivia-money-guide' : `${basePath}?lang=en`;
+  const isStudy = Object.values(study).includes(basePath);
+  const esPath = isStudy ? study.es : isGuide ? '/guia-dinero-bolivia' : basePath;
+  const enPath = isStudy ? study.en : isGuide ? '/bolivia-money-guide' : `${basePath}?lang=en`;
   // Blog translations use different slugs; do not invent query-string translations.
   const alternates = Object.values(comparisonPaths).includes(basePath)
     ? Object.entries({ ...comparisonPaths, 'x-default': comparisonPaths.es }).map(([lang, url]) =>

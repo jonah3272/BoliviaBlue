@@ -464,7 +464,7 @@ export function withLangQuery(url, lang = 'en') {
   }
 }
 
-export function applyEnglishAnnotations(html, path, pair) {
+export function applyEnglishAnnotations(html, path, pair, deferDollar = false) {
   // Dedicated translated guide URLs own their language; query strings cannot change it.
   if (path === '/guia-dinero-bolivia' || path === '/bolivia-money-guide') return html;
   const canonMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
@@ -528,7 +528,7 @@ export function applyEnglishAnnotations(html, path, pair) {
   out = out.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '');
   const schema = { '@context': 'https://schema.org', '@type': 'WebPage', name: enMeta.title, description: enMeta.description, url: enCanon, inLanguage: 'en-US', isPartOf: { '@type': 'WebSite', name: 'Bolivia Blue', url: 'https://www.boliviablue.com' } };
   out = out.replace('</head>', () => `<script type="application/ld+json" data-rh="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script></head>`);
-  return DOLLAR_SEARCH_PAGES[path] ? renderDollarRateHtml(out, path, pair, 'en') : out;
+  return !deferDollar && DOLLAR_SEARCH_PAGES[path] ? renderDollarRateHtml(out, path, pair, 'en') : out;
 }
 
 /** Keep each date-paginated archive self-canonical in both language versions. */
@@ -633,6 +633,33 @@ export async function loadHomeSummary(origin, timeoutMs = 500) {
   finally { clearTimeout(timer); }
 }
 
+// Cache only public JSON, never request headers or personalized HTML.
+// Completed values only: Edge requests cannot share pending I/O across contexts.
+let latestSummary, latestRate;
+const productionOrigin = 'https://www.boliviablue.com';
+async function summaryFor(origin) {
+  const day = Math.floor((Date.now() - 4 * 3600000) / 86400000);
+  if (origin === productionOrigin && latestSummary?.day === day && latestSummary.until > Date.now()) return latestSummary.value;
+  const value = await loadHomeSummary(origin);
+  if (origin === productionOrigin && value) latestSummary = { day, value, until: Date.now() + 240000 };
+  return value;
+}
+async function publicRate(origin, timeout = RATE_TIMEOUT_MS) {
+  if (origin === productionOrigin && latestRate?.until > Date.now()) return latestRate.value;
+  const response = await fetch(new URL('/api/blue-rate', origin), {
+    headers: { [SKIP_HEADER]: '1', Accept: 'application/json' }, signal: withTimeout(timeout),
+  });
+  if (!response.ok) return null;
+  const value = await response.json();
+  const observed = Date.parse(value?.updated_at_iso);
+  const now = Date.now();
+  if (origin === productionOrigin && !value?.is_stale && observed <= now && observed > now - 1200000
+      && Number(value.buy_bob_per_usd) > 0 && Number(value.sell_bob_per_usd) > 0) {
+    latestRate = { value, until: Math.min(now + 30000, observed + 1200000) };
+  }
+  return value;
+}
+
 export default async function middleware(request) {
   if (request.headers.get(SKIP_HEADER) === '1') {
     return;
@@ -652,10 +679,7 @@ export default async function middleware(request) {
   if (lang) {
     let raw = null;
     try {
-      const response = await fetch(new URL('/api/blue-rate', url.origin), {
-        headers: { Accept: 'application/json' }, signal: withTimeout(RATE_TIMEOUT_MS),
-      });
-      if (response.ok) raw = await response.json();
+      raw = await publicRate(url.origin);
     } catch { /* Leave missing readings unavailable during an upstream outage. */ }
     const model = bolivianoRates(raw);
     const values = Object.values(model.rates);
@@ -687,10 +711,7 @@ export default async function middleware(request) {
       if (!shellHtml.includes('<div id="root">')) throw new Error('Currency app shell unavailable');
       let rate = null;
       try {
-        const response = await fetch(new URL('/api/blue-rate', url.origin), {
-          headers: { [SKIP_HEADER]: '1', Accept: 'application/json' }, signal: withTimeout(RATE_TIMEOUT_MS),
-        });
-        if (response.ok) rate = await response.json();
+        rate = await publicRate(url.origin);
       } catch { /* Render unavailable rather than retaining a build-time quote. */ }
       const now = Date.now();
       const model = neighbor ? neighborQuote(neighbor, rate, 'es', now) : euroRateModel(rate, now);
@@ -782,11 +803,7 @@ export default async function middleware(request) {
       if (!shell.ok) throw new Error('BRL shell unavailable');
       let rate = null;
       try {
-        const response = await fetch(new URL('/api/blue-rate', url.origin), {
-          headers: { [SKIP_HEADER]: '1', Accept: 'application/json' },
-          signal: withTimeout(RATE_TIMEOUT_MS),
-        });
-        if (response.ok) rate = await response.json();
+        rate = await publicRate(url.origin);
       } catch { /* Re-render as unavailable rather than retaining a build-time quote. */ }
       const headers = new Headers(shell.headers);
       headers.set('content-type', 'text/html; charset=utf-8');
@@ -894,6 +911,11 @@ export default async function middleware(request) {
       if (request.method !== 'HEAD') {
         for (const endpoint of ['/api/blue-rate', '/api/historical-data?feature=dollar-snapshot']) {
           try {
+            if (endpoint === '/api/blue-rate') {
+              quote = durable.bestSnapshot([quote, await publicRate(url.origin, 1800)]);
+              if (durable.hasBoard(quote) && !quote.is_stale) break;
+              continue;
+            }
             const res = await fetch(new URL(endpoint, url.origin), {
               headers: { [SKIP_HEADER]: '1', Accept: 'application/json' },
               signal: withTimeout(1800),
@@ -962,8 +984,9 @@ export default async function middleware(request) {
 
   try {
     const showDailySummary = path === '/' || path === '/dolar-blue-hoy';
-    const homeSummaryPromise = showDailySummary ? loadHomeSummary(url.origin) : Promise.resolve(null);
+    const homeSummaryPromise = showDailySummary ? summaryFor(url.origin) : Promise.resolve(null);
     const assetPath = path === '/' ? '/index.html' : `${path}/index.html`;
+    const ratePromise = publicRate(url.origin).catch(() => null);
     const htmlUrl = new URL(assetPath, url.origin);
     const htmlRes = await fetch(htmlUrl, {
       headers: { [SKIP_HEADER]: '1', Accept: 'text/html' },
@@ -973,11 +996,8 @@ export default async function middleware(request) {
 
     let rates = null;
     try {
-      const rateRes = await fetch(new URL('/api/blue-rate', url.origin), {
-        headers: { [SKIP_HEADER]: '1', Accept: 'application/json' },
-        signal: withTimeout(RATE_TIMEOUT_MS),
-      });
-      if (rateRes.ok) rates = normalizeRates(await rateRes.json(), path);
+      const payload = await ratePromise;
+      if (payload) rates = normalizeRates(payload, path);
     } catch { /* keep the existing snapshot on rate-service failure */ }
     const html = await htmlRes.text();
     let recovery;
@@ -1005,14 +1025,17 @@ export default async function middleware(request) {
       }
     }
     const lang = url.searchParams.get('lang');
-    let applied = applyLiveSeo(html, path, rates);
+    // The final pass already has the language and daily report. Avoid building
+    // and throwing away one Spanish and (for English) one English document.
+    let applied = showDailySummary ? { html, live: Boolean(rates?.buy && rates?.sell), rates }
+      : applyLiveSeo(html, path, rates);
     if (!applied && lang !== 'en') return;
     applied ||= { html, live: false, rates: null };
 
     if (lang === 'en') {
       applied = {
         ...applied,
-        html: applyEnglishAnnotations(applied.html, path, applied.rates),
+        html: applyEnglishAnnotations(applied.html, path, applied.rates, showDailySummary),
       };
     }
 

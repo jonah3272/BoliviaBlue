@@ -12,7 +12,7 @@ export const DOLLAR_SEARCH_PAGES = {
 };
 const TITLES = {
   cotiza: { es: 'Cómo cotizar el dólar paralelo en Bolivia', en: 'How to compare parallel dollar quotes in Bolivia' },
-  'bolivian-blue': { es: 'Bolivian Blue Bolivia – Dólar Paralelo', en: 'Bolivian Blue Bolivia – Parallel Dollar' },
+  'bolivian-blue': { es: 'Dólar paralelo en Bolivia explicado', en: 'Bolivian blue dollar explained' },
   home: { es: 'Dólar Blue Bolivia', en: 'Bolivia Blue Dollar' },
   'dolar-blue-hoy': { es: 'Dólar Blue Hoy Bolivia', en: 'Blue Dollar Today Bolivia' },
   cuanto: { es: '¿Cuánto está el dólar en Bolivia?', en: 'How Much Is the Dollar in Bolivia?' },
@@ -100,8 +100,10 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     ? (es ? 'Seguí la evolución del dólar blue en Bolivia. Revisá el gráfico, la hora de cada lectura P2P y los datos históricos de compra y venta.' : 'Track Bolivia’s blue dollar on the chart. Check observation times and compare historical P2P buy and sell rates.')
     : page === 'cotiza'
     ? (es ? 'Aprendé a comparar ofertas de USDT en bolivianos. Calculá cuánto pagás o recibís después de comisiones con un ejemplo paso a paso.' : 'Compare USDT offers in bolivianos with a worked example. Calculate how much you pay or receive after fees.')
+    : page === 'bolivian-blue'
+    ? (es ? 'Qué significa dólar paralelo en Bolivia, por qué difiere del tipo de cambio del BCB y cómo comparar ofertas con comisiones.' : 'Learn how Bolivia’s blue dollar differs from the official rate and compare two exchange offers after fees with a worked example.')
     : page === 'home'
-    ? (es ? '¿Cuántos bolivianos recibís por 100 dólares? Consultá compra y venta del dólar paralelo (USDT/BOB), compará con el BCB y descontá tu comisión.' : 'Bolivia blue dollar: buy, sell and historical rates. Compare cash and card costs after fees. P2P USDT/BOB reference with observation times.')
+    ? (es ? '¿Cuántos bolivianos recibís por 100 dólares? Consultá compra y venta del dólar paralelo (USDT/BOB), compará con el BCB y descontá tu comisión.' : 'See Bolivia’s blue dollar rate today, compare it with the official rate and estimate $100 in bolivianos. Timestamped USDT/BOB P2P quotes before fees.')
     : (es ? 'Referencia P2P USDT/BOB del dólar blue en Bolivia: consultá compra, venta, hora de lectura y metodología. No es cotización de efectivo.' : 'Bolivia blue dollar P2P USDT/BOB reference: see buy and sell rates, observation time, and methodology. Not a cash quote.');
   let answer = `${quoteDescription} ${es
     ? 'USDT se usa como referencia del USD. Se intentan actualizaciones periódicas y puede haber demoras. Consultá la metodología y el historial; la composición de fuentes de esta lectura no está confirmada aquí.'

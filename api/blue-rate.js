@@ -142,7 +142,8 @@ function toPayload(data, extras = {}) {
  * from Binance P2P first so traffic heals GHA cron drift without a secret.
  */
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -156,7 +157,9 @@ module.exports = async function handler(req, res) {
       if (!row) {
         return res.status(503).json({ error: 'No card rate data available yet' });
       }
-      return res.status(200).json(toCardPayload(row));
+      const card = toCardPayload(row);
+      if (!card.is_stale) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
+      return res.status(200).json(card);
     }
 
     let { data, error } = await supabase
@@ -214,7 +217,12 @@ module.exports = async function handler(req, res) {
     // Blue can be fresh while Wise/card still sits on this morning's snapshot.
     await attachFreshCardRate(supabase);
 
-    return res.status(200).json(toPayload(data));
+    const payload = toPayload(data);
+    const seconds = Math.min(60, Math.floor((Date.parse(data.t) + STALE_MS - Date.now()) / 1000));
+    if (!payload.is_stale && seconds > 0 && Number(payload.buy_bob_per_usd) > 0 && Number(payload.sell_bob_per_usd) > 0) {
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
+    }
+    return res.status(200).json(payload);
   } catch (err) {
     return res.status(500).json({ error: 'Internal server error', message: err.message });
   }

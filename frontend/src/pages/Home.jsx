@@ -1,3 +1,4 @@
+import QuoteCheck from '../components/QuoteCheck.jsx';
 import RateAlertFab from '../components/RateAlertFab';
 import ReportLinks from '../components/ReportLinks';
 import { amountValue, estimatePurchase, homeExchange } from '../utils/homeExchange.js';
@@ -274,6 +275,7 @@ function Home() {
               <a className="bb-primary" href={action.href}>{action.label}<span aria-hidden>→</span></a>
             </div>
           </div>
+          {dollar && quickResult && <QuoteCheck key={String(fromBob)} es={es} amount={normalizedAmount} buying={fromBob} reference={quote[side]} />}
           <HomeMarketSummary language={language} />
           <div className="bb-tools">
             <AiCitationBlock

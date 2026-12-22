@@ -1068,8 +1068,6 @@ async function main() {
     ['/equipo', 'Equipo Bolivia Blue', 'Quién publica Bolivia Blue.'],
     ['/bancos', 'Dólar en bancos de Bolivia', 'Tipo de cambio oficial y bancos en Bolivia.'],
     ['/widget', 'Widget del dólar blue', 'Embebí la cotización de Bolivia Blue en tu sitio.'],
-    ['/binance-p2p-bolivia', 'Binance P2P Bolivia', 'Cómo usar Binance P2P para el paralelo en Bolivia.'],
-    ['/usdt-bolivia', 'USDT en Bolivia', 'USDT como referencia del dólar paralelo en Bolivia.'],
     ['/unsubscribe', 'Darse de baja', 'Cancelar suscripción de alertas de Bolivia Blue.'],
     ['/chat', 'Comunidad Bolivia Blue', 'Comentarios y comunidad sobre el dólar blue.'],
   ];

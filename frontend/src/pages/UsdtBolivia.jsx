@@ -1,3 +1,6 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import { rateGuide } from '../data/rateGuides.js';
+import { RateGuideIntro } from '../components/RateGuideIntro';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -21,6 +24,7 @@ function UsdtBolivia() {
   const t = languageContext?.t || ((key) => key || '');
 
   const language = languageContext?.language || 'es';
+  const guide = rateGuide('/usdt-bolivia', language);
   const [showOfficial, setShowOfficial] = useState(false);
   const [currentRate, setCurrentRate] = useState(null);
   const [isRateLoading, setIsRateLoading] = useState(true);
@@ -50,107 +54,25 @@ function UsdtBolivia() {
   const tenStr = Number.isFinite(buy) ? (Number(buy) * 10).toFixed(2) : null;
   const hundredStr = Number.isFinite(buy) ? (Number(buy) * 100).toFixed(2) : null;
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": language === 'es' 
-      ? "USDT en Bolivia - Cómo Convertir USDT a BOB | Guía Completa 2026"
-      : "USDT in Bolivia - How to Convert USDT to BOB | Complete Guide 2026",
-    "description": language === 'es'
-      ? "USDT en Bolivia: Guía completa sobre Tether (USDT) en Bolivia. Cómo convertir USDT a BOB, dónde comprar y vender USDT, tipo de cambio actual y mejores prácticas. Actualizado 2026."
-      : "USDT in Bolivia: Complete guide about Tether (USDT) in Bolivia. How to convert USDT to BOB, where to buy and sell USDT, current exchange rate and best practices. Updated 2026.",
-    "author": {
-      "@type": "Organization",
-      "name": "Bolivia Blue"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "Bolivia Blue",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://boliviablue.com/favicon.svg"
-      }
-    },
-    "datePublished": "2025-01-01",
-    "dateModified": new Date().toISOString().split('T')[0]
-  };
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": language === 'es' ? [
-      {
-        "@type": "Question",
-        "name": "¿Qué es USDT en Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "USDT (Tether) es una criptomoneda estable (stablecoin) que está vinculada al dólar estadounidense. En Bolivia, USDT se usa comúnmente para intercambiar por bolivianos (BOB) a través de plataformas P2P como Binance. 1 USDT = 1 USD aproximadamente."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cómo convertir USDT a BOB en Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": live.buyStr
-            ? `Para convertir USDT a BOB en Bolivia, puedes usar Binance P2P. Ve a la sección P2P, selecciona el par USDT/BOB, elige una oferta de venta, y sigue las instrucciones. Binance actúa como intermediario para mayor seguridad. El tipo de cambio de referencia hoy es ${live.buyStr} BOB por USDT.`
-            : 'Para convertir USDT a BOB en Bolivia, puedes usar Binance P2P. El tipo de cambio de referencia es la mediana P2P publicada en vivo en boliviablue.com.'
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cuánto es 1 USDT a BOB?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": live.buyStr
-            ? `1 USDT equivale aproximadamente a ${live.buyStr} BOB según el dólar blue actual. Este valor se actualiza cada 15 minutos y refleja el mercado paralelo en Bolivia.`
-            : '1 USDT sigue de cerca al dólar blue. La equivalencia en BOB se actualiza cada 15 minutos en boliviablue.com.'
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Dónde comprar USDT en Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Puedes comprar USDT en Bolivia principalmente a través de Binance P2P, donde los usuarios publican ofertas de compra y venta. También puedes usar otras plataformas P2P, pero Binance es la más popular y segura."
-        }
-      }
-    ] : [
-      {
-        "@type": "Question",
-        "name": "What is USDT in Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "USDT (Tether) is a stable cryptocurrency that is pegged to the US dollar. In Bolivia, USDT is commonly used to exchange for bolivianos (BOB) through P2P platforms like Binance. 1 USDT = 1 USD approximately."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How to convert USDT to BOB in Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": live.buyStr
-            ? `To convert USDT to BOB in Bolivia, you can use Binance P2P. Go to the P2P section, select the USDT/BOB pair, choose a sell offer, and follow the instructions. Binance acts as an intermediary for greater security. Today’s reference rate is about ${live.buyStr} BOB per USDT.`
-            : 'To convert USDT to BOB in Bolivia, you can use Binance P2P. The reference rate is the live P2P median on boliviablue.com.'
-        }
-      }
-    ]
+  const pageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: guide.heading,
+    description: guide.description,
+    url: 'https://www.boliviablue.com' + guide.path,
+    inLanguage: language === 'es' ? 'es-BO' : 'en-US',
   };
 
   return (
     <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
       <PageMeta
-        title={language === 'es'
-          ? 'USDT en Bolivia - Cómo Convertir USDT a BOB | Guía Completa 2026'
-          : 'USDT in Bolivia - How to Convert USDT to BOB | Complete Guide 2026'}
-        description={language === 'es'
-          ? 'USDT en Bolivia: Guía completa sobre Tether (USDT) en Bolivia. Cómo convertir USDT a BOB, dónde comprar y vender USDT, tipo de cambio actual y mejores prácticas. Actualizado 2026.'
-          : 'USDT in Bolivia: Complete guide about Tether (USDT) in Bolivia. How to convert USDT to BOB, where to buy and sell USDT, current exchange rate and best practices. Updated 2026.'}
+        title={guide.title}
+        description={guide.description}
         keywords={language === 'es'
           ? "usdt bolivia, usdt a bob, usdt bolivianos, convertir usdt a bob, comprar usdt bolivia, vender usdt bolivia, usdt tipo cambio, tether bolivia, usdt binance bolivia"
           : "usdt bolivia, usdt to bob, usdt bolivianos, convert usdt to bob, buy usdt bolivia, sell usdt bolivia, usdt exchange rate, tether bolivia, usdt binance bolivia"}
         canonical="/usdt-bolivia"
-        structuredData={[articleSchema, faqSchema]}
+        structuredData={pageSchema}
       />
       
       <Header />
@@ -170,15 +92,9 @@ function UsdtBolivia() {
         />
 
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2 text-center">
-          {language === 'es' 
-            ? 'USDT en Bolivia - Guía Completa'
-            : 'USDT in Bolivia - Complete Guide'}
+          {guide.heading}
         </h1>
-        <p className="text-center text-base sm:text-lg text-gray-600 dark:text-gray-400 mb-3 sm:mb-6">
-          {language === 'es'
-            ? 'Todo lo que necesitas saber sobre USDT (Tether) en Bolivia: cómo convertir, dónde comprar y tipo de cambio actual'
-            : 'Everything you need to know about USDT (Tether) in Bolivia: how to convert, where to buy and current exchange rate'}
-        </p>
+        <RateGuideIntro guide={guide} />
 
         {/* Rate Cards — BlueRateCards already reserves skeleton height */}
         <section>
@@ -188,7 +104,7 @@ function UsdtBolivia() {
         <CurrencyRateSnapshot
           language={language}
           accent="purple"
-          title={language === 'es' ? 'Conversión USDT a BOB' : 'USDT to BOB Conversion'}
+          title={language === 'es' ? 'Costo de comprar USDT en bolivianos' : 'Cost to buy USDT in bolivianos'}
           cards={[
             { topLabel: '1 USDT =', valueDisplay: buyStr, tone: 'buy' },
             { topLabel: '10 USDT =', valueDisplay: tenStr, tone: 'sell' },
@@ -268,14 +184,14 @@ function UsdtBolivia() {
               <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
                 {language === 'es' ? (
                   <>
-                    <li><strong>Binance P2P</strong> - La plataforma más popular y segura para comprar y vender USDT en Bolivia</li>
-                    <li><strong>Otras plataformas P2P</strong> - Como Airtm, Wallbit, pero Binance es la más utilizada</li>
+                    <li><strong>Binance P2P</strong> - Ofertas de compra y venta de USDT en bolivianos</li>
+                    <li><strong>Otras plataformas P2P</strong> - Los montos mínimos y los métodos de pago pueden variar</li>
                     <li><strong>Particulares</strong> - Algunas personas intercambian USDT directamente, pero es menos seguro</li>
                   </>
                 ) : (
                   <>
-                    <li><strong>Binance P2P</strong> - The most popular and safe platform to buy and sell USDT in Bolivia</li>
-                    <li><strong>Other P2P platforms</strong> - Like Airtm, Wallbit, but Binance is the most used</li>
+                    <li><strong>Binance P2P</strong> - Offers to buy and sell USDT in bolivianos</li>
+                    <li><strong>Other P2P platforms</strong> - Minimum amounts and payment methods can vary</li>
                     <li><strong>Individuals</strong> - Some people exchange USDT directly, but it\'s less safe</li>
                   </>
                 )}
@@ -388,21 +304,21 @@ function UsdtBolivia() {
                 </h4>
                 <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">
                   {language === 'es'
-                    ? <>El tipo de cambio <strong>USDT a BOB</strong> se actualiza cada 15 minutos. Esta cotización es solo informativa y puede variar según la plataforma y el método de pago. Siempre verifica la cotización antes de realizar transacciones. Para más información, consulta nuestra <Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">guía completa de Binance P2P en Bolivia</Link>.</>
-                    : <>The <strong>USDT to BOB</strong> exchange rate is updated every 15 minutes. This quote is for informational purposes only and may vary by platform and payment method. Always verify the quote before making transactions. For more information, check our <Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">complete guide to Binance P2P in Bolivia</Link>.</>}
+                    ? <>El tipo de cambio <strong>USDT a BOB</strong> se actualiza cada 15 minutos. Esta cotización es solo informativa y puede variar según la plataforma y el método de pago. Siempre verifica la cotización antes de realizar transacciones. Para más información, consulta nuestra <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">guía completa de Binance P2P en Bolivia</Link>.</>
+                    : <>The <strong>USDT to BOB</strong> exchange rate is updated every 15 minutes. This quote is for informational purposes only and may vary by platform and payment method. Always verify the quote before making transactions. For more information, check our <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">complete guide to Binance P2P in Bolivia</Link>.</>}
                 </p>
                 <ul className="list-disc list-inside text-sm text-gray-700 dark:text-gray-300 space-y-2">
                   {language === 'es' ? (
                     <>
-                      <li><Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Guía completa: Binance P2P en Bolivia</Link></li>
-                      <li><Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculadora de divisas</Link> para convertir USDT a BOB</li>
-                      <li><Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Cómo comprar dólares</Link> usando USDT</li>
+                      <li><Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Guía completa: Binance P2P en Bolivia</Link></li>
+                      <li><Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculadora de divisas</Link> para convertir USDT a BOB</li>
+                      <li><Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Cómo comprar dólares</Link> usando USDT</li>
                     </>
                   ) : (
                     <>
-                      <li><Link to="/binance-p2p-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Complete guide: Binance P2P in Bolivia</Link></li>
-                      <li><Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Currency calculator</Link> to convert USDT to BOB</li>
-                      <li><Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">How to buy dollars</Link> using USDT</li>
+                      <li><Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Complete guide: Binance P2P in Bolivia</Link></li>
+                      <li><Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Currency calculator</Link> to convert USDT to BOB</li>
+                      <li><Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">How to buy dollars</Link> using USDT</li>
                     </>
                   )}
                 </ul>
@@ -418,7 +334,7 @@ function UsdtBolivia() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             <Link
-              to="/binance-p2p-bolivia"
+              to={localizedHref('/binance-p2p-bolivia', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -429,7 +345,7 @@ function UsdtBolivia() {
               </div>
             </Link>
             <Link
-              to="/calculadora"
+              to={localizedHref('/calculadora', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -440,7 +356,7 @@ function UsdtBolivia() {
               </div>
             </Link>
             <Link
-              to="/comprar-dolares"
+              to={localizedHref('/comprar-dolares', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">

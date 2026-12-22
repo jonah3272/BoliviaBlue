@@ -1,6 +1,48 @@
 // Static editorial answers shared by the built documents and React.
 // Never put a live price or a guessed publication date here.
 const guides = {
+  '/usdt-bolivia': {
+    es: {
+      heading: 'USDT en Bolivia',
+      title: 'USDT en Bolivia',
+      description: 'Cómo convertir USDT a bolivianos y distinguir lo que pagás al comprar de lo que recibís al vender. Incluye ejemplos para 1, 10 y 100 USDT.',
+      intro: 'La cotización USDT/BOB indica cuántos bolivianos corresponden a un USDT. En Bolivia Blue, Compra muestra lo que pagás por adquirir USDT y Venta lo que recibís al venderlos.',
+      question: '¿Cómo se calcula el monto en bolivianos?',
+      answer: 'Multiplicá la cantidad de USDT por la cotización de tu operación. Si hay una comisión en bolivianos, sumala al costo de compra o restala del ingreso por venta. Una cotización digital puede diferir del precio de un dólar en efectivo.',
+      links: [['/', 'Dólar blue hoy en Bolivia'], ['/cotiza-dolar-paralelo', 'Comparar comisiones'], ['/binance-p2p-bolivia', 'Leer una oferta P2P']],
+    },
+    en: {
+      heading: 'USDT in Bolivia',
+      title: 'USDT in Bolivia | Convert USDT to bolivianos',
+      description: 'Convert USDT to BOB and distinguish what you pay from what you receive. See examples for 1, 10 and 100 USDT and account for fees.',
+      intro: 'The USDT/BOB quote shows how many bolivianos one USDT trades for. On Bolivia Blue, Buy shows what you pay to acquire USDT and Sell shows what you receive when you sell it.',
+      question: 'How do I calculate the total in bolivianos?',
+      answer: 'Multiply the amount of USDT by the quote for your side of the trade. Add any fee in bolivianos to the purchase cost or subtract it from the sale proceeds. A digital quote can differ from the price of a US dollar in cash.',
+      links: [['/', 'Bolivia blue dollar rate today'], ['/cotiza-dolar-paralelo', 'Compare fees'], ['/binance-p2p-bolivia', 'Read a P2P offer']],
+    },
+  },
+  '/binance-p2p-bolivia': {
+    es: {
+      heading: 'Binance P2P Bolivia',
+      title: 'Binance P2P Bolivia',
+      description: 'Cómo comparar ofertas de USDT en bolivianos por monto y método de pago. Consultá las diferencias observadas entre Binance, El Dorado y Bybit.',
+      intro: 'Para comparar una oferta de Binance P2P con la referencia del dólar paralelo en Bolivia, usá el mismo lado de la operación, el mismo monto en USDT y el mismo método de pago. Revisá si el monto está dentro de los límites del anuncio.',
+      question: '¿Cuánto variaron las ofertas entre plataformas?',
+      answer: 'Del 7 al 20 de diciembre de 2026 comparamos Binance, El Dorado y Bybit. En los 11 días con datos, la mediana de la diferencia diaria entre los extremos por 100 USDT fue de Bs 8,20 en compra y Bs 9,75 en venta. Son diferencias históricas entre anuncios, antes de comisiones.',
+      study: ['/estudios/dolar-paralelo-bolivia-diciembre-2026.html', 'Ver el estudio y descargar los datos'],
+      links: [['/', 'Dólar paralelo hoy'], ['/usdt-bolivia', 'Convertir USDT a bolivianos'], ['/fuente-de-datos', 'Fuentes y método']],
+    },
+    en: {
+      heading: 'Binance P2P in Bolivia',
+      title: 'Binance P2P in Bolivia | Compare USDT offers in BOB',
+      description: 'Compare USDT offers in bolivianos by amount and payment method. See observed differences across Binance, El Dorado and Bybit.',
+      intro: 'To compare a Binance P2P offer with Bolivia’s blue dollar reference, match the side of the trade, USDT amount and payment method. Check that your amount falls within the limits on the listing.',
+      question: 'How much did quotes differ across platforms?',
+      answer: 'We compared Binance, El Dorado and Bybit from December 7 to 20, 2026. Across the 11 days with data, the median daily gap between the highest and lowest quotes per 100 USDT was Bs 8.20 to buy and Bs 9.75 to sell. These historical differences reflect advertised prices before fees.',
+      study: ['/research/bolivia-blue-dollar-december-2026.html', 'Read the study and download the data'],
+      links: [['/', 'Bolivia blue dollar rate today'], ['/usdt-bolivia', 'Convert USDT to BOB'], ['/fuente-de-datos', 'Sources and methodology']],
+    },
+  },
   '/que-es-dolar-blue': {
     es: {
       heading: '¿Qué es el dólar blue en Bolivia?',
@@ -9,7 +51,7 @@ const guides = {
       intro: 'El dólar blue es el precio del dólar en el mercado paralelo. En Bolivia podés encontrar precios distintos para un billete, una compra con tarjeta y una operación digital, incluso a la misma hora.',
       question: '¿Qué precio sirve para tu operación?',
       answer: 'Si llevás billetes, pedí el monto neto que te entregarán por ellos. Para una compra con tarjeta, revisá el cargo final de tu banco. La referencia digital de Bolivia Blue mide ofertas de USDT en bolivianos y puede diferir de ambos.',
-      links: [['/', 'Dólar blue hoy en Bolivia'], ['/comparacion', 'Brecha frente al BCB'], ['/efectivo-o-tarjeta-bolivia', 'Efectivo o tarjeta']],
+      links: [['/', 'Dólar blue hoy en Bolivia'], ['/comparacion', 'Brecha frente al BCB'], ['/efectivo-o-tarjeta-bolivia', 'Efectivo o tarjeta'], ['/usdt-bolivia', 'USDT en bolivianos']],
     },
     en: {
       heading: 'What is the blue dollar in Bolivia?',
@@ -18,7 +60,7 @@ const guides = {
       intro: 'The blue dollar is the price of a US dollar on Bolivia’s parallel market. A cash exchange desk, a card payment and a digital trade can all give you different amounts of bolivianos at the same time.',
       question: 'Which rate applies to your money?',
       answer: 'For banknotes, ask how many bolivianos you will receive after fees. For a card purchase, check the final charge from your issuer. Bolivia Blue tracks digital offers for USDT in bolivianos. A cash desk or bank may quote a different price.',
-      links: [['/', 'Bolivia blue dollar rate today'], ['/comparacion', 'Compare with the BCB rate'], ['/efectivo-o-tarjeta-bolivia', 'Cash or card in Bolivia']],
+      links: [['/', 'Bolivia blue dollar rate today'], ['/comparacion', 'Compare with the BCB rate'], ['/efectivo-o-tarjeta-bolivia', 'Cash or card in Bolivia'], ['/usdt-bolivia', 'USDT to BOB']],
     },
   },
   '/comparacion': {

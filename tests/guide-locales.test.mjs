@@ -51,3 +51,18 @@ test('offer winner changes at the fee break-even point', () => {
   for (const invalid of ['0', '1e5', '-500', '', '1,200.50', '0.0001']) assert.equal(compareOffers(invalid, offers, 'buy'), null);
   assert.equal(compareOffers('1', offers, 'sell'), null);
 });
+
+test('P2P guides are reachable in the same language down to the original study', () => {
+  for (const lang of ['es', 'en']) {
+    const suffix = lang === 'en' ? '?lang=en' : '';
+    const routes = ['/que-es-dolar-blue', '/usdt-bolivia', '/binance-p2p-bolivia'];
+    const study = lang === 'en' ? '/research/bolivia-blue-dollar-december-2026.html'
+      : '/estudios/dolar-paralelo-bolivia-diciembre-2026.html';
+    const destinations = ['/usdt-bolivia' + suffix, '/binance-p2p-bolivia' + suffix, study];
+    routes.forEach((path, i) => {
+      const html = renderRateGuide(shell, path, lang);
+      assert.ok(html.includes('href="' + destinations[i] + '"'));
+      assert.ok(sitemap.includes('<loc>' + base + destinations[i] + '</loc>'));
+    });
+  }
+});

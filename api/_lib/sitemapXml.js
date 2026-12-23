@@ -73,10 +73,12 @@ function urlEntry(locPath, lastmod, changefreq, priority) {
   const esPath = isStudy ? study.es : isGuide ? '/guia-dinero-bolivia' : basePath;
   const enPath = isStudy ? study.en : isGuide ? '/bolivia-money-guide' : `${basePath}?lang=en`;
   // Blog translations use different slugs; do not invent query-string translations.
+  // Emit query-language alternates only for pairs listed in both directions.
+  const paired = isStudy || isGuide || englishPages.has(basePath);
   const alternates = Object.values(comparisonPaths).includes(basePath)
     ? Object.entries({ ...comparisonPaths, 'x-default': comparisonPaths.es }).map(([lang, url]) =>
       `    <xhtml:link rel="alternate" hreflang="${lang}" href="${BASE}${url}" />`).join('\n')
-    : locPath.startsWith('/blog/') ? '' : `
+    : !paired ? '' : `
     <xhtml:link rel="alternate" hreflang="es" href="${BASE}${esPath}" />
     <xhtml:link rel="alternate" hreflang="en" href="${BASE}${enPath}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${esPath}" />`;

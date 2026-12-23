@@ -26,7 +26,7 @@ import ShareRate from '../components/ShareRate';
 import LazyErrorBoundary from '../components/LazyErrorBoundary';
 import DeferredSection from '../components/DeferredSection';
 import { FinancialOfferButton } from '../components/FinancialOfferCard';
-import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState, useEffect, useMemo } from 'react';
 
 // Lazy load heavy components for better performance
 const BlueChart = lazy(() => import('../components/BlueChart'));
@@ -68,9 +68,24 @@ function Home() {
   const examples = rateError ? null : marketExamples(currentRate, language);
   const [isNewsExpanded, setIsNewsExpanded] = useState(false);
   const [isArticlesExpanded, setIsArticlesExpanded] = useState(false);
-  const [amount, setAmount] = useState('100');
+  // Carry the active input across the initial HTML → React replacement.
+  const [initial] = useState(() => {
+    const fields = typeof document !== 'undefined' && document.querySelector('[data-quick-start]');
+    const target = fields?.dataset?.edited === 'receive';
+    const field = fields && fields.querySelector(target ? '#home-quick-receive' : '#home-quick-usd');
+    return { target, value: field ? field.value : '100',
+      cursor: field && field === document.activeElement ? field.selectionStart : null };
+  });
+  const [amount, setAmount] = useState(initial.value);
+  const [target, setTarget] = useState(initial.target);
+  useLayoutEffect(() => {
+    if (initial.cursor == null) return;
+    const field = document.getElementById(initial.target ? 'home-quick-receive' : 'home-quick-usd');
+    field?.focus({ preventScroll: true });
+    field?.setSelectionRange(initial.cursor, initial.cursor);
+  }, [initial]);
   const [fromBob, setFromBob] = useState(false);
-  const normalizedAmount = amountValue(amount);
+
   const exchange = homeExchange(currentRate, language);
   const { quote, select, setFeeId, cardRate, cardUpdatedAt } = useHomeQuotes(currentRate, language);
   const es = language === 'es';
@@ -126,7 +141,12 @@ function Home() {
     (dollar && (liveSeo.isStale || !liveSeo.observedAt));
   // BCB quotes are from the bank's perspective, P2P quotes from the visitor's.
   const side = fromBob !== showOfficial ? 'buy' : 'sell';
-  const quickResult = needsRate ? null
+  // Editing the desired payout keeps the same trade direction and spread.
+  const entered = amountValue(amount);
+  const inverse = !target || needsRate ? null : fromBob
+    ? estimateSale(entered, quote[side]) : estimatePurchase(entered, quote[side]);
+  const normalizedAmount = target ? amountValue(inverse) : entered;
+  const quickResult = needsRate ? null : target ? (normalizedAmount ? entered : null)
     : fromBob ? estimatePurchase(normalizedAmount, quote[side])
     : estimateSale(normalizedAmount, quote[side]);
   const calculatorLink = (bob, value) => {
@@ -236,11 +256,12 @@ function Home() {
                 <label htmlFor="home-quick-usd">
                   <span>{isCard ? (es ? 'Monto' : 'Amount') : exchange.input} · {fromBob ? 'BOB' : quote.unit}</span>
                   <input id="home-quick-usd" type="text" inputMode="decimal" autoComplete="off" maxLength={17}
-                    value={amount} onChange={e => setAmount(e.target.value)}
-                    aria-invalid={Boolean(amount && !normalizedAmount)} onFocus={e => e.target.select()} />
+                    value={target ? normalizedAmount : amount} placeholder="0" onChange={e => { setTarget(false); setAmount(e.target.value); }}
+                    aria-invalid={Boolean(!target && amount && !entered)} onFocus={e => e.target.select()} />
                 </label>
                 <button className="bb-swap" type="button" title={exchange.swap} aria-label={exchange.swap}
                   onClick={() => {
+                    setTarget(false);
                     setFromBob(!fromBob);
                     setAmount(quickResult ? String(Number(quickResult)) : fromBob ? '100' : '1000');
                   }}>
@@ -248,17 +269,20 @@ function Home() {
                     <path d="M4 8h16l-4-4M20 16H4l4 4" />
                   </svg>
                 </button>
-                <div className="bb-receive">
+                <label className="bb-receive" htmlFor="home-quick-receive">
                   <span id="home-receive">{isCard ? (es ? 'Equivale' : 'Equivalent') : exchange.output} · {fromBob ? quote.unit : 'BOB'}</span>
-                  <output htmlFor="home-quick-usd" aria-labelledby="home-receive" data-empty={!quickResult}>{quickResult ?? (needsRate ? exchange.noPrice : normalizedAmount ? exchange.tooSmall : exchange.missing)}</output>
-                </div>
+                  <input id="home-quick-receive" type="text" inputMode="decimal" autoComplete="off" maxLength={17}
+                    value={target ? amount : quickResult ?? ''} placeholder="0"
+                    onChange={e => { setTarget(true); setAmount(e.target.value); }}
+                    aria-invalid={Boolean(target && amount && !entered)} onFocus={e => e.target.select()} />
+                </label>
               </div>
               <div className="bb-presets">
                 {[50, 100, 500, 1000].map(value => {
                   const bob = value === 1000;
                   const label = `${value} ${bob ? 'BOB' : currency}`;
                   const active = bob === fromBob && Number(normalizedAmount) === value;
-                  const choose = () => { setAmount(String(value)); setFromBob(bob); };
+                  const choose = () => { setTarget(false); setAmount(String(value)); setFromBob(bob); };
                   return isCard || cross
                     ? <button key={value} type="button" aria-pressed={active} onClick={choose}>{label}</button>
                     : <a key={value} href={calculatorLink(bob, value)}
@@ -272,6 +296,8 @@ function Home() {
                 })}
               </div>
               <p className="bb-hint" aria-live="polite">
+                {!quickResult && <strong>{needsRate ? exchange.noPrice : entered ? exchange.tooSmall : exchange.missing} · </strong>}
+                {quickResult && <span className="sr-only">{normalizedAmount} {fromBob ? 'BOB' : quote.unit} → {quickResult} {fromBob ? quote.unit : 'BOB'}</span>}
                 {quickResult && !isCard && <b>{showOfficial ? 'BCB' : selectedSide} · {appliedRate} &nbsp;</b>}
                 {dollar ? exchange.hint : quote.hint}
               </p>
@@ -455,6 +481,10 @@ function Home() {
             <Link to={localizedHref('/plataformas', language)}>{es ? 'Plataformas y comisiones' : 'Platforms and fees'}</Link>
             <Link to={localizedHref('/acerca-de', language)}>{es ? 'Quién publica los datos' : 'Who publishes the rates'}</Link>
             <Link to={localizedHref('/que-es-dolar-blue', language)}>{es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</Link>
+            <Link to={localizedHref('/usdt-bolivia', language)}>{es ? 'Cómo convertir USDT a bolivianos' : 'How to convert USDT to bolivianos'}</Link>
+            <a href={es ? '/?lang=en' : '/'} hrefLang={es ? 'en' : 'es'} lang={es ? 'en' : 'es'}>
+              {es ? 'View rates in English' : 'Ver cotizaciones en español'}
+            </a>
             <Link to={localizedHref('/comparacion', language)}>{es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</Link>
           </div>
           {examples && <div className="space-y-2" data-market-examples>

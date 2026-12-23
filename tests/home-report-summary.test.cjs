@@ -52,11 +52,32 @@ test('future generation and storage query errors fail closed',async()=>{
 test('GET and HEAD have bounded caching, while unavailable storage returns uncached 503',async()=>{
   for(const method of ['GET','HEAD']) {
     const good=await request(database([record(seed)]),method);assert.equal(good.statusCode,200);
-    assert.equal(good.headers['Cache-Control'],'public, s-maxage=300, stale-while-revalidate=600');
+    assert.equal(good.headers['Cache-Control'],'public, max-age=0, s-maxage=600, must-revalidate');
     if(method==='GET') {const body=JSON.parse(good.body);assert.equal(body.report.median,seed.day.summary.mid);assert.equal(body.unavailable,false);}
     else assert.equal(good.body,null);
     const bad=await request(null,method);assert.equal(bad.statusCode,503);assert.equal(bad.headers['Cache-Control'],'no-store');
     if(method==='GET')assert.doesNotMatch(bad.body,/11\.86175/);else assert.equal(bad.body,null);
   }
   const db=database();assert.equal((await request(db,'POST')).statusCode,405);assert.equal(db.reads,0);
+});
+
+test('a transient summary failure gets one retry, but unverified reads never publish', async () => {
+  const db = database([record(seed)]);
+  let calls = 0;
+  const once = { from(...args) {
+    if (++calls === 1) throw new Error('TypeError: fetch failed');
+    return db.from(...args);
+  } };
+  const recovered = await request(once);
+  assert.equal(recovered.statusCode, 200);
+  assert.equal(JSON.parse(recovered.body).report.sha256, seed.sha256);
+  for (const [message, expected] of [['ECONNRESET', 2], ['Stored report identity mismatch', 1]]) {
+    calls = 0;
+    const failed = await request({ from() { calls++; throw new Error(message); } });
+    assert.equal(calls, expected);
+    assert.equal(failed.statusCode, 503);
+    assert.equal(failed.headers['Retry-After'], '60');
+    assert.equal(failed.headers['Cache-Control'], 'no-store');
+    assert.doesNotMatch(failed.body, /11\.86175/);
+  }
 });

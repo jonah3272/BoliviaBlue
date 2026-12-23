@@ -84,12 +84,14 @@ function BlueChart({ showOfficial = false }) {
   }, [t]);
 
   useEffect(() => {
+    let active = true;
     const loadData = async () => {
       setIsLoading(true);
       try {
         // Fetch the selected range only (1W default is fast; 1D loads full day's points when clicked)
         const result = await fetchBlueHistory(range, showOfficial ? 'USD' : currency);
 
+        if (!active) return;
         // Store raw data for candlestick / area transforms
         setRawData(result.points);
         
@@ -241,14 +243,16 @@ function BlueChart({ showOfficial = false }) {
         setError(null);
 
       } catch (err) {
+        if (!active) return;
         console.error('Error loading chart data:', err);
         setError(err.message);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     loadData();
+    return () => { active = false; };
   }, [range, language, showOfficial, currency]);
 
   // Transform data for candlestick chart (OHLC)

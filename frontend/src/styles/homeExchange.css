@@ -235,3 +235,7 @@
   .bb-market[data-market] .bb-board {font-size:.69rem}
   .bb-market[data-market] .bb-landscape small {font-size:.66rem}
 }
+
+.bb-fields .bb-receive input {color:var(--accent)}
+.bb-fields label {border-bottom:2px solid var(--accent)}
+.bb-fields input[aria-invalid="true"] {color:#dc2626}

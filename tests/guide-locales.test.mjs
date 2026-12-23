@@ -66,3 +66,32 @@ test('P2P guides are reachable in the same language down to the original study',
     });
   }
 });
+
+import { renderDollarRateHtml } from '../seo/dollarRateSeo.js';
+
+test('each homepage links to its translation and its own USDT guide without JavaScript', () => {
+  const home = shell.replace('<div id="root"></div>', '<div id="root"><main data-seo-shell="home"></main></div>');
+  for (const lang of ['es', 'en']) {
+    const other = lang === 'es' ? 'en' : 'es';
+    const href = other === 'en' ? '/?lang=en' : '/';
+    const guide = lang === 'en' ? '/usdt-bolivia?lang=en' : '/usdt-bolivia';
+    const html = renderDollarRateHtml(home, '/', null, lang);
+    assert.ok(html.includes('<a href="' + href + '" hreflang="' + other + '" lang="' + other + '">'));
+    assert.ok(html.includes('<a href="' + guide + '">'));
+    for (const url of [href, guide]) assert.ok(sitemap.includes('<loc>' + base + url + '</loc>'));
+  }
+});
+
+test('legacy P2P URLs redirect to bilingual routes without an index rewrite loop', () => {
+  const { redirects } = require('../vercel.json');
+  for (const [from, to] of [
+    ['/blog/dolar-blue-era-digital-binance', '/binance-p2p-bolivia'],
+    ['/binance-p2p-bolivia/index.html', '/binance-p2p-bolivia'],
+    ['/usdt-bolivia/index.html', '/usdt-bolivia'],
+  ]) {
+    const rule = redirects.find(r => r.source === from);
+    assert.equal(rule.destination, to);
+    assert.equal(rule.permanent, true);
+    assert.ok(!rewrites.some(r => r.source === to && r.destination === to + '/index.html'));
+  }
+});

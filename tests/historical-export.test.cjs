@@ -130,7 +130,7 @@ it('public HTTP handler preserves JSON/CSV schemas and exposes coverage headers'
 
 it('reports reviewed exclusions and masks bad official observations without losing the genuine P2P pair', async () => {
   const { P2P_EXCLUSIONS, BCB_EXCLUSIONS } = require('../shared/historicalQuality.cjs');
-  const end = new Date('2026-12-15T12:00:00Z');
+  const end = new Date(Math.max(...P2P_EXCLUSIONS.concat(BCB_EXCLUSIONS).map(([t]) => Date.parse(t))) + 1000);
   const badP2P = P2P_EXCLUSIONS.map(([t, buy, sell]) => ({ t, buy, sell, mid: (buy + sell) / 2 }));
   const badBCB = BCB_EXCLUSIONS.map(([t, official_buy, official_sell]) => ({ t, buy: 11.98, sell: 11.91, mid: 11.945, official_buy, official_sell, official_mid: 1 }));
   const result = await fetchHistoricalExport(store([...badP2P, ...badBCB]), exportOptions({}, end));

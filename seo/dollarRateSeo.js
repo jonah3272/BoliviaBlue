@@ -108,13 +108,40 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
       </div>
       <div class="bb-convert google-anno-skip">
         <div class="bb-convert-title"><h2>${x.title}</h2><a href="${comparisonPaths[model.language]}">${x.euro} ↗</a></div>
-        <div class="bb-fields"><div><span>${x.input} · USDT</span><b>100</b></div>
+        <div class="bb-fields" data-quick-start data-sell="${output ? Number(saved.sell_bob_per_usd) : ''}">
+          <label><span>${x.input} · USDT</span><input id="home-quick-usd" inputmode="decimal" autocomplete="off" maxlength="17" value="100" placeholder="0"></label>
           <span class="bb-swap" aria-hidden="true">→</span>
-          <div class="bb-receive"><span>${x.output} · BOB</span><output data-empty="${!output}">${output ?? x.noPrice}</output></div>
+          <label class="bb-receive"><span>${x.output} · BOB</span><input id="home-quick-receive" inputmode="decimal" autocomplete="off" maxlength="17" value="${output ?? ''}" placeholder="0"></label>
         </div>
         <div class="bb-presets">${(x.presets ?? []).map(p => `<a href="${escape(p.href)}"${p.amount === 100 ? ' aria-current="true"' : ''}>${escape(p.label)}</a>`).join('')}</div>
-        <p class="bb-hint">${output ? `<b>${x.sell} · ${model.sellStr} &nbsp;</b>` : ''}${x.hint}</p>
+        <p class="bb-hint"><span role="status">${output ? '' : x.noPrice + ' · '}</span>${output ? `<b>${x.sell} · ${model.sellStr} &nbsp;</b>` : ''}${x.hint}</p>
         <a class="bb-primary" href="/calculadora${suffix}">${es ? 'Convertir dólares a bolivianos' : 'Convert dollars to bolivianos'} <span aria-hidden="true">→</span></a>
+        <script>
+          (() => {
+            const box = document.currentScript.parentElement;
+            const fields = box.querySelector('[data-quick-start]');
+            const [give, receive] = fields.querySelectorAll('input');
+            const rate = Number(fields.dataset.sell);
+            const link = box.querySelector('.bb-primary');
+            const status = box.querySelector('[role=status]');
+            fields.addEventListener('focusin', e => e.target.select());
+            fields.addEventListener('input', e => {
+              const reverse = e.target === receive;
+              fields.dataset.edited = reverse ? 'receive' : 'give';
+              const raw = e.target.value.trim().replace(',', '.');
+              const value = /^(?:[0-9]{1,12}(?:[.][0-9]{0,4})?|[.][0-9]{1,4})$/.test(raw) ? Number(raw) : 0;
+              const result = rate && value ? (reverse ? value / rate : value * rate).toFixed(reverse ? 4 : 2) : '';
+              const valid = Number(result) > 0;
+              (reverse ? give : receive).value = valid ? result : '';
+              status.textContent = valid ? '' : (!rate ? '${x.noPrice}' : value ? '${x.tooSmall}' : '${x.missing}') + ' · ';
+              const url = new URL(link.href);
+              if (valid) url.searchParams.set('usd', give.value.replace(',', '.'));
+              else url.searchParams.delete('usd');
+              link.href = url.href;
+              box.querySelectorAll('[aria-current]').forEach(a => a.removeAttribute('aria-current'));
+            });
+          })();
+        </script>
       </div>
     </div>
     ${summaryHtml}
@@ -124,6 +151,8 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
       <a href="${comparisonPaths[model.language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
       <a href="${homeHref('/euro-a-boliviano')}">${es ? 'Euro blue en Bolivia' : 'Euro to bolivianos'}</a>
       <a href="${homeHref('/que-es-dolar-blue')}">${es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</a>
+      <a href="${homeHref('/usdt-bolivia')}">${es ? 'Cómo convertir USDT a bolivianos' : 'How to convert USDT to bolivianos'}</a>
+      <a href="${es ? '/?lang=en' : '/'}" hreflang="${es ? 'en' : 'es'}" lang="${es ? 'en' : 'es'}">${es ? 'View rates in English' : 'Ver cotizaciones en español'}</a>
       <a href="${homeHref('/comparacion')}">${es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</a>
     </div></div>
   </section>`;

@@ -14,7 +14,9 @@ export function homeMarketSummary(report, language = 'es', now = Date.now()) {
   const comparison = c && c.date === previousDate && Number.isFinite(c.change) && Number.isFinite(c.change_percent) ? c : null;
   const signed = (n, digits) => `${n > 0 ? '+' : ''}${n.toFixed(digits)}`;
   return {
-    heading: es ? `Resumen del día completo · ${report.date}` : `Completed-day summary · ${report.date}`,
+    heading: now >= start + 2 * 86400000
+      ? (es ? `Informe histórico · ${report.date}` : `Historical report · ${report.date}`)
+      : es ? `Resumen del día completo · ${report.date}` : `Completed-day summary · ${report.date}`,
     summary: es ? `Mediana diaria de puntos medios observados: ${report.median.toFixed(5)} BOB/USDT.` : `Daily median of observed midpoints: ${report.median.toFixed(5)} BOB/USDT.`,
     change: comparison ? (es ? `Frente al ${c.date}: ${signed(c.change, 5)} BOB/USDT (${signed(c.change_percent, 3)}%).` : `Compared with ${c.date}: ${signed(c.change, 5)} BOB/USDT (${signed(c.change_percent, 3)}%).`) : (es ? 'Sin comparación válida con el día anterior.' : 'No valid previous-day comparison.'),
     caveat: es ? 'Canasta fija: Binance + El Dorado + Bybit. Día America/La_Paz; referencia digital P2P, no cotización de dólares físicos.' : 'Fixed basket: Binance + El Dorado + Bybit. America/La_Paz day; digital P2P reference, not a physical-dollar quote.',

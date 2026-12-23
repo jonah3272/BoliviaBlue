@@ -17,6 +17,12 @@ async function publishDate(client, date, { now = new Date().toISOString(), dryRu
   const saved = await insertReport(client, report);
   return { ...saved, status: saved.inserted ? 'published' : 'already-published' };
 }
+// Historical coverage gaps are real and must never generate synthetic reports.
+// Only the rolling backfill may skip them. Yesterday and explicit dates stay strict.
+function historicalGap(error, date, latest, explicitDate) {
+  return !explicitDate && date < latest &&
+    String(error?.message).startsWith('Coverage gate failed for ' + date + ': ');
+}
 async function main() {
   // Backend callers supply their own client and may install dependencies only
   // under backend/. Resolve the root CLI dependency only when executing here.
@@ -30,7 +36,7 @@ async function main() {
   if (revision !== 1 && !explicitDate) throw new Error('Corrections require an explicit report date');
   const latest = completedDate(now), dates = [];
   if (explicitDate) { dayBounds(explicitDate); if (explicitDate > latest) throw new Error('Only completed Bolivia dates may be published'); dates.push(explicitDate); }
-  else { let date = latest; for (let i = 0; i < 7; i++) { if (date >= '2026-10-09') dates.unshift(date); date = priorDate(date); } }
+  else { let date = latest; for (let i = 0; i < 7; i++) { if (date >= '2026-10-09') dates.push(date); date = priorDate(date); } }
   let failed = false;
   const summary = ['## Daily evidence', '', `Mode: ${dryRun ? 'dry run (no writes)' : 'insert-only publication'}. Bolivia completed-day target: ${latest}.`, ''];
   for (const date of dates) {
@@ -38,10 +44,16 @@ async function main() {
       const result = await publishDate(client, date, { now, dryRun, revision, correctionReason }); verifyReport(result.report);
       const line = `${date}: ${result.status}; ${result.report.day.coverage.eligible}/${result.report.day.coverage.total} observations; ${Buffer.byteLength(encodeReport(result.report))} stored bytes; ${result.report.url}`;
       console.log(line); summary.push(`- ${line}`);
-    } catch (error) { failed = true; console.error(`${date}: FAILED: ${error.message}`); summary.push(`- ${date}: FAILED. Check job log; no fabricated report published.`); }
+    } catch (error) {
+      if (historicalGap(error, date, latest, explicitDate)) {
+        console.warn('::warning::Historical report withheld: ' + error.message);
+        summary.push('- ' + date + ': withheld for incomplete coverage. No publication.');
+        continue;
+      }
+      failed = true; console.error(`${date}: FAILED: ${error.message}`); summary.push(`- ${date}: FAILED. Check job log; no fabricated report published.`); }
   }
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
   if (failed) throw new Error('One or more dates could not be published; rerun or dispatch that date after recovery');
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { retryRead, publishDate };
+module.exports = { retryRead, publishDate, historicalGap };

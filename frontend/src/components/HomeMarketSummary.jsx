@@ -14,7 +14,12 @@ export default function HomeMarketSummary({ language = 'es' }) {
     let active = true;
     Promise.resolve().then(() => fetch('/api/daily-report?view=home-summary', { signal: controller.signal }))
       .then(response => response.ok ? response.json() : Promise.reject(new Error('Summary unavailable')))
-      .then(payload => { if (active && homeMarketSummary(payload.report, language)) setReport(payload.report); })
+      .then(payload => { if (active && homeMarketSummary(payload.report, language)) setReport(previous => {
+        const next = payload.report;
+        if (homeMarketSummary(previous, language) && (previous.date > next.date ||
+          (previous.date === next.date && previous.revision >= next.revision))) return previous;
+        return next;
+      }); })
       .catch(() => { /* Keep the dated immutable server snapshot, if present. */ })
       .finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); controller.abort(); };

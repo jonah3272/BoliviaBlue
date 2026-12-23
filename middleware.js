@@ -1041,9 +1041,14 @@ export default async function middleware(request) {
 
     if (showDailySummary) {
       let summary = await homeSummaryPromise;
-      if (!summary) {
+      {
         try {
-          summary = JSON.parse(html.match(/id="home-market-summary-data">([^<]*)<\/script>/)?.[1] || 'null');
+          const built = JSON.parse(html.match(/id="home-market-summary-data">([^<]*)<\/script>/)?.[1] || 'null');
+          // Never let a cache miss or an older regional response roll the report back.
+          for (const candidate of [built, url.origin === productionOrigin ? latestSummary?.value : null]) {
+            if (candidate && (!summary || candidate.date > summary.date ||
+              (candidate.date === summary.date && candidate.revision > summary.revision))) summary = candidate;
+          }
         } catch { /* optional, dated report, independent of the live rate */ }
       }
       applied.html = renderDollarRateHtml(applied.html, path, applied.rates, lang === 'en' ? 'en' : 'es', Date.now(), summary);

@@ -52,7 +52,7 @@ test('future generation and storage query errors fail closed',async()=>{
 test('GET and HEAD have bounded caching, while unavailable storage returns uncached 503',async()=>{
   for(const method of ['GET','HEAD']) {
     const good=await request(database([record(seed)]),method);assert.equal(good.statusCode,200);
-    assert.equal(good.headers['Cache-Control'],'public, s-maxage=300, stale-while-revalidate=600');
+    assert.equal(good.headers['Cache-Control'],'public, max-age=0, s-maxage=600, must-revalidate');
     if(method==='GET') {const body=JSON.parse(good.body);assert.equal(body.report.median,seed.day.summary.mid);assert.equal(body.unavailable,false);}
     else assert.equal(good.body,null);
     const bad=await request(null,method);assert.equal(bad.statusCode,503);assert.equal(bad.headers['Cache-Control'],'no-store');

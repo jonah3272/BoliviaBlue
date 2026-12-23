@@ -19,12 +19,12 @@ function decodeReport(content) {
   if (typeof content !== 'string' || Buffer.byteLength(content) > MAX_CONTENT_BYTES) throw new Error('Invalid evidence storage');
   const match = content.match(/<!-- daily-evidence-gzip-v1:([A-Za-z0-9+/=]+) -->/);
   if (!match) throw new Error('Missing evidence payload');
-  if (verified.has(content)) return JSON.parse(verified.get(content));
+  if (verified.has(content)) return JSON.parse(verified.get(content).raw);
   const raw = gunzipSync(Buffer.from(match[1], 'base64'), { maxOutputLength: 8000000 }).toString('utf8');
   const report = verifyReport(JSON.parse(raw));
   if (raw.length <= 1000000) {
     if (verified.size >= 6) verified.delete(verified.keys().next().value);
-    verified.set(content, raw);
+    verified.set(content, { raw, metadata: summary(report) });
   }
   return report;
 }
@@ -101,7 +101,13 @@ async function revisionsForDate(client, date) {
   if (client) {
     const { data, error } = await client.from('blog_articles').select('slug,content').eq('category', CATEGORY).eq('language', 'es').gte('slug', `${PREFIX}${date}-v`).lt('slug', `${PREFIX}${date}-w`).limit(99);
     if (error) throw error;
-    for (const row of data || []) { const report = decodeReport(row.content); if (report.date !== date || row.slug !== slugFor(date, report.revision)) throw new Error('Revision identity mismatch'); found.set(report.path, summary(report)); }
+    for (const row of data || []) {
+      // The edition was usually verified just before this query. Avoid rebuilding
+      // the entire observation array to display a link to a later revision.
+      const metadata = verified.get(row.content)?.metadata || summary(decodeReport(row.content));
+      if (metadata.date !== date || row.slug !== slugFor(date, metadata.revision)) throw new Error('Revision identity mismatch');
+      found.set(metadata.path, { ...metadata });
+    }
   }
   return [...found.values()].sort((a,b) => b.revision-a.revision);
 }

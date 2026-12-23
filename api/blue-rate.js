@@ -9,47 +9,38 @@ const {
 const { attachOfficial } = require('./_lib/officialRate');
 const { attachFreshCardRate, toPayload: toCardPayload } = require('./_lib/cardRate');
 
-let lastEurDerivation = null;
-let lastCopDerivation = null;
-let lastPenDerivation = null;
-let lastArsDerivation = null;
-let lastClpDerivation = null;
-
+// Derivation belongs to the specific observation, never to the warm instance.
+let cachedRate;
 const LAST_VALID_PAIRS = [
   {
     buy: 'buy_bob_per_eur',
     sell: 'sell_bob_per_eur',
     iso: 'eur_updated_at_iso',
-    setDeriv: () => { lastEurDerivation = 'usdt-cross-last-valid'; },
   },
   {
     buy: 'buy_bob_per_cop',
     sell: 'sell_bob_per_cop',
     iso: 'cop_updated_at_iso',
-    setDeriv: () => { lastCopDerivation = 'usdt-cross-last-valid'; },
   },
   {
     buy: 'buy_bob_per_pen',
     sell: 'sell_bob_per_pen',
     iso: 'pen_updated_at_iso',
-    setDeriv: () => { lastPenDerivation = 'usdt-cross-last-valid'; },
   },
   {
     buy: 'buy_bob_per_ars',
     sell: 'sell_bob_per_ars',
     iso: 'ars_updated_at_iso',
-    setDeriv: () => { lastArsDerivation = 'usdt-cross-last-valid'; },
   },
   {
     buy: 'buy_bob_per_clp',
     sell: 'sell_bob_per_clp',
     iso: 'clp_updated_at_iso',
-    setDeriv: () => { lastClpDerivation = 'usdt-cross-last-valid'; },
   },
 ];
 
 async function attachLastValidPair(supabase, data, spec) {
-  if (data[spec.buy] != null && data[spec.sell] != null) return data;
+  if (data[spec.buy] != null && data[spec.sell] != null) return null;
   try {
     const { data: last } = await supabase
       .from('rates')
@@ -60,18 +51,17 @@ async function attachLastValidPair(supabase, data, spec) {
       .limit(1)
       .maybeSingle();
     if (last?.[spec.buy] != null && last?.[spec.sell] != null) {
-      spec.setDeriv();
       return {
-        ...data,
         [spec.buy]: last[spec.buy],
         [spec.sell]: last[spec.sell],
         [spec.iso]: last.t,
+        [spec.iso.replace('_updated_at_iso', '_derivation')]: 'usdt-cross-last-valid',
       };
     }
   } catch {
     /* keep USD row even if this fiat lookup fails */
   }
-  return data;
+  return null;
 }
 
 function toPayload(data, extras = {}) {
@@ -83,23 +73,23 @@ function toPayload(data, extras = {}) {
   const hasClp = data.buy_bob_per_clp != null && data.sell_bob_per_clp != null;
   const eurDerivation =
     extras.eur_derivation ||
-    lastEurDerivation ||
+    data.eur_derivation ||
     (hasEur ? 'usdt-cross' : null);
   const copDerivation =
     extras.cop_derivation ||
-    lastCopDerivation ||
+    data.cop_derivation ||
     (hasCop ? 'p2p-usdt' : null);
   const penDerivation =
     extras.pen_derivation ||
-    lastPenDerivation ||
+    data.pen_derivation ||
     (hasPen ? 'p2p-usdt' : null);
   const arsDerivation =
     extras.ars_derivation ||
-    lastArsDerivation ||
+    data.ars_derivation ||
     (hasArs ? 'p2p-usdt' : null);
   const clpDerivation =
     extras.clp_derivation ||
-    lastClpDerivation ||
+    data.clp_derivation ||
     (hasClp ? 'p2p-usdt' : null);
   return {
     ...sourcePayload(data),
@@ -150,8 +140,11 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const supabase = createSupabaseClient();
     const view = String(req.query?.view || '').toLowerCase();
+    if (view !== 'card' && cachedRate?.until > Date.now()) {
+      return sendRate(res, cachedRate.payload);
+    }
+    const supabase = createSupabaseClient();
     if (view === 'card') {
       const row = await attachFreshCardRate(supabase);
       if (!row) {
@@ -188,12 +181,10 @@ module.exports = async function handler(req, res) {
         if (isRateStale(latest?.t, STALE_MS)) {
           const refreshed = await refreshBlueFromBinance(supabase);
           const { row } = refreshed;
-          if (refreshed.eurDerivation) lastEurDerivation = refreshed.eurDerivation;
-          if (refreshed.copDerivation) lastCopDerivation = refreshed.copDerivation;
-          if (refreshed.penDerivation) lastPenDerivation = refreshed.penDerivation;
-          if (refreshed.arsDerivation) lastArsDerivation = refreshed.arsDerivation;
-          if (refreshed.clpDerivation) lastClpDerivation = refreshed.clpDerivation;
-          data = row;
+          data = { ...row };
+          for (const code of ['eur', 'cop', 'pen', 'ars', 'clp']) {
+            data[code + '_derivation'] = refreshed[code + 'Derivation'];
+          }
         } else {
           const { data: fresh } = await supabase
             .from('rates')
@@ -209,21 +200,35 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    for (const spec of LAST_VALID_PAIRS) {
-      data = await attachLastValidPair(supabase, data, spec);
-    }
-
+    // Only look up missing pairs. Card data has its own endpoint and refresh job.
+    const pairs = await Promise.all(LAST_VALID_PAIRS.map(spec => attachLastValidPair(supabase, data, spec)));
+    data = Object.assign({}, data, ...pairs);
     data = await attachOfficial(data, supabase);
-    // Blue can be fresh while Wise/card still sits on this morning's snapshot.
-    await attachFreshCardRate(supabase);
-
     const payload = toPayload(data);
-    const seconds = Math.min(60, Math.floor((Date.parse(data.t) + STALE_MS - Date.now()) / 1000));
-    if (!payload.is_stale && seconds > 0 && Number(payload.buy_bob_per_usd) > 0 && Number(payload.sell_bob_per_usd) > 0) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
+    const now = Date.now();
+    const observed = Date.parse(data.t);
+    // Keep only complete, fresh public responses. Never cache a partial EUR outage.
+    if (observed <= now && observed > now - STALE_MS && !payload.is_stale
+        && payload.buy_bob_per_usd > 0 && payload.sell_bob_per_usd > 0
+        && payload.buy_bob_per_eur >= 1 && payload.sell_bob_per_eur >= 1
+        && payload.eur_derivation !== 'usdt-cross-last-valid'
+        && Date.parse(payload.eur_updated_at_iso) === observed
+        && payload.official_mid > 0 && payload.source_count > 0
+        && (!cachedRate || observed >= Date.parse(cachedRate.payload.updated_at_iso))) {
+      cachedRate = { payload, until: Math.min(now + 20000, observed + STALE_MS) };
     }
-    return res.status(200).json(payload);
+    return sendRate(res, payload);
   } catch (err) {
     return res.status(500).json({ error: 'Internal server error', message: err.message });
   }
 };
+
+function sendRate(res, payload) {
+  const seconds = Math.min(60, Math.floor((Date.parse(payload.updated_at_iso) + STALE_MS - Date.now()) / 1000));
+  if (!payload.is_stale && seconds > 0 && payload.buy_bob_per_usd > 0 && payload.sell_bob_per_usd > 0
+      && payload.buy_bob_per_eur >= 1 && payload.sell_bob_per_eur >= 1
+      && payload.eur_derivation !== 'usdt-cross-last-valid') {
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
+  }
+  return res.status(200).json(payload);
+}

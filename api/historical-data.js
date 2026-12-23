@@ -24,6 +24,21 @@ module.exports = async function handler(req, res) {
   try {
     // Read only. This fallback does not depend on live collectors, card prices,
     // currency crosses or an in-memory cache surviving a function cold start.
+    if (req.query.feature === 'euro-snapshot') {
+      res.setHeader('Cache-Control', 'no-store');
+      const { data, error } = await client().from('rates')
+        .select('t,buy_bob_per_eur,sell_bob_per_eur')
+        .gte('buy_bob_per_eur', 1).gte('sell_bob_per_eur', 1)
+        .lte('t', new Date().toISOString()).order('t', { ascending: false }).limit(8);
+      const saved = !error && data?.find(row => Number.isFinite(row.buy_bob_per_eur)
+        && Number.isFinite(row.sell_bob_per_eur) && row.buy_bob_per_eur >= 1
+        && row.sell_bob_per_eur >= 1 && Date.parse(row.t) <= Date.now());
+      if (!saved) return res.status(503).json({ error: 'No dated EUR observation available' });
+      return res.status(200).json({
+        buy_bob_per_eur: saved.buy_bob_per_eur, sell_bob_per_eur: saved.sell_bob_per_eur,
+        eur_updated_at_iso: saved.t, eur_derivation: 'usdt-cross-last-valid', is_stale: true,
+      });
+    }
     if (req.query.feature === 'dollar-snapshot') {
       const { bestSnapshot } = require('../shared/dollarSnapshot.cjs');
       const { data, error } = await client().from('rates')

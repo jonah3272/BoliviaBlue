@@ -566,77 +566,58 @@ async function loadBlueHistory(range, currency) {
       }
     }
   } else {
-    // Paginate any range that can exceed Supabase's default 1000-row cap.
-    // At ~5-min refresh: 1D ≈ 288, 1W ≈ 2016, 1M ≈ 8640 — so 1W+ must paginate
-    // or the chart only gets the oldest 1000 points and ends days behind live rates.
-    const needsPagination = range === '1W' || range === '1M' || range === '3M' || range === '1Y';
+    // Even a single day can exceed the 1,000-row limit. Bound the
+    // cursor scan to one instant so incoming ticks cannot extend the request.
     const startDateISO = startDate.toISOString();
-    logger.log(`[fetchBlueHistory] Fetching ${range} range: from ${startDateISO} to now${needsPagination ? ' (with pagination)' : ''}`);
+    const endDateISO = now.toISOString();
+    // Use cursor-based pagination for dense ranges
+    const batchSize = 1000; // Supabase recommended batch size
+    let lastTimestamp = null;
+    let hasMore = true;
+    let batchCount = 0;
     
-    if (needsPagination) {
-      // Use cursor-based pagination for dense ranges
-      const batchSize = 1000; // Supabase recommended batch size
-      let lastTimestamp = null;
-      let hasMore = true;
-      let batchCount = 0;
-      
-      while (hasMore) {
-        let query = supabase
-          .from('rates')
-          .select(selectFields)
-          .gte('t', startDateISO)
-          .order('t', { ascending: true })
-          .limit(batchSize);
-        
-        // After first batch, use greater-than to avoid re-fetching the last record
-        if (lastTimestamp) {
-          query = query.gt('t', lastTimestamp);
-        }
-        
-        const { data: batch, error } = await query;
-        
-        if (error) {
-          logger.error('Error fetching history batch from Supabase:', error);
-          throw new Error(`Failed to fetch history: ${error.message}`);
-        }
-        
-        if (!batch || batch.length === 0) {
-          hasMore = false;
-          break;
-        }
-        
-        // Add all points from this batch
-        points = points.concat(batch);
-        batchCount++;
-        
-        // Check if we got fewer than batchSize - means we're done
-        if (batch.length < batchSize) {
-          hasMore = false;
-          logger.log(`[fetchBlueHistory] ${range} range: Last batch (${batch.length} < ${batchSize}), pagination complete`);
-        } else {
-          // Update cursor to the last timestamp from this batch
-          lastTimestamp = batch[batch.length - 1].t;
-        }
-      }
-      
-      logger.log(`[fetchBlueHistory] ${range} range pagination complete: ${points.length} total points in ${batchCount} batches`);
-    } else {
-      // 1D (~288 pts at 5-min) stays under the default limit
-      const { data, error } = await supabase
+    while (hasMore) {
+      let query = supabase
         .from('rates')
         .select(selectFields)
         .gte('t', startDateISO)
+        .lte('t', endDateISO)
         .order('t', { ascending: true })
-        .limit(1000);
+        .limit(batchSize);
+      
+      // After first batch, use greater-than to avoid re-fetching the last record
+      if (lastTimestamp) {
+        query = query.gt('t', lastTimestamp);
+      }
+      
+      const { data: batch, error } = await query;
       
       if (error) {
-        logger.error('Error fetching history from Supabase:', error);
+        logger.error('Error fetching history batch from Supabase:', error);
         throw new Error(`Failed to fetch history: ${error.message}`);
       }
       
-      points = data || [];
+      if (!batch || batch.length === 0) {
+        hasMore = false;
+        break;
+      }
+      
+      // Add all points from this batch
+      points = points.concat(batch);
+      batchCount++;
+      
+      // Check if we got fewer than batchSize - means we're done
+      if (batch.length < batchSize) {
+        hasMore = false;
+        logger.log(`[fetchBlueHistory] ${range} range: Last batch (${batch.length} < ${batchSize}), pagination complete`);
+      } else {
+        // Update cursor to the last timestamp from this batch
+        lastTimestamp = batch[batch.length - 1].t;
+      }
     }
     
+    logger.log(`[fetchBlueHistory] ${range} range pagination complete: ${points.length} total points in ${batchCount} batches`);
+
     // Log what we actually got
     if (points.length > 0) {
       const firstDate = new Date(points[0].t);

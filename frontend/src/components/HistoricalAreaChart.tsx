@@ -119,6 +119,10 @@ export default function HistoricalAreaChart({
       width: initialWidth,
       height,
       timeScale: {
+        // A week can exceed 8,000 readings. The library default (0.5 px)
+        // clips the oldest readings even after fitContent on small screens.
+        minBarSpacing: 0.001,
+        lockVisibleTimeRangeOnResize: true,
         timeVisible: timeframe === '1D' || timeframe === '1W',
         secondsVisible: false,
         borderColor: dark ? '#4B5563' : '#D1D5DB',

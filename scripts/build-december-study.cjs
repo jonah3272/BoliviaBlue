@@ -46,7 +46,7 @@ ${[0,3,6,9,12].map(v=>`<path d="M56 ${360-v*20}H730" stroke="#c7d6e5"/><text fon
 ${days.map((date,i)=>{const d=find(date),x=81+i*48;return `<text font-size="17" text-anchor="middle" x="${x}" y="388">${date.slice(-2)}</text>`+(d?[d.buy100,d.sell100].map((v,j)=>`<rect x="${x-16+17*j}" y="${360-v*20}" width="14" height="${v*20}" rx="2" fill="${j?'#b44c16':'#1554be'}"/>`).join(''):'');}).join('')}
 <text x="32" y="440" font-size="17">${period}</text><text x="728" y="440" font-size="17" font-weight="bold" text-anchor="end">BoliviaBlue.com</text></g></svg>`;
   const dataset={'@context':'https://schema.org','@type':'Dataset',name:title,description,url,inLanguage:lang,
-    datePublished:'2026-12-21',temporalCoverage:'2026-12-07/2026-12-20',spatialCoverage:{'@type':'Country',name:'Bolivia'},
+    datePublished:'2026-12-21',temporalCoverage:'2026-12-07/2026-12-20',spatialCoverage:{'@type':'Place',name:'Bolivia'},
     creator:{'@type':'Organization',name:'Bolivia Blue',url:BASE+'/'},isBasedOn:rows.map(source),
     measurementTechnique:legend,variableMeasured:[a,b].map(x=>({'@type':'PropertyValue',name:label+' · '+x,unitText:'BOB / 100 USDT'})),
     distribution:['csv','json'].map(ext=>({'@type':'DataDownload',contentUrl:BASE+root+'/data.'+ext,encodingFormat:ext==='csv'?'text/csv':'application/json'}))};

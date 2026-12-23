@@ -660,6 +660,22 @@ async function publicRate(origin, timeout = RATE_TIMEOUT_MS) {
   return value;
 }
 
+// An independent read avoids collectors and unrelated card/official lookups.
+async function euroFor(origin) {
+  const live = await publicRate(origin).catch(() => null);
+  if (euroRateModel(live).available) return live;
+  try {
+    const response = await fetch(new URL('/api/historical-data?feature=euro-snapshot', origin), {
+      headers: { [SKIP_HEADER]: '1', Accept: 'application/json' }, signal: withTimeout(1800),
+    });
+    if (response.ok) {
+      const saved = await response.json();
+      if (euroRateModel(saved).available) return { ...saved, is_stale: true, eur_derivation: 'usdt-cross-last-valid' };
+    }
+  } catch { /* No verifiable pair. Do not substitute the deployment quote. */ }
+  return null;
+}
+
 export default async function middleware(request) {
   if (request.headers.get(SKIP_HEADER) === '1') {
     return;
@@ -709,10 +725,7 @@ export default async function middleware(request) {
       const shellHtml = await shell.text();
       // Protected previews can redirect an internal asset fetch to a 200 login page.
       if (!shellHtml.includes('<div id="root">')) throw new Error('Currency app shell unavailable');
-      let rate = null;
-      try {
-        rate = await publicRate(url.origin);
-      } catch { /* Render unavailable rather than retaining a build-time quote. */ }
+      const rate = neighbor ? await publicRate(url.origin).catch(() => null) : await euroFor(url.origin);
       const now = Date.now();
       const model = neighbor ? neighborQuote(neighbor, rate, 'es', now) : euroRateModel(rate, now);
       const fresh = model.available && !model.stale;

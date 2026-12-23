@@ -102,10 +102,11 @@ for (const language of ['es', 'en']) for (const path of ['/euro-a-boliviano', '/
                 ...(state === 'last-valid' ? { eur_derivation: 'usdt-cross-last-valid' } : {}),
               });
             }
+            if (new URL(url).pathname === '/api/historical-data') return new Response(null, { status: 503 });
             assert.equal(new URL(url).pathname, '/euro-a-boliviano/index.html');
             return new Response(oldShell, { headers: { etag: 'old-build', 'last-modified': 'Sat, 24 Oct 2026 14:36:59 GMT', age: '185905', 'content-length': '123', 'content-security-policy': 'fixture' } });
           };
-          const response = await middleware(new Request(`https://www.boliviablue.com${path}${language === 'en' ? '?lang=en' : ''}`, { headers: { accept: 'text/html', 'user-agent': ua } }));
+          const response = await middleware(new Request(`https://isolated.example${path}${language === 'en' ? '?lang=en' : ''}`, { headers: { accept: 'text/html', 'user-agent': ua } }));
           assert.equal(response.status, 200); assert.equal(rateCalls, 1);
           assert.equal(response.headers.get('x-bb-live-seo'), state === 'fresh' ? '1' : '0');
           assert.equal(response.headers.get('cache-control'), state === 'fresh' ? 'public, max-age=0, s-maxage=60, must-revalidate' : 'no-store');
@@ -212,5 +213,29 @@ test('EUR seed keeps exact reading, omits unrelated fields, replaces older HTML,
     assert.equal(euroConversionTable(quote, 'es', now), null);
     assert.equal(euroConversion(quote, 100, 'buy', now), null);
     assert.equal((rendered.match(/id="bb-euro-snapshot"/g) || []).length, quote ? 1 : 0);
+  }
+});
+
+test('production EUR page recovers a dated pair after a failed live read without calling it live', async t => {
+  const stamp = new Date(Date.now() - 90000).toISOString();
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(url.pathname + url.search);
+    if (url.pathname.endsWith('index.html')) return new Response(oldShell);
+    if (url.pathname === '/api/blue-rate') throw Error('collector timed out');
+    return Response.json({ buy_bob_per_eur: 12.345, sell_bob_per_eur: 12.11, eur_updated_at_iso: stamp });
+  });
+  for (const lang of ['es', 'en']) {
+    const response = await middleware(new Request('https://www.boliviablue.com/euro-a-boliviano?lang=' + lang));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('x-bb-live-seo'), '0');
+    const html = await response.text();
+    assert.ok(html.includes(stamp));
+    assert.match(html, /12\.35/);
+    assert.match(html, /12\.11/);
+    assert.match(html, /data-euro-stale/);
+    assert.doesNotMatch(html, /data-euro-conversions/);
+    assert.equal(calls.at(-1), '/api/historical-data?feature=euro-snapshot');
   }
 });

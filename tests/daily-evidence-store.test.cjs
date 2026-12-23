@@ -27,3 +27,13 @@ test('backend callers can import the publisher without a root database-client in
   `],{encoding:'utf8'});
   assert.equal(child.status,0,child.stderr);
 });
+
+test('only historical coverage gaps are warnings during rolling recovery', () => {
+  const { historicalGap } = require('../scripts/publish-daily-evidence.cjs');
+  const day = '2026-12-16', latest = '2026-12-21';
+  const gap = new Error('Coverage gate failed for ' + day + ': missing_hourly_coverage');
+  assert.equal(historicalGap(gap, day, latest, ''), true);
+  assert.equal(historicalGap(gap, day, day, ''), false);
+  assert.equal(historicalGap(gap, day, latest, day), false);
+  assert.equal(historicalGap(new Error('Storage unavailable'), day, latest, ''), false);
+});

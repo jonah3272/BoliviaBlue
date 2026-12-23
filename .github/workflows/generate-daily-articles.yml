@@ -11,6 +11,8 @@ on:
   schedule:
     # 01:17 Bolivia. GitHub can delay or skip scheduled runs; no exact-time promise.
     - cron: '17 5 * * *'
+    # Independent catch-up if the first run is skipped or delayed. Existing reports are immutable.
+    - cron: '43 7 * * *'
   workflow_dispatch:
     inputs:
       date:

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../frontend/src/components/BlueChart.jsx', import.meta.url), 'utf8');
 // Exercise the existing loading effect without a DOM or live API. Chart drawing
 // is independent of request selection and is covered by the React review.
-const effect = source.match(/useEffect\(\(\) => \{\s*const loadData = async \(\) => \{[\s\S]*?\}, \[range, language, showOfficial, currency\]\);/)[0];
+const effect = source.match(/useEffect\(\(\) => \{\s*let active = true;\s*const loadData = async \(\) => \{[\s\S]*?\}, \[range, language, showOfficial, currency\]\);/)[0];
 const points = [
   { t: '2026-10-01T12:00:00Z', buy: 11, sell: 12, mid: 11.5, official_buy: 6, official_sell: 7 },
   { t: '2026-10-02T12:00:00Z', buy: 12, sell: 13, mid: 12.5, official_buy: 6.5, official_sell: 7.5 },
@@ -72,4 +72,19 @@ describe('chart requests only the selected period', () => {
     assert.equal(failed.state.error, 'fixture unavailable');
     assert.deepEqual(failed.loading, [true, false]);
   });
+});
+
+it('an obsolete response cannot replace a newer range or end its loading state', async () => {
+  let cleanup, finish;
+  const writes = [];
+  vm.runInNewContext(effect, {
+    range: '1W', language: 'en', showOfficial: false, currency: 'USD',
+    useEffect: fn => { cleanup = fn(); },
+    fetchBlueHistory: () => new Promise(resolve => { finish = resolve; }),
+    setIsLoading: x => writes.push(x), setRawData: () => writes.push('data')
+  });
+  cleanup();
+  finish({ points });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(writes, [true]);
 });

@@ -3,6 +3,8 @@
 // Match the timestamp AND original pair so a corrected observation is retained.
 // Keep the original database rows for investigation; never interpolate replacements.
 const P2P_EXCLUSIONS = [
+  // Dec 17 evidence, previous day: no source observation, adjacent quotes near 11.9.
+  ['2026-12-16T07:00:00Z', 1.01, 1.02],
   ['2026-12-12T09:18:28.831131Z', 9.4321, 9.5],
   ['2026-12-12T15:31:01Z', 9.88, 9.8],
   ['2026-12-14T04:57:44Z', 77.77, 78.88],

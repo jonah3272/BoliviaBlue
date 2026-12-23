@@ -8,6 +8,22 @@ function client() {
   return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 }
 const { publicMemo } = require('./publicMemo');
+// Retry an interrupted public read once. Never retry invalid evidence or
+// missing reports, and never log URLs, credentials or database payloads.
+function interrupted(error) {
+  return /fetch failed|network error|connection reset|timed? ?out|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(
+    [error?.message, error?.code, error?.cause?.code].join(' ')
+  ) || ['08006', '08001', '57P03'].includes(error?.code);
+}
+async function readOnceMoreIfInterrupted(read) {
+  const started = Date.now();
+  try { return await read(); }
+  catch (error) {
+    if (!interrupted(error) || Date.now() - started > 1500) throw error;
+    await new Promise(resolve => setTimeout(resolve, 90));
+    return read();
+  }
+}
 function createHandler(getClient = client) {
   const memo = publicMemo(6);
   return async function handler(req, res) {
@@ -19,7 +35,7 @@ function createHandler(getClient = client) {
         const { homeReportSummary } = require('./homeReportSummary');
         const now = new Date();
         const report = await memo('home:' + completedDate(now), 240000,
-          () => homeReportSummary(getClient(), now));
+          () => readOnceMoreIfInterrupted(() => homeReportSummary(getClient(), now)));
         res.setHeader('Cache-Control', report ? 'public, max-age=0, s-maxage=600, must-revalidate' : 'no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         return send(200, 'application/json; charset=utf-8', JSON.stringify({ report, latest_completed_date: completedDate(now), unavailable: false }));
@@ -48,7 +64,7 @@ function createHandler(getClient = client) {
       if (!['html','json','csv','svg','txt'].includes(format)) throw new Error('Invalid format');
       const database = getClient();
       if (!database && !seedReport(date, revision)) throw new Error('Report storage unavailable');
-      const report = await readReport(database, date, revision);
+      const report = await readOnceMoreIfInterrupted(() => readReport(database, date, revision));
       if (report && (report.date > completedDate() || Date.parse(report.generated_at) > Date.now())) throw new Error('Report day is not completed');
       if (!report) {
         res.setHeader('Cache-Control','no-store'); res.setHeader('X-Robots-Tag','noindex, follow');
@@ -65,13 +81,20 @@ function createHandler(getClient = client) {
       if (format === 'csv') return send(200,'text/csv; charset=utf-8',sourceCsv(report));
       if (format === 'svg') return send(200,'image/svg+xml; charset=utf-8',chartSvg(report,lang));
       if (format === 'txt') return send(200,'text/plain; charset=utf-8',citation(report,lang)+'\n');
-      const revisions = await revisionsForDate(database, date);
+      const revisions = await readOnceMoreIfInterrupted(() => revisionsForDate(database, date));
       return send(200,'text/html; charset=utf-8',reportHtml(report,lang,{laterRevisions:revisions.filter(r=>r.revision>revision)}));
     } catch (error) {
       res.removeHeader?.('Content-Disposition');
       res.removeHeader?.('X-Evidence-SHA256');
       const invalid = /Invalid report date|Invalid revision|Invalid format/.test(error.message);
       res.setHeader('Cache-Control','no-store'); res.setHeader('X-Robots-Tag','noindex, follow');
+      if (!invalid) {
+        res.setHeader('Retry-After', '60');
+        const view = ['archive', 'home-summary', 'feed'].includes(req.query.view) ? req.query.view : 'edition';
+        const reason = interrupted(error) ? 'transport' : /storage unavailable/i.test(error.message)
+          ? 'storage' : /identity|checksum|hash|corrupt|evidence|revision/i.test(error.message) ? 'verification' : 'other';
+        console.warn('[daily-report] unavailable', { view, reason });
+      }
       const message = invalid ? 'Invalid report request' : 'Report evidence temporarily unavailable';
       return send(invalid?400:503,format === 'html'?'text/html; charset=utf-8':'application/json; charset=utf-8',format === 'html'?`<!doctype html><html lang="${lang}"><head><meta name="robots" content="noindex, follow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(message)} | Bolivia Blue</title></head><body><h1>${esc(message)}</h1><p>${lang==='en'?'The evidence could not be verified. No report figures are shown.':'No se pudo verificar la evidencia. No se muestran cifras del informe.'}</p><a href="/prensa#informes-diarios">${lang==='en'?'Report archive':'Archivo de informes'}</a></body></html>`:JSON.stringify({error:message}));
     }

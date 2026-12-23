@@ -1,6 +1,45 @@
 // Blog articles data - Spanish version
 export const articlesEs = [
   {
+    "id": 101,
+    "language": "es",
+    "slug": "guia-airtm-enviar-dinero-bolivia-extranjeros",
+    "title": "Cómo comparar un envío a Bolivia con Airtm",
+    "excerpt": "¿Cuántos bolivianos recibe la otra persona por cada dólar que pagás? La respuesta depende de ambos extremos del envío.",
+    "content": "<h2>Pedí dos importes antes de confirmar</h2><p>Anotá cuánto te van a cobrar en total, incluida la comisión de carga. Pedile a quien recibe el dinero que consulte cuánto obtendría al retirarlo en bolivianos con el método que piensa usar. Un saldo en la plataforma y un depósito bancario en Bolivia son dos etapas distintas.</p><h2>Ejemplo con números ilustrativos</h2><p>Si pagás 102 USD y llegan 1.150 Bs, el cambio efectivo es 1.150 ÷ 102 = 11,27 Bs por dólar. Si otra opción entrega 1.140 Bs por 100 USD, el cambio es 11,40. La segunda entrega menos en total, pero rinde más por dólar.</p><p>Si la cotización ya incluye comisiones, no las restes otra vez. Verificá los importes en la pantalla final y consultá <a href=\"https://help.airtm.com/es-LA/support/solutions/articles/47001186315\">cómo calcula Airtm las tarifas</a>. La <a href=\"/\">referencia P2P de Bolivia Blue</a> corresponde a USDT, no al saldo de Airtm.</p>",
+    "date": "2026-12-23",
+    "readTime": "2 min",
+    "author": "Bolivia Blue",
+    "category": "Educación Financiera",
+    "recoveryGuide": true
+  },
+  {
+    "id": 102,
+    "language": "es",
+    "slug": "bolivia-blue-rate-reddit-discusiones-comunidad",
+    "title": "Cómo verificar una cotización del dólar blue que viste en Reddit",
+    "excerpt": "Una experiencia de viaje sirve para comparar precios solo si conocés la fecha, el método y el monto final.",
+    "content": "<h2>Qué preguntar antes de comparar</h2><p>¿En qué ciudad y a qué hora se hizo la operación? ¿El viajero entregó dólares o los compró? ¿Usó billetes, tarjeta o una transferencia? Un comentario puede describir una oferta que nunca se concretó.</p><h2>Reconstruí la operación</h2><p>Si alguien entregó 200 USD y recibió 2.300 Bs después de comisiones, obtuvo 11,50 Bs por dólar. Si solo publicó una foto del letrero, todavía falta conocer el importe final. Un precio para comprar dólares tampoco indica cuánto recibirías al venderlos.</p><p>Buscá esa fecha en el <a href=\"/dolar-blue-hoy\">histórico P2P</a>. Una diferencia entre efectivo y USDT no invalida el comentario. Para comparar gastos de viaje, usá el <a href=\"/efectivo-o-tarjeta-bolivia\">comparador de efectivo y tarjeta</a>.</p>",
+    "date": "2026-12-23",
+    "readTime": "2 min",
+    "author": "Bolivia Blue",
+    "category": "Educación Financiera",
+    "recoveryGuide": true
+  },
+  {
+    "id": 103,
+    "language": "es",
+    "slug": "politicas-paz-tipo-cambio",
+    "title": "Gobierno de Paz y dólar paralelo: cómo medir el efecto de un anuncio",
+    "excerpt": "Para evaluar una medida cambiaria, separá el movimiento del dólar paralelo, el cambio de la referencia oficial y la variación de la brecha.",
+    "content": "<h2>Primero, ubicá la medida en el tiempo</h2><p>La fecha del anuncio y el día en que entra en vigor pueden ser distintos. Anotá ambos y compará períodos iguales antes y después. Usá la misma fuente y la misma hora de Bolivia para evitar que un cambio de plataforma parezca un cambio del mercado.</p><h2>Una brecha menor puede tener dos explicaciones</h2><p>En un ejemplo hipotético, una referencia P2P de 12 Bs y una oficial de 10 Bs dan una brecha del 20 %. Si la oficial sube a 11 y la P2P sigue en 12, la brecha baja al 9,09 %. En este caso el precio paralelo no bajó.</p><h2>Cómo revisar la volatilidad</h2><p>Compará el máximo y el mínimo de cada semana en el <a href=\"/dolar-blue-hoy\">gráfico histórico</a> y revisá la cobertura de los <a href=\"/prensa\">informes diarios</a>. Si faltan horas, el recorrido observado puede subestimar el movimiento real. Que un cambio coincida con una medida del gobierno no alcanza para atribuirle la causa ni proyectar el precio futuro.</p>",
+    "date": "2026-12-23",
+    "readTime": "2 min",
+    "author": "Bolivia Blue",
+    "category": "Educación Financiera",
+    "recoveryGuide": true
+  },
+  {
     id: 1,
     title: "Guía para comprar USDT con bolivianos en Binance P2P",
     slug: "guia-comprar-dolares-binance-p2p",
@@ -352,6 +391,32 @@ export const articlesEs = [
 
 // English versions - Full content
 export const articlesEn = [
+  {
+    "id": 101,
+    "language": "en",
+    "slug": "airtm-guide-send-money-bolivia-foreigners",
+    "title": "Sending money to Bolivia with Airtm: compare the final payout",
+    "excerpt": "Compare how many bolivianos arrive for each dollar you spend, including what it costs to fund the transfer and withdraw the balance.",
+    "content": "<h2>Get both sides of the quote</h2><p>Write down the total charge to your funding source. Ask the recipient to check the bolivianos they would get by withdrawing through their intended method. A balance in an app and a deposit in a Bolivian bank account are different stages of the transfer.</p><h2>Why a larger payout can be misleading</h2><p>Suppose a transfer costs $102 and delivers 1,150 Bs. Divide 1,150 by 102 to get 11.27 Bs per dollar. Another option costs $100 and delivers 1,140 Bs. That works out to 11.40 Bs per dollar. The second option delivers less in total but more per dollar spent.</p><p>These are illustrative amounts. Check the final confirmation screen and avoid subtracting fees twice if the quote is already net. Review <a href=\"https://help.airtm.com/en/support/solutions/articles/47001186315\">Airtm’s fee definitions</a>. The <a href=\"/?lang=en\">Bolivia Blue P2P reference</a> tracks USDT, a different instrument from an Airtm balance.</p>",
+    "date": "2026-12-23",
+    "readTime": "2 min",
+    "author": "Bolivia Blue",
+    "category": "Financial Education",
+    "recoveryGuide": true
+  },
+  {
+    "id": 102,
+    "language": "en",
+    "slug": "bolivia-blue-rate-reddit-discussions-community",
+    "title": "How to check a Bolivia blue rate quoted on Reddit",
+    "excerpt": "A traveler’s exchange rate is useful only when you know the date, payment method and final amount received.",
+    "content": "<h2>Ask what actually changed hands</h2><p>Check the city, local time and direction of the exchange. Did the traveler sell dollar bills, buy dollars, use a card or make a transfer? A posted offer may differ from the amount someone received.</p><h2>Reconstruct the transaction</h2><p>For example, exchanging $200 for 2,300 Bs after fees gives 11.50 Bs per dollar. A photo of an exchange board alone cannot tell you the final payout. The price to buy dollars also differs from what you get for selling them.</p><p>Find the same date on the <a href=\"/dolar-blue-hoy?lang=en\">historical P2P chart</a>. A difference between cash and USDT does not disprove the traveler’s account. For travel spending, <a href=\"/efectivo-o-tarjeta-bolivia?lang=en\">compare cash with card payments</a> using your own fees.</p>",
+    "date": "2026-12-23",
+    "readTime": "2 min",
+    "author": "Bolivia Blue",
+    "category": "Financial Education",
+    "recoveryGuide": true
+  },
   {
     id: 1,
     title: "Guide to Buying USDT with Bolivianos on Binance P2P",

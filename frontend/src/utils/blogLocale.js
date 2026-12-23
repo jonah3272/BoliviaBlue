@@ -1,6 +1,8 @@
 // Explicit published translation pairs. Never guess a partner from a slug or title.
 // English keeps its existing ?lang=en canonical; bare English slugs also resolve.
 export const BLOG_TRANSLATIONS = [
+  {"es":"guia-airtm-enviar-dinero-bolivia-extranjeros","en":"airtm-guide-send-money-bolivia-foreigners"},
+  {"es":"bolivia-blue-rate-reddit-discusiones-comunidad","en":"bolivia-blue-rate-reddit-discussions-community"},
   { es: 'guia-comprar-dolares-binance-p2p', en: 'guide-buy-dollars-binance-p2p' },
   { es: 'que-es-usdt-tether-guia-completa', en: 'what-is-usdt-tether-complete-guide' },
   { es: 'estrategias-proteger-ahorros-volatilidad', en: 'strategies-protect-savings-volatility' },

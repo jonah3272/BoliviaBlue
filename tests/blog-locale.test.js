@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const { buildSitemapXml } = require('../api/_lib/sitemapXml.js');
 
 test('translation map covers only verified, unique published partners', () => {
-  assert.equal(BLOG_TRANSLATIONS.length, 5);
+  assert.equal(BLOG_TRANSLATIONS.length, 7);
   const slugs = BLOG_TRANSLATIONS.flatMap(pair => [pair.es, pair.en]);
   assert.equal(new Set(slugs).size, slugs.length);
   for (const pair of BLOG_TRANSLATIONS) {
@@ -85,4 +85,21 @@ test('existing traveler/general/news routing and Spanish sitemap URLs stay intac
   const sitemap = buildSitemapXml(new Date('2026-10-15T12:00:00Z'));
   for (const pair of BLOG_TRANSLATIONS) assert.ok(sitemap.includes(`<loc>${BASE}/blog/${pair.es}</loc>`));
   assert.doesNotMatch(sitemap, /hreflang="en" href="[^"\n]*\/blog\//, 'sitemap does not invent same-slug English partners');
+});
+
+test('legacy guides serve readable content even with empty database results', async () => {
+  const guides = [...articlesEs, ...articlesEn].filter(a => a.recoveryGuide);
+  assert.equal(guides.length, 5);
+  for (const guide of guides) {
+    const request = articleRequest('/blog/' + guide.slug);
+    const model = await loadArticle(request, { env: {} });
+    assert.equal(model.status, 200);
+    assert.equal(model.language, guide.language);
+    assert.ok(renderArticleHtml(template, model, request).includes(guide.content));
+  }
+  const missing = await loadArticle(articleRequest('/blog/unknown-article'), {
+    env: { SUPABASE_URL: 'https://example.org', SUPABASE_ANON_KEY: 'test' },
+    fetcher: async () => Response.json([])
+  });
+  assert.equal(missing.status, 404);
 });

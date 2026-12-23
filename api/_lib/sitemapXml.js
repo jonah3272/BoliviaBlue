@@ -59,6 +59,9 @@ const PAGES = [
 ];
 
 const BLOG = [
+  { path: '/blog/guia-airtm-enviar-dinero-bolivia-extranjeros', lastmod: '2026-12-23' },
+  { path: '/blog/bolivia-blue-rate-reddit-discusiones-comunidad', lastmod: '2026-12-23' },
+  { path: '/blog/politicas-paz-tipo-cambio', lastmod: '2026-12-23' },
   { path: '/blog/guia-comprar-dolares-binance-p2p', lastmod: '2025-11-13T12:00:00+00:00' },
   { path: '/blog/que-es-usdt-tether-guia-completa', lastmod: '2025-11-12T12:00:00+00:00' },
   { path: '/blog/estrategias-proteger-ahorros-volatilidad', lastmod: '2025-11-11T12:00:00+00:00' },

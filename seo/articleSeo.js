@@ -52,6 +52,8 @@ export async function loadArticle(request, { fetcher = fetch, env = process.env 
   const path = kind === 'blog' ? `/blog/${article.slug}` : newsArticlePath(article);
   return {
     status: 200, language, kind, path,
+    // Only render bundled, reviewed guide HTML here. Never inject database HTML.
+    guideHtml: article === fallback && fallback?.recoveryGuide ? fallback.content : '',
     retrospective, sourceArticle: retrospective ? article : null,
     canonical: BASE + path + (kind === 'blog' && language === 'en' ? '?lang=en' : ''),
     title: plain(article.title), description: plain(article.excerpt || article.summary || article.title),
@@ -91,6 +93,6 @@ export function renderArticleHtml(html, article, request) {
     tags.push(`<script type="application/ld+json" data-rh="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`);
   }
   out = out.replace('</head>', () => tags.join('\n') + '\n</head>');
-  const shell = `<main data-seo-shell="article" class="max-w-3xl mx-auto px-4 py-8"><h1>${esc(title)}</h1>${request.kind === 'blog' ? renderLegacyDailyNotice(request.slug, article.language, article.sourceArticle) : ''}<p>${esc(description)}</p>${article.retrospective ? `<article data-reviewed-retrospective>${article.sourceArticle.content}</article>` : ''}<a href="/${request.kind}">${es ? 'Volver' : 'Back'}</a></main>`;
+  const shell = `<main data-seo-shell="article" class="max-w-3xl mx-auto px-4 py-8"><h1>${esc(title)}</h1>${request.kind === 'blog' ? renderLegacyDailyNotice(request.slug, article.language, article.sourceArticle) : ''}<p>${esc(description)}</p>${article.guideHtml || ''}${article.retrospective ? `<article data-reviewed-retrospective>${article.sourceArticle.content}</article>` : ''}<a href="/${request.kind}">${es ? 'Volver' : 'Back'}</a></main>`;
   return out.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*(?:<script|<\/body>))/, (_match, open, close) => open + shell + close);
 }

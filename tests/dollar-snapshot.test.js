@@ -88,8 +88,8 @@ for (const route of durable.routes) for (const lang of ['es','en']) {
             assert.doesNotMatch(doc.title,/en vivo/i);
             assert.equal(response.headers.get('cache-control'),'no-store');
           } else if (route==='/' && lang==='es') {
-            assert.match(doc.title,/^Dólar blue hoy en Bolivia \| Compra, venta y dólar oficial$/);
-            assert.match(doc.querySelector('meta[name=description]').content,/100 dólares.*compará con el BCB y descontá tu comisión/);
+            assert.match(doc.title,/^Dólar blue en Bolivia hoy \| Compra, venta y cambio de \$100$/);
+            assert.match(doc.querySelector('meta[name=description]').content,/dólar paralelo.*oficial del BCB.*100 dólares antes de comisiones/);
           }
           doc.defaultView.close();
         }

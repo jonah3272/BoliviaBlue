@@ -12,7 +12,7 @@ const html = '<html><head><title>Old</title><meta name="description" content="Ol
 for (const language of ['es','en']) {
   test(`homepage identity and same-record evidence: ${language}`, () => {
     const m = buildLiveRateSeoMeta({...normalizeDollarRatePayload(rate), page: 'home', language, now});
-    assert.equal(m.title, language === 'es' ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate');
+    assert.equal(m.title, language === 'es' ? 'Dólar blue en Bolivia hoy | Compra, venta y cambio de $100' : 'Bolivia blue rate today | USD to BOB vs. official rate');
     assert.doesNotMatch(m.title + m.description, /10\.13|10\.38/);
     assert.match(m.answer, /Binance P2P/);
     assert.match(m.answer, /10\.13/);
@@ -20,7 +20,7 @@ for (const language of ['es','en']) {
     const initial = renderDollarRateHtml(html, '/', normalizeDollarRatePayload(rate), language, now);
     assert.ok(initial.includes(m.answer));
     assert.match(initial, /data-home-sale>[^<]*1037[.]50 Bs/);
-    assert.match(initial, language === 'es' ? />Dólar blue y paralelo en Bolivia hoy<\/h1>/ : />Blue dollar in Bolivia today<\/h1>/);
+    assert.match(initial, language === 'es' ? />Dólar blue y paralelo en Bolivia hoy<\/h1>/ : />Bolivia blue dollar rate today<\/h1>/);
     for (const invalid of [null, ...[['binance'], {toString:null,valueOf:null}, '__proto__', 'constructor', 'toString'].map(id => ({...rate.source_observation, platforms:[{id,buy:10.125,sell:10.375}]})), {...rate.source_observation, observed_at: '2026-10-07T12:00:00Z'}, {...rate.source_observation, platforms:[{id:'unknown',buy:10.125,sell:10.375}]}, {...rate.source_observation, platforms:[{id:'binance',buy:20,sell:30}]}]) {
       const input = normalizeDollarRatePayload({...rate,source_observation:invalid});
       const missing = buildLiveRateSeoMeta({...input, page:'home',language,now});
@@ -48,7 +48,7 @@ for (const language of ['es','en']) {
 }
 test('homepage mobile and desktop headings use the same search intent', () => {
  const source=readFileSync(new URL('../frontend/src/pages/Home.jsx',import.meta.url),'utf8');
- assert.equal(source.split("'Dólar blue y paralelo en Bolivia hoy' : 'Blue dollar in Bolivia today'").length-1,1);
+ assert.equal(source.split("'Dólar blue y paralelo en Bolivia hoy' : 'Bolivia blue dollar rate today'").length-1,1);
  assert.match(source,/answerOverride=\{liveSeo.answer\}/);
 });
 

@@ -82,7 +82,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
   // Search engines may cache a snippet much longer than the quote remains valid.
   // Keep transient prices in the timestamped page answer, not its title.
   const title = page === 'home'
-    ? (es ? 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial' : 'Bolivia blue dollar rate today | USD to BOB vs. official rate')
+    ? (es ? 'Dólar blue en Bolivia hoy | Compra, venta y cambio de $100' : 'Bolivia blue rate today | USD to BOB vs. official rate')
     : page === 'dolar-blue-hoy'
       ? (es ? 'Gráfico del dólar blue en Bolivia | Evolución diaria' : 'Bolivia blue dollar chart | Daily changes and history')
       : analyticsTitle;
@@ -103,7 +103,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     : page === 'bolivian-blue'
     ? (es ? 'Qué significa dólar paralelo en Bolivia, por qué difiere del tipo de cambio del BCB y cómo comparar ofertas con comisiones.' : 'Learn how Bolivia’s blue dollar differs from the official rate and compare two exchange offers after fees with a worked example.')
     : page === 'home'
-    ? (es ? '¿Cuántos bolivianos recibís por 100 dólares? Consultá compra y venta del dólar paralelo (USDT/BOB), compará con el BCB y descontá tu comisión.' : 'See Bolivia’s blue dollar rate today, compare it with the official rate and estimate $100 in bolivianos. Timestamped USDT/BOB P2P quotes before fees.')
+    ? (es ? 'Compará el dólar paralelo (USDT/BOB) con el tipo de cambio oficial del BCB. Calculá cuánto recibís por 100 dólares antes de comisiones y revisá cada fuente.' : 'How many bolivianos is $100 worth? Compare Bolivia’s blue dollar rate (USDT/BOB) with the official BCB rate and check buy and sell quotes by platform.')
     : (es ? 'Referencia P2P USDT/BOB del dólar blue en Bolivia: consultá compra, venta, hora de lectura y metodología. No es cotización de efectivo.' : 'Bolivia blue dollar P2P USDT/BOB reference: see buy and sell rates, observation time, and methodology. Not a cash quote.');
   let answer = `${quoteDescription} ${es
     ? 'USDT se usa como referencia del USD. Se intentan actualizaciones periódicas y puede haber demoras. Consultá la metodología y el historial; la composición de fuentes de esta lectura no está confirmada aquí.'

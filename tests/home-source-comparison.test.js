@@ -105,7 +105,8 @@ test('middleware ES/EN GET shares existing data requests and preserve metadata, 
    const method='GET';
    calls.length=0;
    const response=await middleware(new Request('https://www.boliviablue.com/'+(language==='en'?'?lang=en':''),{method,headers:{accept:'text/html'}}));
-   assert.equal(response.status,200);assert.equal(calls.length,4);
+   assert.equal(response.status,200);assert.equal(calls.length,language==='es' ? 4 : 3);
+   assert.equal(calls.filter(url=>url.includes('view=home-summary')).length,language==='es' ? 1 : 0);
    assert.ok(calls.some(url=>url.includes('feature=dollar-snapshot')));
    const html=await response.text();if(method==='HEAD'){assert.equal(html,'');continue;}
    const document=documentFor(html);
@@ -138,4 +139,19 @@ test('only compare current, same-day P2P and BCB evidence', () => {
     {official_observation:{...rate.official_observation,source_date:'2026-10-23'}}]) {
     assert.doesNotMatch(renderHomeSourceComparison({...rate,...changes},'es',now), /data-home-gap/);
   }
+});
+
+test('100 USDT payout uses sell-side proceeds and same-day verified BCB data', () => {
+ const model = (row, clock=now) => homeSourceComparison(row,'en',clock).payout;
+ assert.equal(model(rate).difference,'Bs 8.00 more on P2P');
+ assert.match(model(rate).detail,/1,188.00.*1,196.00/);
+ for (const [mid, expected] of [[11.96,'Both amounts match.'],[12,'Bs 4.00 less on P2P']]) {
+   assert.equal(model({...rate, official_buy:mid,official_sell:mid,official_mid:mid,
+    official_observation:{...rate.official_observation,buy:mid,sell:mid,mid}}).difference,expected);
+ }
+ assert.equal(model(rate,Date.parse(time)+1200001),null);
+ for (const changes of [{is_stale:true},{source_observation:null},{official_observation:null},
+   {official_observation:{...rate.official_observation,source_date:'2026-10-23'}}]) {
+   assert.equal(model({...rate,...changes}),null);
+ }
 });

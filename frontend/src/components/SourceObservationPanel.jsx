@@ -18,6 +18,11 @@ function HomeSourceComparison({ rate, language, loading, error }) {
       {m.singleOfficial ? <>
         <p className="font-semibold tabular-nums">{m.officialValue} Bs/USD</p>
         {!error && m.gapLabel && <p data-home-gap className="text-sm font-semibold">{m.gapLabel}</p>}
+        {!error && m.payout && <div data-dollar-payout className="rounded-lg bg-sky-50 p-3 text-sm text-slate-900 dark:bg-sky-950 dark:text-sky-50">
+          <h4 className="font-semibold">{m.payout.heading}</h4>
+          <p>{m.payout.detail}</p>
+          <strong>{m.payout.difference}</strong>
+        </div>}
         {m.official.stale && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{c.officialStale}</p>}
         <p className="text-xs">{c.officialDate}: <time dateTime={m.official.official_source_date}>{m.official.official_source_date}</time></p>
         <p className="text-xs">{c.officialRetrieved}: <time dateTime={m.official.official_observed_at}>{m.officialObservation}</time></p>

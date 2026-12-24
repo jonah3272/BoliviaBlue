@@ -6,7 +6,7 @@ const path = require('node:path');
 const repo = path.resolve(__dirname, '..');
 const requireFrontend = createRequire(path.join(repo, 'frontend/package.json'));
 const { JSDOM } = requireFrontend('jsdom');
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://www.boliviablue.com/calculadora' });
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true, url: 'https://www.boliviablue.com/calculadora' });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true });
 Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
 const React = requireFrontend('react');

@@ -38,6 +38,6 @@ test('one promoted source panel retains every detailed rate mode, disclosure and
   assert.doesNotMatch(home, /<BlueRateCards/);
   assert.ok(home.indexOf('<HomeRateTabs') < home.indexOf('<MobileHeroRates'));
   assert.equal((home.match(/<AiCitationBlock/g) || []).length, 1);
-  for (const marker of ['<HomeRateTabs', '<RateTrioStrip', '<RateBinanceCta', '<SourceObservationPanel', '<AdSenseAutoAds', 'useAdsenseReady();', 'USDT es un criptoactivo, no efectivo USD.', 'Podemos recibir una comisión']) assert.ok(home.includes(marker), marker);
+  for (const marker of ['<HomeRateTabs', '<RateTrioStrip', '<FinancialOfferButton', '<SourceObservationPanel', '<AdSenseAutoAds', 'useAdsenseReady();', 'USDT es un criptoactivo, no efectivo USD.', 'Podemos recibir una comisión']) assert.ok(home.includes(marker), marker);
   assert.doesNotMatch(home, /Actualizado cada 15 min|Updated every 15 min/);
 });

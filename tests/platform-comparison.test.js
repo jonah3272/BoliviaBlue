@@ -10,7 +10,7 @@ const shared = readFileSync(new URL('../frontend/src/data/platformComparison.js'
 describe('qualified platform comparison', () => {
   it('keeps six distinct provider routes and the exact three owned referral destinations in both languages', () => {
     const destinations = {
-      eldorado: 'https://link.eldorado.io/MMLGEZcDf5b',
+      eldorado: 'https://link.eldorado.io/3iEwVCXc88b',
       binance: 'https://www.binance.com/referral/earn-together/refer2earn-usdc/claim?hl=en&ref=GRO_28502_RNV8W&utm_source=default',
       airtm: 'https://app.airtm.io/ivt/dasyl1sfs6fzr',
     };

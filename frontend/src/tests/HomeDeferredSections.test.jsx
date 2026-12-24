@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BrowserRouter, MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Home from '../pages/Home';
@@ -185,26 +185,28 @@ for (const language of ['es', 'en']) it(language + ' switches one hero and calcu
     const tabs = within(deck).getAllByRole('tab');
     expect(tabs.map(el => el.textContent)).toEqual(language === 'es' ? ['Paralelo','Oficial','Tarjeta'] : ['Parallel','Official','Card']);
     const input = deck.querySelector('input');
-    const output = deck.querySelector('output');
+    const output = deck.querySelector('#home-quick-receive');
     fireEvent.change(input,{ target: { value:'50' } });
-    expect(output).toHaveTextContent('602.50');
+    expect(output).toHaveValue('602.50');
+    expect(document.querySelector('[data-referral-task]')).toBeTruthy();
     fireEvent.keyDown(tabs[0],{ key:'ArrowRight' });
     expect(tabs[1]).toHaveFocus();
-    expect(output).toHaveTextContent('593.50');
+    expect(output).toHaveValue('593.50');
+    expect(document.querySelector('[data-referral-task]')).toBeNull();
     expect(deck.querySelector('.bb-primary').href).toContain('usd=50&rate=official');
     fireEvent.keyDown(tabs[1],{ key:'End' });
     expect(tabs[2]).toHaveFocus();
-    expect(output).toHaveTextContent('595.75');
+    await waitFor(() => expect(output).toHaveValue('595.75'));
     expect(deck.querySelector('#home-quote')).toHaveTextContent('Wise');
     fireEvent.click(within(deck).getByRole('button',{ name:'3%' }));
     const amount = (Math.round(11.915 / 1.03 * 10000) / 10000 * 50).toFixed(2);
-    expect(output.textContent).toBe(amount);
+    expect(output.value).toBe(amount);
     fireEvent.keyDown(tabs[2],{key:'Home'});
     expect(tabs[0]).toHaveFocus();
-    expect(output.textContent).toBe('602.50');
+    expect(output.value).toBe('602.50');
     act(() => window.dispatchEvent(new CustomEvent('bolivia-blue:set-rate-mode',{detail:'card'})));
     expect(input.value).toBe('50');
-    expect(output.textContent).toBe(amount);
+    expect(output.value).toBe(amount);
   } finally { mocks.rate = old; }
 });
 
@@ -216,14 +218,15 @@ it('shows the selected euro pair and keeps both reference tabs in dollars', asyn
     await mount();
     const market = document.querySelector('.bb-market');
     expect(market).toHaveTextContent('EUR / BOB');
-    expect(document.querySelector('.bb-fields output')).toHaveTextContent('1261.00');
+    expect(document.querySelector('#home-quick-receive')).toHaveValue('1261.00');
     fireEvent.click(within(market).getByRole('tab',{ name:'Official' }));
     expect(market).toHaveTextContent('USD / BOB');
     expect(market).not.toHaveTextContent('12.71');
-    expect(document.querySelector('.bb-fields output')).toHaveTextContent('No current quote');
+    expect(document.querySelector('#home-quick-receive')).toHaveValue('');
+    expect(document.querySelector('.bb-hint')).toHaveTextContent('No current quote');
     fireEvent.click(within(market).getByRole('tab',{ name:'Card' }));
     expect(market).toHaveTextContent('USD / BOB');
-    expect(document.querySelector('.bb-fields output')).toHaveTextContent('1191.50');
+    await waitFor(() => expect(document.querySelector('#home-quick-receive')).toHaveValue('1191.50'));
   } finally { mocks.rate = old; }
 });
 
@@ -239,8 +242,8 @@ it('uses the same bank sides as the full calculator when official buy and sell d
     await mount();
     const deck = document.querySelector('.bb-deck');
     fireEvent.click(within(deck).getByRole('tab', { name: 'Official' }));
-    expect(deck.querySelector('output')).toHaveTextContent('686.00');
+    expect(deck.querySelector('#home-quick-receive')).toHaveValue('686.00');
     fireEvent.click(deck.querySelector('.bb-presets a:last-child'));
-    expect(deck.querySelector('output').textContent).toBe((1000 / 6.96).toFixed(4));
+    expect(deck.querySelector('#home-quick-receive').value).toBe((1000 / 6.96).toFixed(4));
   } finally { mocks.rate = old; }
 });

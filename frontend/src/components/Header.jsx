@@ -80,7 +80,7 @@ function Header({ subtitle } = {}) {
                   link_label: 'header_binance',
                 })
               }
-              aria-label={language === 'es' ? 'Comprar dólares con Binance' : 'Buy dollars with Binance'}
+              aria-label={language === 'es' ? 'Invitación a Binance Earn Together' : 'Binance Earn Together invitation'}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-yellow-500/70 dark:border-yellow-400/50 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-50 dark:hover:bg-yellow-900/10 hover:border-yellow-600 dark:hover:border-yellow-400 transition-all duration-200 text-sm font-medium whitespace-nowrap"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -102,7 +102,7 @@ function Header({ subtitle } = {}) {
                   link_label: 'header_airtm',
                 })
               }
-              aria-label={language === 'es' ? 'Comprar bolivianos con Airtm' : 'Buy bolivianos with Airtm'}
+              aria-label={language === 'es' ? 'Invitación a Airtm' : 'Airtm invitation'}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-cyan-500/70 dark:border-cyan-400/50 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/10 hover:border-cyan-600 dark:hover:border-cyan-400 transition-all duration-200 text-sm font-medium whitespace-nowrap"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">

@@ -2,11 +2,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { getFinancialOffer, getPartnerAds, BUY_USDT_INTENT, RECEIVE_PAYMENTS_INTENT } from '../frontend/src/config/referrals.js';
+import { TAKENOS_TAG, getFinancialOffer, getPartnerAds, BUY_USDT_INTENT, RECEIVE_PAYMENTS_INTENT } from '../frontend/src/config/referrals.js';
 import { getBuyGuidePage } from '../frontend/src/data/buyGuidePage.js';
 const source = (name) => readFileSync(new URL(`../frontend/src/${name}`, import.meta.url), 'utf8');
 const expected = {
-  eldorado: 'https://link.eldorado.io/MMLGEZcDf5b',
+  eldorado: 'https://link.eldorado.io/3iEwVCXc88b',
   takenos: 'https://takenos.go.link/?adj_t=1ptq1hru&adj_label=rjhasnoemail',
   binance: 'https://www.binance.com/referral/earn-together/refer2earn-usdc/claim?hl=en&ref=GRO_28502_RNV8W&utm_source=default',
   meru: 'https://getmeru.com/referrals/?referralCode=NGPFPG',
@@ -21,6 +21,7 @@ describe('financial offer intent and destinations', () => {
       for (const ad of ads) assert.equal(ad.href, expected[ad.partner]);
       assert.equal(ads[0].partner, 'eldorado');
       assert.equal(ads[1].partner, 'takenos');
+      assert.equal(new URL(ads[1].href).searchParams.get('adj_label'), TAKENOS_TAG);
       assert.equal(ads[2].partner, 'binance');
       assert.doesNotMatch(JSON.stringify(ads), /\$5|\+\$|TakeCard|Takecard|Airalo|20%|\$20/);
     }
@@ -57,13 +58,21 @@ describe('financial offer intent and destinations', () => {
     assert.doesNotMatch(source('components/PartnerAdCarousel.jsx'), /setInterval|SlideArt|\+\$5/);
     assert.doesNotMatch(source('components/PlatformRatesBoard.jsx'), /\$5|\+\$5|'Bono'|'Bonus'/);
   });
-  it('keeps a short visible commission disclosure directly below the mobile home offer', () => {
+  it('matches one disclosed offer to the active USDT direction and hides it for other currencies', () => {
     const home = source('pages/Home.jsx');
-    const hero = home.slice(home.indexOf('<div className="mt-3 flex flex-col md:hidden'), home.indexOf('{/* Rates + buy CTA'));
-    assert.match(hero, /<FinancialOfferButton placement="home_mobile_hero"[^>]*>[\s\S]*?<\/FinancialOfferButton>\s*<p className="text-\[11px\] text-gray-500 dark:text-gray-400">\{language === 'es' \? 'Podemos recibir una comisión' : 'We may earn a commission'\}<\/p>/);
-    assert.match(hero, /Crear mi cuenta El Dorado/);
-    assert.match(hero, /Create my El Dorado account/);
-    assert.doesNotMatch(hero, /Referral link;|Enlace de referido;|USDT is a cryptoasset|Aplican costos y requisitos/);
+    assert.equal(home.split('<FinancialOfferButton').length - 1, 1);
+    assert.match(home, /dollar && quickResult && \(\s*<aside data-referral-task="dollar"/);
+    assert.ok(home.includes("intent: fromBob ? 'buy_usdt' : 'sell_usdt'"));
+    assert.match(home, /placement="home_converter" offer=\{homeOffer\}/);
+    assert.ok(home.includes('Podemos recibir una comisión'));
+    assert.ok(home.includes('We may earn a commission'));
+    const calculator = source('components/CurrencyCalculator.jsx');
+    assert.ok(calculator.includes("!useOfficial && selectedCurrency === 'USD' && ("));
+    assert.ok(calculator.includes("intent: convertFromBOB ? 'buy_usdt' : 'sell_usdt'"));
+    const euro = source('pages/EuroToBoliviano.jsx');
+    assert.ok(euro.includes('placement="euro_client_payment"'));
+    assert.ok(euro.includes('getFinancialOffer(language, RECEIVE_PAYMENTS_INTENT)'));
+    assert.doesNotMatch(home, /home_quick_convert|home_after_rates/);
     const guide = source('components/EldoradoMoneyGuide.jsx');
     assert.match(guide, /USDT is not USD cash or a bank deposit/);
     assert.match(guide, /El saldo USDT no es efectivo USD ni un depósito bancario/);

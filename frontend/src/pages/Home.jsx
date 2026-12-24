@@ -17,7 +17,7 @@ import Footer from '../components/Footer';
 import { HomeRateTabs, HomeReference } from '../components/HomeRateTabs';
 import useHomeQuotes from '../hooks/useHomeQuotes';
 import { formatRate } from '../utils/formatters';
-import RateBinanceCta from '../components/RateBinanceCta';
+import { getFinancialOffer } from '../config/referrals';
 import RateTrioStrip from '../components/RateTrioStrip';
 import TravelersGuideTeaser from '../components/TravelersGuideTeaser';
 import AiCitationBlock from '../components/AiCitationBlock';
@@ -92,6 +92,15 @@ function Home() {
   const showOfficial = quote.mode === 'official';
   const isCard = quote.mode === 'card';
   const dollar = quote.mode === 'blue' && quote.currency === 'USD';
+  const homeOffer = {
+    ...getFinancialOffer(language),
+    id: fromBob ? 'eldorado_bob_usdt' : 'eldorado_usdt_bob',
+    intent: fromBob ? 'buy_usdt' : 'sell_usdt',
+    variant: 'direction_v4',
+    cta: fromBob
+      ? (es ? 'Abrir El Dorado para comprar' : 'Open El Dorado to buy')
+      : (es ? 'Abrir El Dorado para vender' : 'Open El Dorado to sell'),
+  };
   const cross = quote.mode === 'blue' && !dollar;
   const currency = quote.currency;
 
@@ -304,6 +313,39 @@ function Home() {
               <a className="bb-primary" href={action.href}>{action.label}<span aria-hidden>→</span></a>
             </div>
           </div>
+          {dollar && quickResult && (
+            <aside data-referral-task="dollar" className="google-anno-skip max-w-3xl mx-auto mt-3 p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-gray-900 text-left text-gray-900 dark:text-white">
+              <div role="group" aria-label={es ? 'Operación P2P' : 'P2P transaction'} className="grid grid-cols-2 rounded-xl bg-white p-1 dark:bg-gray-800">
+                {[true, false].map(buy => (
+                  <button type="button" key={String(buy)} data-buy-preview={buy || undefined} aria-pressed={buy === fromBob}
+                    className={`min-h-11 rounded-lg text-sm font-semibold ${buy === fromBob ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : ''}`}
+                    onClick={() => {
+                      if (buy === fromBob) return;
+                      setTarget(false);
+                      setFromBob(buy);
+                      setAmount(String(Number(quickResult)));
+                    }}>
+                    {buy ? (es ? 'Comprar USDT' : 'Buy USDT') : (es ? 'Vender USDT' : 'Sell USDT')}
+                  </button>
+                ))}
+              </div>
+              <h2 aria-live="polite" className="mt-3 font-bold break-words">{fromBob
+                ? (es ? `Buscá ofertas para Bs ${normalizedAmount}` : `Find offers for ${normalizedAmount} BOB`)
+                : (es ? 'Recibí bolivianos por tus USDT' : 'Get bolivianos for your USDT')}</h2>
+              <p className="text-sm mt-1">{fromBob
+                ? (es ? 'En El Dorado, elegí BOB y revisá cuántos USDT recibís después de comisiones.' : 'Choose BOB in El Dorado and check how much USDT you receive after fees.')
+                : (es ? 'Compará límites, comisiones y formas de cobro en El Dorado.' : 'Compare limits, fees and payment methods in El Dorado.')}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4">
+                <FinancialOfferButton placement="home_converter" offer={homeOffer} className="w-full sm:w-auto" />
+                <Link className="inline-flex min-h-11 items-center text-sm underline" state={fromBob ? { buyerBudget: normalizedAmount } : null}
+                  to={`/comprar-dolares?intent=buy_usdt&operation=${fromBob ? 'buy' : 'sell'}${es ? '' : '&lang=en'}#guia`}>
+                  {es ? 'Ver los pasos y costos' : 'See steps and fees'}
+                </Link>
+              </div>
+              <p className="text-xs">{es ? 'Abre la app o su descarga. Requiere verificar tu identidad. No crea una orden.' : 'Opens the app or download page. Identity verification required. No order is placed.'}</p>
+              <p className="text-xs mt-1">{es ? 'Enlace de referido. Podemos recibir una comisión. USDT es un criptoactivo, no efectivo USD.' : 'Referral link. We may earn a commission. USDT is a cryptoasset, not USD cash.'}</p>
+            </aside>
+          )}
           {dollar && quickResult && <QuoteCheck key={String(fromBob)} es={es} amount={normalizedAmount} buying={fromBob} reference={quote[side]} />}
           <HomeMarketSummary language={language} />
           <div className="bb-tools">
@@ -340,10 +382,6 @@ function Home() {
               </a>
             </div>
             <div className="mt-3 flex flex-col md:hidden items-center gap-2">
-              <FinancialOfferButton placement="home_mobile_hero" className="h-11 w-full max-w-xs justify-center">
-                {language === 'es' ? 'Crear mi cuenta El Dorado' : 'Create my El Dorado account'}
-              </FinancialOfferButton>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">{language === 'es' ? 'Podemos recibir una comisión' : 'We may earn a commission'}</p>
               <MobileMoneyActions language={language} />
             </div>
           </div>
@@ -386,23 +424,6 @@ function Home() {
               />
             </div>
             <div className="mt-4 max-w-5xl mx-auto rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-gray-800 p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-gray-900 dark:text-white">{language === 'es' ? '¿Pagar con QR o tarjeta?' : 'Pay by QR or card?'}</h2><p className="text-sm text-gray-600 dark:text-gray-300">{language === 'es' ? 'Compará la cotización de tu app y todas las comisiones para la misma compra.' : 'Compare your app quote and all fees for the same purchase.'}</p></div><Link className="inline-flex min-h-11 items-center rounded-lg bg-sky-700 text-white px-4 py-2 font-semibold" to={`/comparar-qr-tarjeta${language === 'en' ? '?lang=en' : ''}`}>{language === 'es' ? 'Comparar QR y tarjeta →' : 'Compare QR and card →'}</Link></div>
-            <div className="mt-4 max-w-3xl mx-auto">
-              <RateBinanceCta placement="home_after_rates" midRate={midRate} />
-            </div>
-
-              {quickResult !== null && (
-                <FinancialOfferButton
-                  placement="home_quick_convert"
-                  className="mt-2 h-11 w-full justify-center text-sm"
-                >
-                  {language === 'es' ? 'Crear mi cuenta El Dorado' : 'Create my El Dorado account'}
-                </FinancialOfferButton>
-              )}
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center max-w-md mx-auto">
-              {language === 'es'
-                ? 'Referencia P2P, no una orden. USDT es un criptoactivo, no efectivo USD. Confirmá precio, costos y requisitos en El Dorado. Enlace de referido; podemos recibir una comisión.'
-                : 'P2P reference, not an order. USDT is a cryptoasset, not USD cash. Confirm price, costs and requirements in El Dorado. Referral link; we may earn a commission.'}
-            </p>
             <p className="mt-3 text-center flex flex-wrap justify-center gap-2">
               <Link to={language === 'es' ? '/real-a-boliviano' : '/real-a-boliviano?lang=en'} className="rounded-lg bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                 {language === 'es' ? 'Real brasileño (BRL a BOB) →' : 'Brazilian real (BRL to BOB) →'}

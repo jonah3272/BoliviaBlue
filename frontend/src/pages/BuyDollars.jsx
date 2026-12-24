@@ -63,12 +63,12 @@ function BuyDollars() {
   const selectOperation = (nextOperation) => {
     const next = new URLSearchParams(params);
     next.set('operation', nextOperation);
-    setParams(next, { preventScrollReset: true });
+    setParams(next, { preventScrollReset: true, state: location.state });
   };
   const selectIntent = (nextIntent) => {
     const next = new URLSearchParams(params);
     next.set('intent', nextIntent);
-    setParams(next, { preventScrollReset: true });
+    setParams(next, { preventScrollReset: true, state: location.state });
   };
   return <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
     <PageMeta title={page.title}
@@ -88,7 +88,7 @@ function BuyDollars() {
         <div className="mt-4"><FinancialOfferCard placement="buy_page_top" offer={offer} intent={intent} midRate={midRate} guideHref={`?${params.toString()}#guia`} /></div>
       </section>
       <section id="guia" className="scroll-mt-[calc(var(--bb-header-height,117px)+4rem)] rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 sm:p-7">
-        {intent === BUY_USDT_INTENT ? <EldoradoMoneyGuide offer={offer} direction={operation} onDirectionChange={selectOperation} currentRate={currentRate} /> : <>
+        {intent === BUY_USDT_INTENT ? <EldoradoMoneyGuide buyerBudget={location.state?.buyerBudget} offer={offer} direction={operation} onDirectionChange={selectOperation} currentRate={currentRate} /> : <>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{offer.guideLabel}</h2>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{offer.brand} · {offer.qualification}</p>
         <ol className="mt-5 space-y-5">{offer.steps.map(([title, body], index) => <li key={`${offer.id}-${index}`} className="flex gap-3">

@@ -10,7 +10,7 @@ import {
   getPartnerAds,
 } from '../config/referrals';
 import { trackReferralClicked, trackRelatedLinkClicked } from '../utils/analyticsEvents';
-import { OfferExposure } from './FinancialOfferCard';
+import { InviteCode, OfferExposure } from './FinancialOfferCard';
 import { formatRate } from '../utils/formatters';
 
 const META = {
@@ -21,7 +21,6 @@ const META = {
     btn: 'bg-amber-500 text-stone-950 hover:bg-amber-400',
     btnSecondary: 'border-amber-400/50 text-amber-200 hover:bg-amber-500/10',
     cta: { es: 'Crear mi cuenta El Dorado', en: 'Create my El Dorado account' },
-    cta2: { es: 'Comprar USDT con BOB', en: 'Buy USDT with BOB' },
   },
   takenos: {
     href: TAKENOS_REFERRAL_LINK,
@@ -30,7 +29,6 @@ const META = {
     btn: 'bg-violet-600 text-white hover:bg-violet-500',
     btnSecondary: 'border-violet-400/50 text-violet-200 hover:bg-violet-500/10',
     cta: { es: 'Abrir o descargar Takenos', en: 'Open or download Takenos' },
-    cta2: { es: 'Cobrar del exterior', en: 'Get paid from abroad' },
   },
   meru: {
     href: MERU_REFERRAL_LINK,
@@ -39,10 +37,6 @@ const META = {
     btn: 'bg-indigo-600 text-white hover:bg-indigo-500',
     btnSecondary: 'border-indigo-400/50 text-indigo-200 hover:bg-indigo-500/10',
     cta: { es: 'Abrir Meru', en: 'Open Meru' },
-    cta2: {
-      es: `Código de referido: ${MERU_REFERRAL_CODE}`,
-      en: `Referral code: ${MERU_REFERRAL_CODE}`,
-    },
   },
   airtm: {
     href: AIRTM_REFERRAL_LINK,
@@ -51,7 +45,6 @@ const META = {
     btn: 'bg-sky-500 text-white hover:bg-sky-400',
     btnSecondary: 'border-sky-400/50 text-sky-200 hover:bg-sky-500/10',
     cta: { es: 'Conocer más', en: 'Learn more' },
-    cta2: { es: 'Crear cuenta', en: 'Create account' },
   },
   binance: {
     href: BINANCE_REFERRAL_LINK,
@@ -245,6 +238,7 @@ export default function PlatformRatesBoard({ placement = 'buy_page_platforms' })
                   </div>
 
                   <div className="mt-auto flex flex-col gap-2">
+                    {['meru', 'takenos'].includes(p.id) && <InviteCode partner={p.id} language={language} placement={placement} />}
                     <a
                       href={meta.href}
                       target="_blank"
@@ -255,17 +249,13 @@ export default function PlatformRatesBoard({ placement = 'buy_page_platforms' })
                       {meta.cta[es ? 'es' : 'en']}
                     </a>
                     <span className="text-center text-[10px] text-gray-500 dark:text-gray-400">{es ? 'Enlace de referido; pueden aplicar condiciones' : 'Referral link; terms may apply'}</span>
-                    <a
-                      href={meta.secondaryHref || meta.href}
-                      target="_blank"
-                      rel={meta.secondaryHref ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}
-                      onClick={() => meta.secondaryHref
-                        ? trackRelatedLinkClicked({ language, destination: meta.secondaryHref, link_label: `platform_board_existing_${p.id}`, page_type: 'platform_board' })
-                        : onClick(p.id, meta.href, `platform_board_secondary_${p.id}`)}
+                    {meta.secondaryHref && <a
+                      href={meta.secondaryHref} target="_blank" rel="noopener noreferrer"
+                      onClick={() => trackRelatedLinkClicked({ language, destination: meta.secondaryHref, link_label: `platform_board_existing_${p.id}`, page_type: 'platform_board' })}
                       className={`inline-flex min-h-[44px] px-2 py-2 text-center items-center justify-center rounded-xl border text-sm font-semibold transition ${meta.btnSecondary}`}
                     >
                       {meta.cta2[es ? 'es' : 'en']}
-                    </a>
+                    </a>}
                   </div>
                 </OfferExposure>
               );

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { FinancialOfferButton } from './FinancialOfferCard';
+import { amountValue } from '../utils/homeExchange';
 import CashOutGuide from './CashOutGuide';
 import { calculateGuideConversion, guideMarketReference } from '../utils/guideConversion';
 import { getEldoradoGuide, ELDORADO_GUIDE_CHECKED, ELDORADO_GUIDE_SOURCES } from '../data/eldoradoGuide';
 
-export default function EldoradoMoneyGuide({ offer, direction, onDirectionChange, currentRate }) {
+export default function EldoradoMoneyGuide({ buyerBudget, offer, direction, onDirectionChange, currentRate }) {
   const es = useLanguage()?.language !== 'en';
   const selling = direction === 'sell';
   const guide = getEldoradoGuide(es ? 'es' : 'en', direction);
-  const [values, setValues] = useState({ buy: { amount: '', price: '', deduction: '' }, sell: { amount: '', price: '', deduction: '' } });
+  const [values, setValues] = useState({ buy: { amount: amountValue(buyerBudget), price: '', deduction: '' }, sell: { amount: '', price: '', deduction: '' } });
   const [example, setExample] = useState({ buy: { price: false, deduction: false }, sell: { price: false, deduction: false } });
   const fields = values[direction];
   const result = calculateGuideConversion({ direction, ...fields });
@@ -44,6 +45,11 @@ export default function EldoradoMoneyGuide({ offer, direction, onDirectionChange
       {['buy', 'sell'].map((value) => <button type="button" key={value} aria-pressed={direction === value} onClick={() => onDirectionChange(value)}
         className={`min-w-0 min-h-[52px] rounded-xl border p-3 text-sm font-semibold ${direction === value ? 'bg-amber-400 border-amber-400 text-stone-950' : 'bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200'}`}>{value === 'buy' ? (es ? 'Pago BOB → Recibo USDT' : 'Pay BOB → Receive USDT') : (es ? 'Vendo USDT → Recibo BOB' : 'Sell USDT → Receive BOB')}</button>)}
     </div>
+    {!selling && fields.amount && buyerBudget && fields.amount === amountValue(buyerBudget) && (
+      <a className="inline-flex min-h-11 items-center text-sm font-semibold underline" href="#guide-conversion-title">
+        {es ? `Calcular cuánto recibís por Bs ${fields.amount}` : `Check what you get for ${fields.amount} BOB`}
+      </a>
+    )}
     <h3 className="mt-5 text-xl font-bold text-gray-900 dark:text-white">{offer.guideLabel}</h3>
     <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{offer.guideSummary}</p>
     <div className="mt-4 rounded-xl bg-sky-50 dark:bg-sky-950/40 p-4 text-sm text-gray-700 dark:text-gray-200">

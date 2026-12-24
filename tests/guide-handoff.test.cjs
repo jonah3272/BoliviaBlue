@@ -78,7 +78,7 @@ it('shares direction, handoff and unchanged commercial disclosure with initial H
     assert.ok(initial.body.textContent.includes(base.disclosure));
     assert.equal(page.offer.disclosure, base.disclosure);
     assert.equal(page.offer.qualification, base.qualification);
-    assert.equal(page.offer.href, 'https://link.eldorado.io/MMLGEZcDf5b');
+    assert.equal(page.offer.href, 'https://link.eldorado.io/3iEwVCXc88b');
     assert.equal(page.offer.variant, 'handoff_v2');
     assert.equal(page.offer.id, operation === 'sell' ? 'eldorado_usdt_bob' : 'eldorado_bob_usdt');
     assert.equal(page.offer.intent, operation === 'sell' ? 'sell_usdt' : 'buy_usdt');
@@ -97,10 +97,13 @@ it('updates rendered goals and every guide CTA through direction, intent and his
   const { getBuyGuidePage } = await model();
   for (language of ['es', 'en']) {
     const root = createRoot(document.getElementById('root'));
-    const router = createMemoryRouter([{ path: '*', element: h(Guide) }], { initialEntries: [`/comprar-dolares?intent=buy_usdt&operation=buy&lang=${language}#guia`] });
+    const router = createMemoryRouter([{ path: '*', element: h(Guide) }], { initialEntries: [{ pathname: '/comprar-dolares', search: `?intent=buy_usdt&operation=buy&lang=${language}`, hash: '#guia', state: { buyerBudget: '819.25' } }] });
     await settle(() => root.render(h(RouterProvider, { router })));
     const check = (operation) => {
       const page = getBuyGuidePage(language, 'buy_usdt', operation);
+      const amount = document.querySelector('[aria-labelledby="guide-conversion-title"] input');
+      assert.equal(amount.value, operation === 'buy' ? '819.25' : '');
+      assert.ok(!router.state.location.search.includes('819.25'));
       assert.equal(goal().querySelector('[aria-pressed="true"]').textContent, page.usdtGoalLabel);
       assert.equal(document.querySelector('[data-eldorado-guide]').getAttribute('data-eldorado-guide'), operation);
       assert.equal([...document.querySelectorAll('p')].filter(p => p.textContent === page.offer.handoff).length, 2);
@@ -122,6 +125,7 @@ it('updates rendered goals and every guide CTA through direction, intent and his
         assert.equal(params.link_label, page.offer.cta);
         assert.equal(params.language, language);
         assert.equal(params.destination, page.offer.href);
+        assert.ok(!JSON.stringify(params).includes('819.25'));
         for (const key of ['value', 'currency', 'revenue', 'qualified', 'signed_up']) assert.equal(key in params, false);
       }
       assert.equal(events.filter(e => e.name === 'outbound_source_clicked').length, 3);

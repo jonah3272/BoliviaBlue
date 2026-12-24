@@ -8,8 +8,9 @@ export const BINANCE_P2P_LINK = BINANCE_REFERRAL_LINK;
 
 export const AIRTM_REFERRAL_LINK = 'https://app.airtm.io/ivt/dasyl1sfs6fzr';
 
-export const ELDORADO_REFERRAL_LINK = 'https://link.eldorado.io/MMLGEZcDf5b';
+export const ELDORADO_REFERRAL_LINK = 'https://link.eldorado.io/3iEwVCXc88b';
 
+export const TAKENOS_TAG = 'rjhasnoemail';
 export const TAKENOS_REFERRAL_LINK =
   'https://takenos.go.link/?adj_t=1ptq1hru&adj_label=rjhasnoemail';
 
@@ -97,7 +98,7 @@ export function getPartnerAds(language = 'es') {
     id: 'meru_account', partner: 'meru', brand: 'Meru', href: MERU_REFERRAL_LINK,
     intent: 'compare_providers', variant: OFFER_VARIANT, theme: 'meru',
     cta: es ? 'Conocer Meru' : 'Explore Meru',
-    pathDesc: es ? `Consultá los servicios y costos disponibles. Código de referido: ${MERU_REFERRAL_CODE}. No prometemos un bono.` : `Review available services and fees. Referral code: ${MERU_REFERRAL_CODE}. No bonus is promised.`,
+    pathDesc: es ? `Consultá los servicios y costos disponibles. La invitación no garantiza un bono.` : `Review available services and fees. The invitation does not guarantee a bonus.`,
     bestFor: es ? 'Comparar otra cuenta digital' : 'Compare another digital account',
   }, {
     id: 'airtm_account', partner: 'airtm', brand: 'Airtm', href: AIRTM_REFERRAL_LINK,

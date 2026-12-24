@@ -6,6 +6,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { trackCalculatorUsage, trackCalculatorCurrencySwitch, trackCalculatorSwap } from '../utils/analytics';
 import { trackCalculatorUsed } from '../utils/analyticsEvents';
 import { calculatorRate, isP2PReferenceCurrency } from '../utils/calculatorRates';
+import { getFinancialOffer } from '../config/referrals';
 import { FinancialOfferButton } from './FinancialOfferCard';
 import OfficialRateNote from './OfficialRateNote';
 
@@ -553,15 +554,18 @@ function CurrencyCalculator({ presetRequest }) {
                       {copied ? (es ? 'Copiado' : 'Copied') : (es ? 'Copiar' : 'Copy')}
                     </button>
                   </div>
-                  {!useOfficial && (
+                  {!useOfficial && selectedCurrency === 'USD' && (
                     <FinancialOfferButton
                       placement="calculator_result"
+                      offer={{ ...getFinancialOffer(language), variant: 'direction_v3',
+                        id: convertFromBOB ? 'eldorado_bob_usdt' : 'eldorado_usdt_bob',
+                        intent: convertFromBOB ? 'buy_usdt' : 'sell_usdt',
+                        cta: convertFromBOB ? (es ? 'Comprar USDT en El Dorado' : 'Buy USDT on El Dorado')
+                          : (es ? 'Vender USDT en El Dorado' : 'Sell USDT on El Dorado') }}
                       className="h-11 w-full text-sm"
-                    >
-                      {language === 'es' ? 'Crear mi cuenta El Dorado' : 'Create my El Dorado account'}
-                    </FinancialOfferButton>
+                    />
                   )}
-                  {!useOfficial && <p className="google-anno-skip text-[11px] text-gray-500 dark:text-gray-400">{es ? 'Enlace de referido; podemos recibir una comisión. USDT es un criptoactivo. Confirmá precio y costos en El Dorado; esta referencia no se transfiere a una orden.' : 'Referral link; we may earn a commission. USDT is a cryptoasset. Confirm price and costs in El Dorado; this reference does not carry into an order.'}</p>}
+                  {!useOfficial && selectedCurrency === 'USD' && <p className="google-anno-skip text-[11px] text-gray-500 dark:text-gray-400">{es ? 'Enlace de referido; podemos recibir una comisión. USDT es un criptoactivo. Confirmá precio y costos en El Dorado; esta referencia no se transfiere a una orden.' : 'Referral link; we may earn a commission. USDT is a cryptoasset. Confirm price and costs in El Dorado; this reference does not carry into an order.'}</p>}
                 </div>
               )}
 

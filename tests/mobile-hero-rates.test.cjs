@@ -74,7 +74,7 @@ describe('homepage hero reserved quote rows', () => {
       }
     }
   });
-  it('is mounted once for all widths before sources, secondary actions and the unchanged mobile offer', () => {
+  it('is mounted once for all widths before sources, secondary actions and the converter offer', () => {
     const home = readFileSync(join(__dirname, '../frontend/src/pages/Home.jsx'), 'utf8');
     const hero = home.slice(home.indexOf('<section data-home-rate-hero'), home.indexOf('{/* Rates + buy CTA'));
     assert.equal((hero.match(/<MobileHeroRates\b/g) || []).length, 1);
@@ -84,7 +84,7 @@ describe('homepage hero reserved quote rows', () => {
     assert.equal((hero.match(/<h1\b/g) || []).length, 1);
     assert.match(hero, /text-2xl md:text-5xl/);
     assert.match(hero, /Referencia P2P USDT\/BOB · Bs por USD/);
-    assert.match(hero, /placement="home_mobile_hero"/);
+    assert.match(hero, /placement="home_converter"/);
     assert.doesNotMatch(hero, /live\.buyStr &&|live\.times\(100\) &&|updated_at_iso &&/);
     const source = readFileSync(join(__dirname, '../frontend/src/components/MobileHeroRates.jsx'), 'utf8');
     assert.doesNotMatch(source, /fetch\(|useRate\(|localStorage|trackEvent/);

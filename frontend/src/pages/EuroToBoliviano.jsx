@@ -15,6 +15,8 @@ import { useAdsenseReady } from '../hooks/useAdsenseReady';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { travelGuidePath } from '../config/travelGuide';
 import { localizedLocation } from '../utils/pageLocale';
+import { FinancialOfferButton, InviteCode } from '../components/FinancialOfferCard';
+import { getFinancialOffer, RECEIVE_PAYMENTS_INTENT } from '../config/referrals';
 import { trackRelatedLinkClicked } from '../utils/analyticsEvents';
 
 
@@ -212,6 +214,17 @@ function EuroToBoliviano() {
             </div>
           </div>
         </div>
+        <details className="google-anno-skip mx-auto mb-4 max-w-md rounded-xl border border-sky-200 p-3 text-left text-gray-900 dark:text-white" data-referral-task="euro">
+          <summary className="min-h-11 py-2 cursor-pointer text-sm font-semibold">
+            {language === 'es' ? '¿Te pagan en euros desde el exterior?' : 'Getting paid in euros from abroad?'}
+          </summary>
+          <p className="text-sm">{language === 'es'
+            ? 'Si trabajás con clientes del exterior, revisá en Takenos si podés recibir EUR y cuánto cuesta retirar a Bolivia. La cotización de arriba no es una oferta de Takenos.'
+            : 'If you work with overseas clients, check whether you can receive EUR in Takenos and what withdrawing in Bolivia costs. The rate above is not a Takenos quote.'}</p>
+          <p className="my-2 text-xs">{language === 'es' ? 'Requiere verificación de identidad. Takenos no es un banco. Enlace de referido. Podemos recibir una recompensa.' : 'Identity verification required. Takenos is not a bank. Referral link. We may earn a reward.'}</p>
+          <InviteCode partner="takenos" language={language} placement="euro_client_payment" />
+          <FinancialOfferButton placement="euro_client_payment" offer={{...getFinancialOffer(language, RECEIVE_PAYMENTS_INTENT), variant: 'euro_payment_v1'}} />
+        </details>
         <CurrencyRateSnapshot
           language={language}
           accent="blue"

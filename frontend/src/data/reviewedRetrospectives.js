@@ -1,3 +1,4 @@
+import { isReservedBlogSlug } from './blogPublication.js';
 import { RETROSPECTIVE_RELEASES } from './retrospectiveReleases.js';
 
 // Compare timestamp values without discarding PostgreSQL microseconds. PostgREST
@@ -59,6 +60,6 @@ export function retrospectiveNotice(review, language = 'es') {
 }
 
 export function isDiscoverableBlogArticle(article) {
-  if (!article || typeof article.slug !== 'string' || article.category === 'daily-evidence') return false;
+  if (!article || isReservedBlogSlug(article.slug) || article.category === 'daily-evidence') return false;
   return !article.slug.startsWith('analisis-diario-') || Boolean(reviewedRetrospective(article));
 }

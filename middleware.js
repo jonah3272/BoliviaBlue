@@ -1,3 +1,4 @@
+import { isReservedBlogSlug } from './frontend/src/data/blogPublication.js';
 import durable from './shared/dollarSnapshot.cjs';
 import { bolivianoRates, comparisonLanguage, renderComparison } from './seo/boliviano.js';
 import { renderPressStories } from './frontend/src/data/pressStories.js';
@@ -677,6 +678,18 @@ async function euroFor(origin) {
 }
 
 export default async function middleware(request) {
+  const url = new URL(request.url);
+  const path = normalizePath(url.pathname);
+  if (path.startsWith('/blog/')) {
+    let slug;
+    try { slug = decodeURIComponent(path.slice(6)); } catch { slug = ''; }
+    if (isReservedBlogSlug(slug)) {
+      return new Response(request.method === 'HEAD' ? null : 'Artículo retirado / Article removed', {
+        status: 410,
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' },
+      });
+    }
+  }
   if (request.headers.get(SKIP_HEADER) === '1') {
     return;
   }
@@ -689,8 +702,6 @@ export default async function middleware(request) {
     return;
   }
 
-  const url = new URL(request.url);
-  const path = normalizePath(url.pathname);
   const lang = comparisonLanguage(path);
   if (lang) {
     let raw = null;

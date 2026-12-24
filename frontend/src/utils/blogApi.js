@@ -1,3 +1,4 @@
+import { isReservedBlogSlug } from '../data/blogPublication.js';
 import { supabase } from './supabase';
 import { reviewedRetrospective, reviewedRetrospectiveIds, isDiscoverableBlogArticle } from '../data/reviewedRetrospectives';
 
@@ -53,6 +54,7 @@ export async function fetchBlogArticles(language = 'es') {
  * @returns {Promise<Object|null>} Blog article or null
  */
 export async function fetchBlogArticleBySlug(slug, language = 'es') {
+  if (isReservedBlogSlug(slug)) return null;
   try {
     const { data, error } = await supabase
       .from('blog_articles')

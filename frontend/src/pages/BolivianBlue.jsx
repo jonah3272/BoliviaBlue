@@ -97,6 +97,11 @@ function BolivianBlue() {
               : 'How to read a Bolivian Blue quote'}
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-400">{liveSeo.observation}</p>
+          <div data-quote-guide-links className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-sky-700 dark:text-sky-300">
+            {guide.actions.map(({ href, lang, label }) => (
+              <a key={href} className="underline" href={href} hrefLang={lang} lang={lang}>{label}</a>
+            ))}
+          </div>
         </div>
 
         <AiCitationBlock

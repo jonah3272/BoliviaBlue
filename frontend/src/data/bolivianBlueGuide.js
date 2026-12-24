@@ -1,6 +1,10 @@
 /** Route-specific explanations, shared by the crawl shell and mounted brand landing page. */
 export function bolivianBlueGuide(language = 'es') {
   return language === 'en' ? {
+    actions: [
+      { href: '/bolivian-blue', lang: 'es', label: 'Leer en español' },
+      { href: '/usdt-bolivia?lang=en', lang: 'en', label: 'Convert USDT to bolivianos' },
+    ],
     heading: 'Understanding the Bolivian Blue exchange rate',
     items: [
       ['What is a blue dollar?', 'In Bolivia, “blue dollar” means the dollar price quoted outside official exchange channels. The amount depends on how you exchange money. This page tracks digital USDT offers in bolivianos, so a cash dealer may quote a different price.'],
@@ -12,6 +16,10 @@ export function bolivianBlueGuide(language = 'es') {
       ['What can the historical chart tell me?', 'The chart provides earlier recorded references, not a forecast or a guarantee of an obtainable exchange rate. Compare timestamps, units and source coverage before interpreting changes. Historical records without source details cannot establish a same-method market trend. For a citation, preserve the observation time, the P2P USDT/BOB qualification and the page link. The history and methodology pages provide further context.'],
     ],
   } : {
+    actions: [
+      { href: '/bolivian-blue?lang=en', lang: 'en', label: 'Read in English' },
+      { href: '/usdt-bolivia', lang: 'es', label: 'Convertir USDT a bolivianos' },
+    ],
     heading: 'Cómo interpretar el tipo de cambio Bolivian Blue',
     items: [
       ['¿Qué significa dólar blue?', 'En Bolivia se llama dólar blue o paralelo al precio del dólar fuera de los canales oficiales. El monto depende de cómo cambiás tu dinero. Aquí seguimos ofertas digitales de USDT en bolivianos. Una casa de cambio puede ofrecer otro precio por billetes.'],

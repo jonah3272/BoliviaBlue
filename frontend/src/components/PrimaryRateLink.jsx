@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
+import { localizedHref } from '../utils/pageLocale.js';
 import { PRIMARY_RATE_URL } from '../config/seo';
 
 /** Funnel near-duplicate landings to the primary money URL */
@@ -15,7 +16,7 @@ export default function PrimaryRateLink({ className = '' }) {
         {es ? 'Cotización principal del día:' : 'Primary rate page:'}{' '}
       </span>
       <Link
-        to={PRIMARY_RATE_URL}
+        to={localizedHref(PRIMARY_RATE_URL, language)}
         className="font-bold text-sky-700 dark:text-sky-300 hover:underline"
       >
         {es ? 'Dólar blue hoy →' : 'Blue dollar today →'}

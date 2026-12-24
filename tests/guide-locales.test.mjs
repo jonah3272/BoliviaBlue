@@ -95,3 +95,20 @@ test('legacy P2P URLs redirect to bilingual routes without an index rewrite loop
     assert.ok(!rewrites.some(r => r.source === to && r.destination === to + '/index.html'));
   }
 });
+
+test('Bolivian Blue exposes a reciprocal translation and a localized USDT guide in initial HTML', () => {
+  const input = shell.replace('<div id="root"></div>', '<div id="root"><main data-seo-shell="bolivian-blue"></main></div>');
+  for (const lang of ['es', 'en']) {
+    const alternate = lang === 'es' ? 'en' : 'es';
+    const translation = '/bolivian-blue' + (alternate === 'en' ? '?lang=en' : '');
+    const usdt = '/usdt-bolivia' + (lang === 'en' ? '?lang=en' : '');
+    const html = renderDollarRateHtml(input, '/bolivian-blue', null, lang);
+    const group = html.match(/<div data-quote-guide-links[^>]*>([\s\S]*?)<\/div>/)[1];
+    for (const [target, locale] of [[translation, alternate], [usdt, lang]]) {
+      assert.ok(group.includes('href="' + target + '" hreflang="' + locale + '" lang="' + locale + '"'));
+      assert.ok(sitemap.includes('<loc>' + base + target + '</loc>'));
+    }
+    assert.equal(html.match(/data-quote-guide-links/g).length, 1);
+    assert.ok(!renderDollarRateHtml(input, '/', null, lang).includes('data-quote-guide-links'));
+  }
+});

@@ -20,19 +20,19 @@ describe('buildLiveRateSeoMeta', () => {
       language: 'es',
       page: 'dolar-blue-hoy',
     });
-    assert.equal(meta.title, 'Dólar blue hoy en Bolivia | Gráfico y evolución');
+    assert.equal(meta.title, 'Gráfico del dólar blue en Bolivia | Evolución diaria');
     assert.doesNotMatch(meta.title, /20\d\d/);
     assert.equal(meta.analyticsTitle, 'Dólar Blue Hoy Bolivia | Bolivia Blue');
   });
 
-  it('leads the homepage title with dólar blue hoy Bolivia', () => {
+  it('leads the homepage title with the Bolivia dollar query', () => {
     const meta = buildLiveRateSeoMeta({
       buy: 11.98,
       sell: 11.92,
       language: 'es',
       page: 'home',
     });
-    assert.equal(meta.title, 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial');
+    assert.equal(meta.title, 'Dólar blue en Bolivia hoy | Compra, venta y cambio de $100');
     assert.match(meta.description, /USDT\/BOB/);
     assert.doesNotMatch(meta.description, /para la compra/);
   });
@@ -45,7 +45,7 @@ describe('buildLiveRateSeoMeta', () => {
       page: 'home',
     });
     assert.doesNotMatch(meta.title, /0\.00/);
-    assert.equal(meta.title, 'Dólar blue hoy en Bolivia | Compra, venta y dólar oficial');
+    assert.equal(meta.title, 'Dólar blue en Bolivia hoy | Compra, venta y cambio de $100');
   });
 
   it('uses 1.000 COP in Bs for the peso page (per-peso rate is < 1)', () => {

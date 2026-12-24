@@ -149,8 +149,8 @@ describe('applyLiveSeo', () => {
     assert.match(html, /compra Bs 12\.34, venta Bs 12\.56/);
     assert.match(html, /Referencia P2P USDT\/BOB/);
     assert.match(html, new RegExp(`og:title" content="${meta.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
-    assert.match(html, /twitter:description" content="¿Cuántos bolivianos recibís por 100 dólares[?]/);
-    assert.match(html, /compará con el BCB y descontá tu comisión/);
+    assert.match(html, /twitter:description" content="Compará el dólar paralelo/);
+    assert.match(html, /oficial del BCB.*100 dólares antes de comisiones/);
   });
 
   it('marks a missing rate honestly instead of retaining a build quote', () => {

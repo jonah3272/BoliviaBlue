@@ -52,7 +52,7 @@ describe('publisher layout and supported anchors', () => {
     assert.match(binance, /View invitation/);
     assert.match(binance, /secondaryHref: 'https:\/\/p2p\.binance\.com'/);
     assert.match(binance, /Existing account: P2P/);
-    assert.match(board, /href=\{meta.secondaryHref \|\| meta.href\}/);
+    assert.match(board, /meta.secondaryHref && <a\s+href=\{meta.secondaryHref\}/);
     assert.match(board, /platform_board_existing_/);
   });
   it('reads reserved bottom space without inventing a fixed ad height', () => {
@@ -72,11 +72,51 @@ describe('publisher layout and supported anchors', () => {
     assert.doesNotMatch(loader, /setAttribute\(['"]data-overlays/);
     assert.match(loader, /dashboard settings/);
   });
+  it('does not request Auto Ads on mobile, touch tablets or narrow desktop windows', () => {
+    const loaded = [];
+    const code = source('utils/adsenseLoader.js').replace(/export function /g, 'function ');
+    const document = {
+      querySelector: () => { throw new Error('Paused sessions should never reach the ad loader'); },
+      head: { appendChild(script) { loaded.push(script); } },
+    };
+    const cases = [
+      { innerWidth: 390, navigator: { maxTouchPoints: 5 }, matchMedia: () => ({ matches: true }) },
+      { innerWidth: 1180, navigator: { maxTouchPoints: 5 }, matchMedia: () => ({ matches: true }) },
+      { innerWidth: 800, navigator: { maxTouchPoints: 0 }, matchMedia: () => ({ matches: true }) },
+      { innerWidth: 1366, navigator: { maxTouchPoints: 5 }, matchMedia: () => ({ matches: false }) },
+      { innerWidth: 320 },
+    ];
+    for (const window of cases) {
+      vm.runInNewContext(code + "\nloadAdSense('ca-pub-test');", { window, document, console: { log() {} } });
+    }
+    assert.equal(loaded.length, 0);
+  });
+  it('checks mobile protection again before a deferred content retry', () => {
+    const window = { innerWidth: 1400, navigator: { maxTouchPoints: 0 }, location: { pathname: '/' } };
+    const timers = [];
+    const loaded = [];
+    const code = source('utils/adsenseLoader.js').replace(/export function /g, 'function ');
+    const context = {
+      window, console: { log() {}, warn() {}, error() {} },
+      setTimeout: callback => timers.push(callback),
+      document: {
+        querySelector: () => null,
+        querySelectorAll: () => [1], // content still loading at first check
+        head: { appendChild: script => loaded.push(script) },
+      },
+    };
+    vm.runInNewContext(code + "\nloadAdSense('ca-pub-test');", context);
+    assert.equal(timers.length, 1);
+    window.innerWidth = 390;
+    timers[0]();
+    assert.equal(loaded.length, 0);
+    assert.equal(timers.length, 1);
+  });
   it('loads ordinary Auto ads once without re-enabling anchors', () => {
     const loaded = [];
     const context = {
       console: { log() {}, warn() {}, error() {} },
-      window: { location: { pathname: '/comprar-dolares' } },
+      window: { location: { pathname: '/comprar-dolares' }, innerWidth: 1440, navigator: { maxTouchPoints: 0 }, matchMedia: () => ({ matches: false }) },
       document: {
         querySelector: () => loaded[0] || null,
         querySelectorAll: () => [],

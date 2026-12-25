@@ -193,10 +193,30 @@ export function hasMinimumContent() {
 }
 
 /**
+ * Temporary mobile Auto Ads protection while the AdSense overlay settings
+ * are reviewed. Google can inject an overlay after SPA navigation or tab
+ * restoration, so pause before loading its script, not by hiding its UI.
+ * Desktop Auto Ads remain controlled by the AdSense dashboard.
+ */
+export function pauseMobileAutoAds() {
+  if (typeof window === 'undefined') return true;
+  return (
+    (typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1024px), (any-pointer: coarse)').matches) ||
+    (Number.isFinite(window.innerWidth) && window.innerWidth <= 1024) ||
+    (window.navigator?.maxTouchPoints > 0)
+  );
+}
+
+/**
  * Loads AdSense script only when sufficient content is present
  * @param {string} publisherId - Google AdSense publisher ID (e.g., 'ca-pub-XXXXXXXXXXXXXXXX')
  */
 export function loadAdSense(publisherId) {
+  if (pauseMobileAutoAds()) {
+    console.log('[AdSense] Mobile Auto Ads paused while overlay settings are reviewed');
+    return;
+  }
   // Don't load if already loaded
   if (document.querySelector('script[src*="adsbygoogle"]')) {
     console.log('[AdSense] Script already loaded, skipping');
@@ -206,6 +226,7 @@ export function loadAdSense(publisherId) {
   let checkCount = 0;
 
   const checkAndLoad = () => {
+    if (pauseMobileAutoAds()) return;
     checkCount++;
     console.log(`[AdSense] Content check ${checkCount}/${MAX_CHECKS}`);
 

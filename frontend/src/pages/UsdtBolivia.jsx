@@ -9,10 +9,9 @@ import PageMeta from '../components/PageMeta';
 import Navigation from '../components/Navigation';
 import BlueRateCards from '../components/BlueRateCards';
 import BinanceBanner from '../components/BinanceBanner';
-import CurrencyRateSnapshot from '../components/CurrencyRateSnapshot';
 import { Link } from 'react-router-dom';
 import { fetchBlueRate } from '../utils/api';
-import { liveBobParts } from '../utils/seoRateMeta';
+import { usdtExamples } from '../utils/marketExamples.js';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
 
@@ -21,15 +20,22 @@ function UsdtBolivia() {
   useAdsenseReady();
   
   const languageContext = useLanguage();
-  const t = languageContext?.t || ((key) => key || '');
-
   const language = languageContext?.language || 'es';
   const guide = rateGuide('/usdt-bolivia', language);
   const [showOfficial, setShowOfficial] = useState(false);
   const [currentRate, setCurrentRate] = useState(null);
   const [isRateLoading, setIsRateLoading] = useState(true);
   const [rateError, setRateError] = useState(null);
-  const live = liveBobParts(currentRate);
+  const es = language === 'es';
+  const examples = rateError ? null : usdtExamples(currentRate, language);
+
+  // Expire the displayed estimate even if the next scheduled request is delayed.
+  const expiresAt = examples?.expiresAt;
+  useEffect(() => {
+    if (!expiresAt) return;
+    const timer = setTimeout(() => setCurrentRate(null), Math.max(0, expiresAt - Date.now() + 1));
+    return () => clearTimeout(timer);
+  }, [expiresAt]);
 
   useEffect(() => {
     const loadRate = async () => {
@@ -48,11 +54,6 @@ function UsdtBolivia() {
     const interval = setInterval(loadRate, 15 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
-
-  const buy = currentRate?.buy_bob_per_usd ?? currentRate?.buy;
-  const buyStr = Number.isFinite(buy) ? Number(buy).toFixed(2) : null;
-  const tenStr = Number.isFinite(buy) ? (Number(buy) * 10).toFixed(2) : null;
-  const hundredStr = Number.isFinite(buy) ? (Number(buy) * 100).toFixed(2) : null;
 
   const pageSchema = {
     '@context': 'https://schema.org',
@@ -101,23 +102,38 @@ function UsdtBolivia() {
           <BlueRateCards showOfficial={showOfficial} setShowOfficial={setShowOfficial} />
         </section>
 
-        <CurrencyRateSnapshot
-          language={language}
-          accent="purple"
-          title={language === 'es' ? 'Costo de comprar USDT en bolivianos' : 'Cost to buy USDT in bolivianos'}
-          cards={[
-            { topLabel: '1 USDT =', valueDisplay: buyStr, tone: 'buy' },
-            { topLabel: '10 USDT =', valueDisplay: tenStr, tone: 'sell' },
-            { topLabel: '100 USDT =', valueDisplay: hundredStr, tone: 'tertiary' },
-          ]}
-          isLoading={isRateLoading}
-          errorMessage={rateError
-            ? (language === 'es' ? 'No se pudo cargar la cotización. Reintentando…' : 'Could not load the quote. Retrying…')
-            : null}
-          footnote={language === 'es'
-            ? 'Tipo de cambio actualizado cada 15 minutos'
-            : 'Exchange rate updated every 15 minutes'}
-        />
+        <section className="max-w-3xl mx-auto rounded-xl bg-white dark:bg-gray-800 p-4 text-gray-900 dark:text-gray-100" data-usdt-examples>
+          {examples ? (
+            <>
+              <table className="w-full text-sm text-right tabular-nums">
+                <caption className="text-left pb-3">
+                  <span className="block font-bold text-lg">{examples.title}</span>
+                  <time dateTime={examples.iso}>{examples.stamp}</time>
+                </caption>
+                <thead>
+                  <tr>{examples.labels.map(label => <th scope="col" key={label} className="p-2 first:text-left">{label}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {examples.rows.map(row => (
+                    <tr key={row.amount} className="border-t dark:border-gray-700">
+                      <th scope="row" className="p-2 text-left">{row.amount}</th>
+                      <td className="p-2">{row.buy}</td>
+                      <td className="p-2">{row.sell}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-sm mt-3">{examples.note}</p>
+            </>
+          ) : (
+            <p role="status">{isRateLoading
+              ? (es ? 'Cargando cotizaciones…' : 'Loading quotes…')
+              : (es ? 'No hay una lectura reciente y verificable para calcular los montos.' : 'No recent verified quote is available for these estimates.')}</p>
+          )}
+          <Link className="inline-block mt-3 text-sky-700 dark:text-sky-300 underline" to={localizedHref('/calculadora', language)}>
+            {es ? 'Calcular otro monto' : 'Calculate another amount'}
+          </Link>
+        </section>
 
         {/* Binance Banner */}
         <section className="min-h-[12rem] sm:min-h-[11rem]">
@@ -164,17 +180,6 @@ function UsdtBolivia() {
                   </>
                 )}
               </ol>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
-                  ? 'Tipo de Cambio USDT a BOB'
-                  : 'USDT to BOB Exchange Rate'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4">
-                {language === 'es'
-                  ? <>El tipo de cambio de <strong>USDT a BOB</strong> varía según el mercado{live.buyStr ? <>; la referencia hoy es {live.buyStr} BOB por USDT</> : null}. Este valor refleja el <strong>dólar blue</strong> en Bolivia y se actualiza cada 15 minutos en nuestra plataforma utilizando datos de Binance P2P.</>
-                  : <>The <strong>USDT to BOB</strong> exchange rate varies according to the market{live.buyStr ? <>; today’s reference is {live.buyStr} BOB per USDT</> : null}. This value reflects the <strong>blue dollar</strong> in Bolivia and is updated every 15 minutes on our platform using Binance P2P data.</>}
-              </p>
 
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
                 {language === 'es' 
@@ -233,41 +238,6 @@ function UsdtBolivia() {
 
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
                 {language === 'es' 
-                  ? 'Cómo Calcular Conversiones USDT a BOB'
-                  : 'How to Calculate USDT to BOB Conversions'}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                {language === 'es'
-                  ? 'Para calcular cuántos bolivianos recibirás por tus USDT, simplemente multiplica la cantidad de USDT por el tipo de cambio actual. Por ejemplo:'
-                  : 'To calculate how many bolivianos you will receive for your USDT, simply multiply the amount of USDT by the current exchange rate. For example:'}
-              </p>
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
-                <ul className="space-y-2 text-gray-700 dark:text-gray-300">
-                  {live.buyStr ? (
-                    <>
-                      <li>
-                        {language === 'es'
-                          ? `Si el tipo de cambio es ${live.buyStr} BOB por USDT:`
-                          : `If the exchange rate is ${live.buyStr} BOB per USDT:`}
-                      </li>
-                      {[10, 50, 100, 1000].map((n) => (
-                        <li className="ml-4" key={n}>
-                          • {n} USDT = {live.times(n)} BOB
-                        </li>
-                      ))}
-                    </>
-                  ) : (
-                    <li>
-                      {language === 'es'
-                        ? 'Cuando cargue la cotización en vivo, acá aparecen las conversiones de 10, 50, 100 y 1000 USDT.'
-                        : 'When the live rate loads, conversions for 10, 50, 100 and 1000 USDT appear here.'}
-                    </li>
-                  )}
-                </ul>
-              </div>
-
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">
-                {language === 'es' 
                   ? 'Riesgos y Consideraciones al Usar USDT'
                   : 'Risks and Considerations When Using USDT'}
               </h3>
@@ -304,8 +274,8 @@ function UsdtBolivia() {
                 </h4>
                 <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">
                   {language === 'es'
-                    ? <>El tipo de cambio <strong>USDT a BOB</strong> se actualiza cada 15 minutos. Esta cotización es solo informativa y puede variar según la plataforma y el método de pago. Siempre verifica la cotización antes de realizar transacciones. Para más información, consulta nuestra <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">guía completa de Binance P2P en Bolivia</Link>.</>
-                    : <>The <strong>USDT to BOB</strong> exchange rate is updated every 15 minutes. This quote is for informational purposes only and may vary by platform and payment method. Always verify the quote before making transactions. For more information, check our <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">complete guide to Binance P2P in Bolivia</Link>.</>}
+                    ? <>Revisá la hora de la cotización de <strong>USDT a BOB</strong>. Esta cotización es solo informativa y puede variar según la plataforma y el método de pago. Siempre verifica la cotización antes de realizar transacciones. Para más información, consulta nuestra <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">guía completa de Binance P2P en Bolivia</Link>.</>
+                    : <>Check the timestamp on the <strong>USDT to BOB</strong> quote. This quote is for informational purposes only and may vary by platform and payment method. Always verify the quote before making transactions. For more information, check our <Link to={localizedHref('/binance-p2p-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">complete guide to Binance P2P in Bolivia</Link>.</>}
                 </p>
                 <ul className="list-disc list-inside text-sm text-gray-700 dark:text-gray-300 space-y-2">
                   {language === 'es' ? (

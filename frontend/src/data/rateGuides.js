@@ -8,7 +8,7 @@ const guides = {
       description: 'Cómo convertir USDT a bolivianos y distinguir lo que pagás al comprar de lo que recibís al vender. Incluye ejemplos para 1, 10 y 100 USDT.',
       intro: 'La cotización USDT/BOB indica cuántos bolivianos corresponden a un USDT. En Bolivia Blue, Compra muestra lo que pagás por adquirir USDT y Venta lo que recibís al venderlos.',
       question: '¿Cómo se calcula el monto en bolivianos?',
-      answer: 'Multiplicá la cantidad de USDT por la cotización de tu operación. Si hay una comisión en bolivianos, sumala al costo de compra o restala del ingreso por venta. Una cotización digital puede diferir del precio de un dólar en efectivo.',
+      answer: 'Si vendés 100 USDT, recibís 100 × Venta menos la comisión en bolivianos. Si comprás 100 USDT, pagás 100 × Compra más la comisión en bolivianos. El precio de un dólar en efectivo puede variar.',
       links: [['/', 'Dólar blue hoy en Bolivia'], ['/cotiza-dolar-paralelo', 'Comparar comisiones'], ['/binance-p2p-bolivia', 'Leer una oferta P2P']],
     },
     en: {
@@ -17,7 +17,7 @@ const guides = {
       description: 'Convert USDT to BOB and distinguish what you pay from what you receive. See examples for 1, 10 and 100 USDT and account for fees.',
       intro: 'The USDT/BOB quote shows how many bolivianos one USDT trades for. On Bolivia Blue, Buy shows what you pay to acquire USDT and Sell shows what you receive when you sell it.',
       question: 'How do I calculate the total in bolivianos?',
-      answer: 'Multiply the amount of USDT by the quote for your side of the trade. Add any fee in bolivianos to the purchase cost or subtract it from the sale proceeds. A digital quote can differ from the price of a US dollar in cash.',
+      answer: 'Selling 100 USDT? You receive 100 × Sell minus any fee in bolivianos. Buying 100 USDT? You pay 100 × Buy plus any fee in bolivianos. Cash dollar prices can differ.',
       links: [['/', 'Bolivia blue dollar rate today'], ['/cotiza-dolar-paralelo', 'Compare fees'], ['/binance-p2p-bolivia', 'Read a P2P offer']],
     },
   },

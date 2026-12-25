@@ -17,6 +17,10 @@ for (const lang of ['es','en']) test('study discovery, data and canonical ' + la
   for(const href of Object.values(paths)) assert.ok(entry.includes(base+href) && html.includes(base+href));
   const dataset = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.equal(dataset.isBasedOn.length,11);
+  const external = 'https://mundoejecutivo.com.bo/finanzas/como-comprar-dolares-en-bolivia-bancos-requisitos/';
+  assert.ok(html.includes('href="'+external+'" rel="nofollow" hreflang="es"'));
+  assert.ok(html.includes(lang==='es'?'no una fuente de las observaciones P2P':'not a source for the P2P observations'));
+  assert.ok(dataset.isBasedOn.every(source=>source.startsWith(base+'/')));
   assert.equal(dataset.url,url);
   assert.equal(dataset.distribution.length,2);
   assert.equal(chart.match(/width="14" height="[^"]+" rx="2"/g).length,22);

@@ -5,6 +5,7 @@
 
 const comparisonPaths = require('../../shared/bolivianoPaths.cjs');
 const englishPages = new Set([
+  '/usdt-bolivia', '/binance-p2p-bolivia',
   '/que-es-dolar-blue', '/comparacion', '/bancos', '/cotiza-dolar-paralelo',
   '/comparar-qr-tarjeta', '/dolar-blue-santa-cruz', '/acerca-de', '/plataformas', '/comprar-dolares',
   '/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',
@@ -35,8 +36,8 @@ const PAGES = [
   { path: '/comparacion', lastmod: '2026-12-21', changefreq: 'weekly', priority: '0.8' },
   { path: '/comprar-dolares', changefreq: 'weekly', priority: '0.85' },
   { path: '/plataformas', changefreq: 'weekly', priority: '0.85' },
-  { path: '/binance-p2p-bolivia', changefreq: 'daily', priority: '0.85' },
-  { path: '/usdt-bolivia', changefreq: 'daily', priority: '0.85' },
+  { path: '/binance-p2p-bolivia', lastmod: '2026-12-22', changefreq: 'daily', priority: '0.85' },
+  { path: '/usdt-bolivia', lastmod: '2026-12-22', changefreq: 'daily', priority: '0.85' },
   { path: '/euro-a-boliviano', lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.95' },
   { path: '/real-a-boliviano', changefreq: 'hourly', priority: '0.9' },
   { path: '/peso-a-boliviano', changefreq: 'hourly', priority: '0.9' },

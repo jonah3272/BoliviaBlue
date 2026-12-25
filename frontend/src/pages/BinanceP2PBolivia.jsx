@@ -1,3 +1,6 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import { rateGuide } from '../data/rateGuides.js';
+import { RateGuideIntro } from '../components/RateGuideIntro';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import Header from '../components/Header';
@@ -19,6 +22,7 @@ function BinanceP2PBolivia() {
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
+  const guide = rateGuide('/binance-p2p-bolivia', language);
   const [showOfficial, setShowOfficial] = useState(false);
   const [currentRate, setCurrentRate] = useState(null);
   const live = liveBobParts(currentRate);
@@ -37,29 +41,13 @@ function BinanceP2PBolivia() {
     return () => clearInterval(interval);
   }, []);
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": language === 'es' 
-      ? "Binance P2P Bolivia - Cómo Comprar y Vender USDT | Guía Completa 2026"
-      : "Binance P2P Bolivia - How to Buy and Sell USDT | Complete Guide 2026",
-    "description": language === 'es'
-      ? "Binance P2P Bolivia: Guía completa sobre cómo usar Binance P2P para comprar y vender USDT en Bolivia. Cómo funciona, pasos detallados, seguridad y mejores prácticas. Actualizado 2026."
-      : "Binance P2P Bolivia: Complete guide on how to use Binance P2P to buy and sell USDT in Bolivia. How it works, detailed steps, security and best practices. Updated 2026.",
-    "author": {
-      "@type": "Organization",
-      "name": "Bolivia Blue"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "Bolivia Blue",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://boliviablue.com/favicon.svg"
-      }
-    },
-    "datePublished": "2025-01-01",
-    "dateModified": new Date().toISOString().split('T')[0]
+  const pageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: guide.heading,
+    description: guide.description,
+    url: 'https://www.boliviablue.com' + guide.path,
+    inLanguage: language === 'es' ? 'es-BO' : 'en-US',
   };
 
   const howToSchema = {
@@ -116,78 +104,16 @@ function BinanceP2PBolivia() {
     ]
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": language === 'es' ? [
-      {
-        "@type": "Question",
-        "name": "¿Qué es Binance P2P Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Binance P2P Bolivia es la plataforma de intercambio peer-to-peer de Binance que permite a los usuarios en Bolivia comprar y vender USDT (Tether) directamente con otros usuarios, usando bolivianos (BOB) como método de pago. Es una forma segura y regulada de intercambiar criptomonedas."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cómo funciona Binance P2P en Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Binance P2P funciona como un mercado donde los usuarios publican ofertas de compra o venta de USDT por BOB. Binance actúa como intermediario, reteniendo los fondos hasta que ambas partes confirmen la transacción. Esto proporciona seguridad tanto para compradores como vendedores."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Es seguro usar Binance P2P en Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Sí, Binance P2P es seguro porque Binance actúa como intermediario y retiene los fondos hasta que ambas partes confirmen la transacción. Además, puedes revisar la reputación de los vendedores antes de realizar transacciones. Sin embargo, siempre debes seguir las mejores prácticas de seguridad."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "¿Cuál es el tipo de cambio en Binance P2P Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": live.buyStr
-            ? `El tipo de cambio en Binance P2P Bolivia varía según la oferta y demanda; la mediana de referencia hoy es ${live.buyStr} BOB por USDT (compra). Nuestra plataforma calcula el dólar blue con datos P2P, actualizándose cada 15 minutos.`
-            : 'El tipo de cambio en Binance P2P Bolivia varía según la oferta y demanda. Nuestra plataforma publica la mediana P2P del dólar blue cada ~15 minutos.'
-        }
-      }
-    ] : [
-      {
-        "@type": "Question",
-        "name": "What is Binance P2P Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Binance P2P Bolivia is Binance's peer-to-peer exchange platform that allows users in Bolivia to buy and sell USDT (Tether) directly with other users, using bolivianos (BOB) as payment method. It's a safe and regulated way to exchange cryptocurrencies."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How does Binance P2P work in Bolivia?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Binance P2P works as a marketplace where users post buy or sell offers for USDT for BOB. Binance acts as an intermediary, holding funds until both parties confirm the transaction. This provides security for both buyers and sellers."
-        }
-      }
-    ]
-  };
-
   return (
     <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
       <PageMeta
-        title={language === 'es'
-          ? 'Binance P2P Bolivia - Cómo Comprar y Vender USDT | Guía Completa 2026'
-          : 'Binance P2P Bolivia - How to Buy and Sell USDT | Complete Guide 2026'}
-        description={language === 'es'
-          ? 'Binance P2P Bolivia: Guía completa sobre cómo usar Binance P2P para comprar y vender USDT en Bolivia. Cómo funciona, pasos detallados, seguridad y mejores prácticas. Actualizado 2026.'
-          : 'Binance P2P Bolivia: Complete guide on how to use Binance P2P to buy and sell USDT in Bolivia. How it works, detailed steps, security and best practices. Updated 2026.'}
+        title={guide.title}
+        description={guide.description}
         keywords={language === 'es'
           ? "binance p2p bolivia, binance p2p, binance bolivia, comprar usdt binance, vender usdt binance, binance p2p usdt bob, cómo usar binance p2p, binance bolivia dólar, usdt a bob binance"
           : "binance p2p bolivia, binance p2p, binance bolivia, buy usdt binance, sell usdt binance, binance p2p usdt bob, how to use binance p2p, binance bolivia dollar, usdt to bob binance"}
         canonical="/binance-p2p-bolivia"
-        structuredData={[articleSchema, howToSchema, faqSchema]}
+        structuredData={[pageSchema, howToSchema]}
       />
       
       <Header />
@@ -207,15 +133,9 @@ function BinanceP2PBolivia() {
         />
 
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2 text-center">
-          {language === 'es' 
-            ? 'Binance P2P Bolivia - Guía Completa'
-            : 'Binance P2P Bolivia - Complete Guide'}
+          {guide.heading}
         </h1>
-        <p className="text-center text-base sm:text-lg text-gray-600 dark:text-gray-400 mb-3 sm:mb-6">
-          {language === 'es'
-            ? 'Aprende cómo usar Binance P2P para comprar y vender USDT en Bolivia de forma segura'
-            : 'Learn how to use Binance P2P to buy and sell USDT in Bolivia safely'}
-        </p>
+        <RateGuideIntro guide={guide} />
 
         {/* Rate Cards */}
         <section>
@@ -275,8 +195,8 @@ function BinanceP2PBolivia() {
               </h3>
               <p className="text-gray-700 dark:text-gray-300 mb-4">
                 {language === 'es'
-                  ? <>Sí, Binance P2P es seguro porque:</>
-                  : <>Yes, Binance P2P is safe because:</>}
+                  ? <>Una operación P2P implica riesgos. Revisá qué protección ofrece la plataforma.</>
+                  : <>P2P trades carry risks. Check which protections the platform offers.</>}
               </p>
               <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 mb-6">
                 {language === 'es' ? (
@@ -284,14 +204,12 @@ function BinanceP2PBolivia() {
                     <li>Binance actúa como <strong>intermediario</strong> y retiene los fondos hasta que ambas partes confirmen</li>
                     <li>Puedes revisar la <strong>reputación</strong> de los vendedores antes de realizar transacciones</li>
                     <li>El sistema tiene <strong>protección contra estafas</strong> y mecanismos de resolución de disputas</li>
-                    <li>Las transacciones están <strong>reguladas</strong> y supervisadas por Binance</li>
                   </>
                 ) : (
                   <>
                     <li>Binance acts as an <strong>intermediary</strong> and holds funds until both parties confirm</li>
                     <li>You can review the <strong>reputation</strong> of sellers before making transactions</li>
                     <li>The system has <strong>fraud protection</strong> and dispute resolution mechanisms</li>
-                    <li>Transactions are <strong>regulated</strong> and supervised by Binance</li>
                   </>
                 )}
               </ul>
@@ -466,23 +384,23 @@ function BinanceP2PBolivia() {
                 </h4>
                 <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">
                   {language === 'es'
-                    ? <>Aprende más sobre el dólar blue y cómo usarlo. <Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Consulta nuestra guía completa para comprar dólares</Link>, <Link to="/usdt-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">aprende sobre USDT en Bolivia</Link>, o <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">usa nuestra calculadora</Link> para convertir divisas.</>
-                    : <>Learn more about the blue dollar and how to use it. <Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Check our complete guide to buy dollars</Link>, <Link to="/usdt-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">learn about USDT in Bolivia</Link>, or <Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">use our calculator</Link> to convert currencies.</>}
+                    ? <>Aprende más sobre el dólar blue y cómo usarlo. <Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Consulta nuestra guía completa para comprar dólares</Link>, <Link to={localizedHref('/usdt-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">aprende sobre USDT en Bolivia</Link>, o <Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">usa nuestra calculadora</Link> para convertir divisas.</>
+                    : <>Learn more about the blue dollar and how to use it. <Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Check our complete guide to buy dollars</Link>, <Link to={localizedHref('/usdt-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">learn about USDT in Bolivia</Link>, or <Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">use our calculator</Link> to convert currencies.</>}
                 </p>
                 <ul className="list-disc list-inside text-sm text-gray-700 dark:text-gray-300 space-y-2">
                   {language === 'es' ? (
                     <>
-                      <li><Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Guía completa: Cómo comprar dólares en Bolivia</Link></li>
-                      <li><Link to="/usdt-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Todo sobre USDT en Bolivia</Link></li>
-                      <li><Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculadora de divisas</Link></li>
-                      <li><Link to="/dolar-blue-hoy" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Dólar blue hoy</Link></li>
+                      <li><Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Guía completa: Cómo comprar dólares en Bolivia</Link></li>
+                      <li><Link to={localizedHref('/usdt-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Todo sobre USDT en Bolivia</Link></li>
+                      <li><Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Calculadora de divisas</Link></li>
+                      <li><Link to={localizedHref('/dolar-blue-hoy', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Dólar blue hoy</Link></li>
                     </>
                   ) : (
                     <>
-                      <li><Link to="/comprar-dolares" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Complete guide: How to buy dollars in Bolivia</Link></li>
-                      <li><Link to="/usdt-bolivia" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Everything about USDT in Bolivia</Link></li>
-                      <li><Link to="/calculadora" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Currency calculator</Link></li>
-                      <li><Link to="/dolar-blue-hoy" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Blue dollar today</Link></li>
+                      <li><Link to={localizedHref('/comprar-dolares', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Complete guide: How to buy dollars in Bolivia</Link></li>
+                      <li><Link to={localizedHref('/usdt-bolivia', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Everything about USDT in Bolivia</Link></li>
+                      <li><Link to={localizedHref('/calculadora', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Currency calculator</Link></li>
+                      <li><Link to={localizedHref('/dolar-blue-hoy', language)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Blue dollar today</Link></li>
                     </>
                   )}
                 </ul>
@@ -498,7 +416,7 @@ function BinanceP2PBolivia() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             <Link
-              to="/usdt-bolivia"
+              to={localizedHref('/usdt-bolivia', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -509,7 +427,7 @@ function BinanceP2PBolivia() {
               </div>
             </Link>
             <Link
-              to="/comprar-dolares"
+              to={localizedHref('/comprar-dolares', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">
@@ -520,7 +438,7 @@ function BinanceP2PBolivia() {
               </div>
             </Link>
             <Link
-              to="/calculadora"
+              to={localizedHref('/calculadora', language)}
               className="p-3 bg-white dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
             >
               <div className="font-medium text-gray-900 dark:text-white mb-1">

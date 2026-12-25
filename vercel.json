@@ -1,5 +1,7 @@
 {
   "redirects": [
+    { "source": "/binance-p2p-bolivia/index.html", "destination": "/binance-p2p-bolivia", "permanent": true },
+    { "source": "/usdt-bolivia/index.html", "destination": "/usdt-bolivia", "permanent": true },
     {"source":"/api-docs/llms.txt","destination":"/llms.txt","permanent":true},
     {"source":"/api-docs/sitemap.xml","destination":"/sitemap.xml","permanent":true},
     {"source":"/sitemap_index.xml","destination":"/sitemap.xml","permanent":true},
@@ -244,8 +246,10 @@
     { "source": "/dolar-blue-la-paz", "destination": "/dolar-blue-la-paz/index.html" },
     { "source": "/dolar-blue-santa-cruz", "destination": "/dolar-blue-santa-cruz/index.html" },
     { "source": "/dolar-blue-cochabamba", "destination": "/dolar-blue-cochabamba/index.html" },
-    { "source": "/binance-p2p-bolivia", "destination": "/binance-p2p-bolivia/index.html" },
-    { "source": "/usdt-bolivia", "destination": "/usdt-bolivia/index.html" },
+    { "source": "/binance-p2p-bolivia", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/binance-p2p-bolivia/english.html" },
+    { "source": "/binance-p2p-bolivia", "destination": "/binance-p2p-bolivia/spanish.html" },
+    { "source": "/usdt-bolivia", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/usdt-bolivia/english.html" },
+    { "source": "/usdt-bolivia", "destination": "/usdt-bolivia/spanish.html" },
     { "source": "/unsubscribe", "destination": "/unsubscribe/index.html" },
     { "source": "/chat", "destination": "/chat/index.html" },
     { "source": "/comentarios", "destination": "/chat/index.html" },

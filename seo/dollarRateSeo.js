@@ -78,6 +78,10 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
   const page = DOLLAR_SEARCH_PAGES[path];
   const guide = ['cotiza', 'dolar-blue-hoy'].includes(page) ? dollarGuide(page, language)
     : path === '/bolivian-blue' ? bolivianBlueGuide(language) : rateReadingGuide(language);
+  const guideActions = guide.actions
+    ? `<div data-quote-guide-links class="flex flex-wrap justify-center gap-4 text-sm text-sky-700">${guide.actions.map(({href, lang, label}) =>
+        `<a class="underline" href="${escape(href)}" hreflang="${escape(lang)}" lang="${escape(lang)}">${escape(label)}</a>`).join('')}</div>`
+    : '';
   const examples = path === '/' && saved && marketExamples(saved, language, now);
   const exampleTable = examples ? `<section data-market-examples class="max-w-3xl mx-auto space-y-2">
     <h2 class="text-xl font-bold">${escape(examples.title)}</h2><p class="text-sm">${escape(examples.note)}</p>
@@ -151,13 +155,15 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
       <a href="${comparisonPaths[model.language]}">${es ? 'Bolivianos a dólares y euros' : 'Bolivianos to dollars and euros'}</a>
       <a href="${homeHref('/euro-a-boliviano')}">${es ? 'Euro blue en Bolivia' : 'Euro to bolivianos'}</a>
       <a href="${homeHref('/que-es-dolar-blue')}">${es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</a>
+      <a href="${homeHref('/usdt-bolivia')}">${es ? 'Cómo convertir USDT a bolivianos' : 'How to convert USDT to bolivianos'}</a>
+      <a href="${es ? '/?lang=en' : '/'}" hreflang="${es ? 'en' : 'es'}" lang="${es ? 'en' : 'es'}">${es ? 'View rates in English' : 'Ver cotizaciones en español'}</a>
       <a href="${homeHref('/comparacion')}">${es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</a>
     </div></div>
   </section>`;
 
   const shell = path === '/'
     ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${nav}${exampleTable}${readingGuide}</main>`
-    : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${nav}</div>${summaryHtml}${sourceComparison}${readingGuide}</main>`;
+    : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${guideActions}${nav}</div>${summaryHtml}${sourceComparison}${readingGuide}</main>`;
   out = out.replace(mainPattern, () => shell);
   out = out.replace(/<script\b[^>]*id=["']home-market-summary-data["'][^>]*>[\s\S]*?<\/script>/gi, '');
   if (summary) out = out.replace('</head>', () => `<script type="application/json" id="home-market-summary-data">${JSON.stringify(homeSummary).replaceAll('<', '\\u003c')}</script></head>`);

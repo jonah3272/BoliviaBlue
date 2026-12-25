@@ -502,6 +502,10 @@ function Home() {
             <Link to={localizedHref('/plataformas', language)}>{es ? 'Plataformas y comisiones' : 'Platforms and fees'}</Link>
             <Link to={localizedHref('/acerca-de', language)}>{es ? 'Quién publica los datos' : 'Who publishes the rates'}</Link>
             <Link to={localizedHref('/que-es-dolar-blue', language)}>{es ? '¿Qué es el dólar blue?' : 'What is the blue dollar?'}</Link>
+            <Link to={localizedHref('/usdt-bolivia', language)}>{es ? 'Cómo convertir USDT a bolivianos' : 'How to convert USDT to bolivianos'}</Link>
+            <a href={es ? '/?lang=en' : '/'} hrefLang={es ? 'en' : 'es'} lang={es ? 'en' : 'es'}>
+              {es ? 'View rates in English' : 'Ver cotizaciones en español'}
+            </a>
             <Link to={localizedHref('/comparacion', language)}>{es ? 'Brecha entre el dólar blue y el oficial' : 'Blue vs. official exchange rate'}</Link>
           </div>
           {examples && <div className="space-y-2" data-market-examples>

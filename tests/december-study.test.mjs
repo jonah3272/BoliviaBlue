@@ -17,6 +17,14 @@ for (const lang of ['es','en']) test('study discovery, data and canonical ' + la
   for(const href of Object.values(paths)) assert.ok(entry.includes(base+href) && html.includes(base+href));
   const dataset = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.equal(dataset.isBasedOn.length,11);
+  // Direct static crawl paths from indexed studies to the correct guide locale.
+  const suffix = lang==='en'?'?lang=en':'';
+  const wrongSuffix = lang==='en'?'':'?lang=en';
+  for (const path of ['/bolivian-blue','/usdt-bolivia','/binance-p2p-bolivia']) {
+    assert.equal(html.split('href="'+path+suffix+'"').length-1, 1);
+    assert.ok(!html.includes('href="'+path+wrongSuffix+'"'));
+    assert.ok(buildSitemapXml().includes('<loc>'+base+path+suffix+'</loc>'));
+  }
   const external = 'https://mundoejecutivo.com.bo/finanzas/como-comprar-dolares-en-bolivia-bancos-requisitos/';
   assert.ok(html.includes('href="'+external+'" rel="nofollow" hreflang="es"'));
   assert.ok(html.includes(lang==='es'?'no una fuente de las observaciones P2P':'not a source for the P2P observations'));

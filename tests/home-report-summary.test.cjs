@@ -81,3 +81,28 @@ test('a transient summary failure gets one retry, but unverified reads never pub
     assert.doesNotMatch(failed.body, /11\.86175/);
   }
 });
+
+test('large verified editions reuse compact data and recheck changed content', async t => {
+  const store = require('../api/_lib/dailyEvidenceStore');
+  const large = createReport({date:seed.date, rows:seed.day.evidence, previousRows:seed.previous.evidence,
+    generatedAt:seed.generated_at, retrieval:{testPadding:'x'.repeat(1100000)}});
+  const row = record(large), db = database([row]);
+  const first = await homeReportSummary(db,now);
+  assert.equal(first.sha256,large.sha256);
+  first.median = -1;
+  // Recreate the string as a separate database response.
+  row.content = Buffer.from(row.content).toString();
+  const parse = JSON.parse;
+  const calls = t.mock.method(JSON,'parse', (s,...args) => parse(s,...args));
+  const second = await homeReportSummary(db,now);
+  assert.equal(second.median,large.day.summary.mid);
+  assert.ok(calls.mock.calls.every(call=>call.arguments[0].length < 10000));
+  calls.mock.restore();
+  const copy = store.decodeReport(row.content);
+  copy.day.summary.mid = -1;
+  assert.deepEqual(store.decodeReport(row.content),large);
+  row.content = record(seed).content;
+  await assert.rejects(homeReportSummary(db,now), /evidence unavailable/);
+  row.content = 'corrupt';
+  await assert.rejects(homeReportSummary(db,now), /Missing evidence/);
+});

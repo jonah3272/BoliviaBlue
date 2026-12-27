@@ -8,6 +8,8 @@ export function RateGuideIntro({ guide }) {
     <nav className="flex flex-wrap gap-4 text-sm text-sky-700 dark:text-sky-300">
       {guide.study && <a className="underline" href={guide.study[0]}>{guide.study[1]}</a>}
       {guide.links.map(([href, label]) => <Link className="underline" key={href} to={href}>{label}</Link>)}
+      {/* Full navigation makes the destination's URL authoritative for locale. */}
+      <a className="underline" href={guide.translation.href} hrefLang={guide.translation.lang} lang={guide.translation.lang}>{guide.translation.label}</a>
     </nav>
   </section>;
 }

@@ -15,28 +15,58 @@ function encodeReport(report) {
 // Reuse only byte-identical verified records. A correction or corruption forces
 // full verification. Keep private copies so consumers cannot mutate cached evidence.
 const verified = new Map();
+// Bound retained serialized data across all editions, including compressed keys.
+const CACHE_BYTES = 6000000;
+let usedBytes = 0;
+function cached(content) {
+  const entry = verified.get(content);
+  if (entry) {
+    verified.delete(content);
+    verified.set(content, entry);
+  }
+  return entry;
+}
+function projection(report) {
+  const { date, revision, path, generated_at, sha256, comparison } = report;
+  return { date, revision, path, generated_at, sha256, day: { summary: { mid: report.day.summary.mid } },
+    comparison: comparison ? { date: comparison.date, change: comparison.change, change_percent: comparison.change_percent } : null };
+}
 function decodeReport(content) {
   if (typeof content !== 'string' || Buffer.byteLength(content) > MAX_CONTENT_BYTES) throw new Error('Invalid evidence storage');
+  const hit = cached(content);
+  if (hit) return JSON.parse(hit.raw);
   const match = content.match(/<!-- daily-evidence-gzip-v1:([A-Za-z0-9+/=]+) -->/);
   if (!match) throw new Error('Missing evidence payload');
-  if (verified.has(content)) return JSON.parse(verified.get(content).raw);
   const raw = gunzipSync(Buffer.from(match[1], 'base64'), { maxOutputLength: 8000000 }).toString('utf8');
   const report = verifyReport(JSON.parse(raw));
-  if (raw.length <= 1000000) {
-    if (verified.size >= 6) verified.delete(verified.keys().next().value);
-    verified.set(content, { raw, metadata: summary(report) });
+  const bytes = Buffer.byteLength(raw) + Buffer.byteLength(content);
+  if (bytes <= CACHE_BYTES) {
+    while (verified.size >= 6 || usedBytes + bytes > CACHE_BYTES) {
+      const oldest = verified.keys().next().value;
+      usedBytes -= verified.get(oldest).bytes;
+      verified.delete(oldest);
+    }
+    verified.set(content, { raw, bytes, metadata: summary(report), small: JSON.stringify(projection(report)) });
+    usedBytes += bytes;
   }
   return report;
 }
 function summary(report) { return { date: report.date, revision: report.revision, path: report.path, generated_at: report.generated_at, sha256: report.sha256 }; }
 function seedReport(date, revision) { const seed = seeds.find(r => r.date === date && r.revision === revision); return seed ? verifyReport(require(`../../data/daily-evidence/${seed.date}-v${seed.revision}.json`)) : null; }
 async function readStored(client, date, revision = 1) {
+  return readEdition(client, date, revision, false);
+}
+async function readStoredSummary(client, date, revision = 1) {
+  return readEdition(client, date, revision, true);
+}
+async function readEdition(client, date, revision, compact) {
   const { data, error } = await client.from('blog_articles').select('slug,content').eq('category', CATEGORY).eq('slug', slugFor(date, revision)).eq('language', 'es').maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const report = decodeReport(data.content);
+  const hit = compact && cached(data.content);
+  const report = hit ? JSON.parse(hit.small) : decodeReport(data.content);
   if (report.date !== date || report.revision !== revision || data.slug !== slugFor(date, revision)) throw new Error('Stored report identity mismatch');
-  return report;
+  return compact && !hit ? projection(report) : report;
 }
 async function readReport(client, date, revision = 1) { return seedReport(date, revision) || (client ? readStored(client, date, revision) : null); }
 async function insertReport(client, report) {
@@ -88,7 +118,7 @@ async function listReports(client, before = null) {
   // Verify the promoted edition so corrupt content cannot silently look current.
   const latest = all[0];
   if (latest && !seedReport(latest.date, latest.revision) && client) {
-    try { if (!await readStored(client, latest.date, latest.revision)) unavailable = true; } catch { unavailable = true; }
+    try { if (!await readStoredSummary(client, latest.date, latest.revision)) unavailable = true; } catch { unavailable = true; }
   }
   // Paginate by complete date; never hide a revision of the boundary date.
   const dates = [...new Set(all.map(r => r.date))];
@@ -104,7 +134,7 @@ async function revisionsForDate(client, date) {
     for (const row of data || []) {
       // The edition was usually verified just before this query. Avoid rebuilding
       // the entire observation array to display a link to a later revision.
-      const metadata = verified.get(row.content)?.metadata || summary(decodeReport(row.content));
+      const metadata = cached(row.content)?.metadata || summary(decodeReport(row.content));
       if (metadata.date !== date || row.slug !== slugFor(date, metadata.revision)) throw new Error('Revision identity mismatch');
       found.set(metadata.path, { ...metadata });
     }
@@ -122,4 +152,4 @@ async function fetchDayRows(client, date) {
     if (data.length < pageSize) return rows;
   }
 }
-module.exports = { CATEGORY, MAX_CONTENT_BYTES, seeds, slugFor, encodeReport, decodeReport, summary, seedReport, readStored, readReport, insertReport, listReports, revisionsForDate, fetchDayRows };
+module.exports = { CATEGORY, MAX_CONTENT_BYTES, seeds, slugFor, encodeReport, decodeReport, summary, seedReport, readStored, readStoredSummary, readReport, insertReport, listReports, revisionsForDate, fetchDayRows };

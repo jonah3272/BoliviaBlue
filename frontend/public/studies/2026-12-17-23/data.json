@@ -1,0 +1,184 @@
+[
+  {
+    "date": "2026-12-17",
+    "revision": 1,
+    "sha256": "c978878ef9c1acc175494abc9912c19570e73036e80bfaa7c4f9282fd76fd473",
+    "count": 646,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 18.7,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 2.9,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "revision": 1,
+    "sha256": "59b702c24e2888cd4fb39b491dff568814a5e6e897c1ba93790d6e2fcc8f3739",
+    "count": 897,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 18.75,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 3.4,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "revision": 1,
+    "sha256": "b6d47ec4e1d3daf1ed45fe2913bd80036982c0d3f26c7ba5fbbadb673b0fa1ac",
+    "count": 941,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 19.35,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 2.7,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "revision": 1,
+    "sha256": "1a7b6d7a1cb7a7350f955c9900577dc7332df65d26a665ec95580625928a525e",
+    "count": 928,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 20.9,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 2.9,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "revision": 1,
+    "sha256": "ddaa06d0acbd7a6d78fe6ec9060a48c238f143cca4b0e4e2cee4c956795ad40c",
+    "count": 1167,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 18.75,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 2.7,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "revision": 1,
+    "sha256": "39416159291c0151f74b2cd547604fd389dc8221c4c0a95d178d14fd18339d84",
+    "count": 1199,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 20.4,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 2,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "revision": 1,
+    "sha256": "aafb512f752928c3e2490a84f45c66d9f5ad0df57b921b115378dab6c34105ef",
+    "count": 1114,
+    "platforms": [
+      {
+        "id": "binance",
+        "median_bob_per_100_usdt": 5,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "eldorado",
+        "median_bob_per_100_usdt": 26.75,
+        "negative": 0,
+        "zero": 0
+      },
+      {
+        "id": "bybit",
+        "median_bob_per_100_usdt": 3.3,
+        "negative": 0,
+        "zero": 0
+      }
+    ]
+  }
+]

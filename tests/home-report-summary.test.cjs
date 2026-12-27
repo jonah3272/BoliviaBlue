@@ -81,3 +81,52 @@ test('a transient summary failure gets one retry, but unverified reads never pub
     assert.doesNotMatch(failed.body, /11\.86175/);
   }
 });
+
+test('large verified editions reuse compact data and recheck changed content', async t => {
+  const store = require('../api/_lib/dailyEvidenceStore');
+  const large = createReport({date:seed.date, rows:seed.day.evidence, previousRows:seed.previous.evidence,
+    generatedAt:seed.generated_at, retrieval:{testPadding:'x'.repeat(1100000)}});
+  const row = record(large), db = database([row]);
+  const first = await homeReportSummary(db,now);
+  assert.equal(first.sha256,large.sha256);
+  first.median = -1;
+  // Recreate the string as a separate database response.
+  row.content = Buffer.from(row.content).toString();
+  const parse = JSON.parse;
+  const calls = t.mock.method(JSON,'parse', (s,...args) => parse(s,...args));
+  const second = await homeReportSummary(db,now);
+  assert.equal(second.median,large.day.summary.mid);
+  assert.ok(calls.mock.calls.every(call=>call.arguments[0].length < 10000));
+  calls.mock.restore();
+  const copy = store.decodeReport(row.content);
+  copy.day.summary.mid = -1;
+  assert.deepEqual(store.decodeReport(row.content),large);
+  row.content = record(seed).content;
+  await assert.rejects(homeReportSummary(db,now), /evidence unavailable/);
+  row.content = 'corrupt';
+  await assert.rejects(homeReportSummary(db,now), /Missing evidence/);
+});
+
+test('edition HTML cache separates languages and reflects new corrections and storage failures', async () => {
+  const db=database([record(seed)]);
+  const handler=createHandler(()=>db);
+  async function read(lang) {
+    const res=response();
+    await handler({method:'GET', query:{date:seed.date,revision:1,format:'html',lang}},res);
+    return res;
+  }
+  const en=await read('en'), es=await read('es');
+  assert.equal(en.statusCode,200);
+  assert.match(en.body,/<html lang="en"/);
+  assert.match(es.body,/<html lang="es"/);
+  assert.equal((await read('en')).body,en.body);
+  assert.doesNotMatch(en.body,/A newer revision exists/);
+  db.rows.push(record(edition(2)));
+  const corrected=await read('en');
+  assert.match(corrected.body,/A newer revision exists/);
+  assert.match(corrected.body,/v2\?lang=en/);
+  db.rows[1].content='corrupt';
+  const failed=await read('en');
+  assert.equal(failed.statusCode,503);
+  assert.equal(failed.headers['Cache-Control'],'no-store');
+});

@@ -1,5 +1,5 @@
 const { completedDate, dayBounds, reportPath } = require('../../shared/dailyEvidence.cjs');
-const { CATEGORY, readStored } = require('./dailyEvidenceStore');
+const { CATEGORY, readStoredSummary } = require('./dailyEvidenceStore');
 const PREFIX = 'evidence-p2p-';
 
 // Discovery is deliberately bounded: one newest date, at most 99 revisions,
@@ -29,7 +29,7 @@ async function homeReportSummary(client, now = new Date()) {
     return { revision: Number(version[2]), sha256: row.excerpt };
   }).sort((a, b) => b.revision - a.revision);
   const edition = editions[0];
-  const report = await readStored(client, date, edition.revision);
+  const report = await readStoredSummary(client, date, edition.revision);
   if (!report || report.sha256 !== edition.sha256 || Date.parse(report.generated_at) > new Date(now).getTime()) throw new Error('Report evidence unavailable');
   return {
     date: report.date, revision: report.revision, path: report.path,

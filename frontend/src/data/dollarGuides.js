@@ -1,7 +1,9 @@
+import { roundTripStudyLink } from './reportLinks.js';
 export function dollarGuide(page, language) {
   const es = language !== 'en';
   if (page === 'cotiza') return es ? {
     heading: 'Cómo comparar dos ofertas de dólar paralelo',
+    actions: [roundTripStudyLink('es'), { href: '/cotiza-dolar-paralelo?lang=en', lang: 'en', label: 'Read in English' }],
     items: [
       ['¿Vas a comprar USDT?', 'Dividí los bolivianos que vas a pagar, incluidas las comisiones, entre los USDT que vas a recibir. Para el mismo monto y método de pago, el costo más bajo por USDT te conviene más.'],
       ['¿Vas a vender USDT?', 'Dividí los bolivianos que te quedan después de comisiones entre los USDT que entregás. Compará cuánto recibís por unidad.'],
@@ -11,6 +13,7 @@ export function dollarGuide(page, language) {
     ],
   } : {
     heading: 'How to compare two parallel dollar quotes',
+    actions: [roundTripStudyLink('en'), { href: '/cotiza-dolar-paralelo', lang: 'es', label: 'Leer en español' }],
     items: [
       ['Buying USDT?', 'Divide your total cost in bolivianos, including fees, by the USDT you receive. For the same amount and payment method, a lower cost per USDT is better.'],
       ['Selling USDT?', 'Divide the bolivianos you receive after fees by the USDT you give up. Compare the net proceeds per unit.'],

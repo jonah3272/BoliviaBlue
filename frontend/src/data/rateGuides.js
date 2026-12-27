@@ -1,3 +1,4 @@
+import { roundTripStudyLink } from './reportLinks.js';
 // Static editorial answers shared by the built documents and React.
 // Never put a live price or a guessed publication date here.
 const guides = {
@@ -108,6 +109,9 @@ export const rateGuidePaths = Object.keys(guides);
 export function rateGuide(path, language) {
   const en = language === 'en';
   const guide = guides[path][en ? 'en' : 'es'];
+  const study = path === '/usdt-bolivia' ? roundTripStudyLink(language) : null;
   return { ...guide, path, language: en ? 'en' : 'es',
+    translation: { href: path + (en ? '' : '?lang=en'), lang: en ? 'es' : 'en', label: en ? 'Leer en español' : 'Read in English' },
+    ...(study ? { study: [study.href, study.label] } : {}),
     links: guide.links.map(([href, label]) => [href + (en ? '?lang=en' : ''), label]) };
 }

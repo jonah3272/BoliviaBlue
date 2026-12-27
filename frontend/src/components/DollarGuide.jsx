@@ -12,6 +12,7 @@ export default function DollarGuide({ page, language }) {
         <div key={question}><h3 className="font-semibold">{question}</h3><p>{answer}</p></div>
       ))}
       <div className="flex flex-wrap gap-4 text-sky-700 dark:text-sky-300 underline">
+        {guide.actions?.map(({href, lang, label}) => <a key={href} href={href} hrefLang={lang} lang={lang}>{label}</a>)}
         <Link to={href('/')}>{es ? 'Dólar paralelo en Bolivia hoy' : 'Bolivia parallel rate today'}</Link>
         <Link to={href('/plataformas')}>{es ? 'Plataformas y comisiones' : 'Platforms and fees'}</Link>
         <Link to={href('/acerca-de')}>{es ? 'Quién publica los datos' : 'Who publishes the rates'}</Link>

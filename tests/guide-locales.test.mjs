@@ -31,6 +31,12 @@ for (const path of rateGuidePaths) {
         assert.ok(html.includes(alt) && block.includes(alt));
       }
       for (const [href] of guide.links) assert.equal(href.includes('?lang=en'), lang === 'en');
+      const other = lang === 'es' ? 'en' : 'es';
+      const translation = path + (other === 'en' ? '?lang=en' : '');
+      // Match the body anchor, not the existing head-only hreflang tag.
+      assert.ok(html.includes('<a class="underline" href="' + translation + '" hreflang="' + other + '" lang="' + other + '">'));
+      assert.ok(sitemap.includes('<loc>' + base + translation + '</loc>'));
+      assert.equal(guide.translation.href, translation);
     });
   }
 }
@@ -153,4 +159,22 @@ test('USDT guide withholds estimates for missing, stale, future or inconsistent 
   }
   assert.equal(usdtExamples(quote, 'en', asOf - 1), null);
   assert.equal(usdtExamples(quote, 'en', asOf + 20 * 60000 + 1), null);
+});
+
+test('USDT and quote-comparison pages expose same-language links to the dated spread study', () => {
+  for (const lang of ['es', 'en']) {
+    const target = lang === 'en' ? '/research/bolivia-blue-dollar-december-2026.html' : '/estudios/dolar-paralelo-bolivia-diciembre-2026.html';
+    const other = lang === 'en' ? 'es' : 'en';
+    const alternate = '/cotiza-dolar-paralelo' + (other === 'en' ? '?lang=en' : '');
+    const usdt = renderRateGuide(shell, '/usdt-bolivia', lang);
+    const input = shell.replace('<div id="root"></div>', '<div id="root"><main data-seo-shell="cotiza"></main></div>');
+    const comparison = renderDollarRateHtml(input, '/cotiza-dolar-paralelo', null, lang);
+    for (const html of [usdt, comparison]) {
+      assert.ok(html.includes('href="' + target + '#round-trip"'));
+      assert.ok(sitemap.includes('<loc>' + base + target + '</loc>'));
+    }
+    const group = comparison.match(/<div data-quote-guide-links[^>]*>([\s\S]*?)<\/div>/)[1];
+    assert.ok(group.includes('href="' + alternate + '" hreflang="' + other + '" lang="' + other + '"'));
+    assert.ok(sitemap.includes('<loc>' + base + alternate + '</loc>'));
+  }
 });

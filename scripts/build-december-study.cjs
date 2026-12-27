@@ -4,6 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { median, BASE, reportPath } = require('../shared/dailyEvidence.cjs');
 const rows = require('../frontend/public/studies/2026-12-07-20/data.json');
+const roundtrip = require('./december-roundtrip.cjs');
 const paths = { es: '/estudios/dolar-paralelo-bolivia-diciembre-2026.html', en: '/research/bolivia-blue-dollar-december-2026.html' };
 const root = '/studies/2026-12-07-20';
 const days = Array.from({length:14}, (_, i) => '2026-12-' + String(i+7).padStart(2,'0'));
@@ -55,6 +56,7 @@ ${days.map((date,i)=>{const d=find(date),x=81+i*48;return `<text font-size="17" 
 ${Object.entries({...paths,'x-default':paths.es}).map(([l,p])=>`<link rel="alternate" hreflang="${l}" href="${BASE+p}">`).join('')}
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:type" content="article">
 <script type="application/ld+json">${JSON.stringify(dataset)}</script>
+<script type="application/ld+json">${JSON.stringify(roundtrip.dataset(lang,url))}</script>
 <style>*{box-sizing:border-box}body{margin:0 auto;padding:0 20px 64px;max-width:840px;color:#102847;font:17px/1.6 system-ui,sans-serif}nav,.actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}nav{justify-content:space-between;padding:22px 0;border-bottom:1px solid #dae2ee}a{color:#124eb1;text-underline-offset:3px}nav a:first-child{font-weight:850;text-decoration:none;font-size:21px}h1{font-size:clamp(32px,6vw,54px);line-height:1.08;letter-spacing:-.04em;margin:14px 0 24px}h2{font-size:24px;line-height:1.2;margin:36px 0 12px}.kicker{margin-top:38px;font-size:14px;font-weight:700;color:#315577}.lead{font-size:22px;line-height:1.4}svg{display:block;width:100%;height:auto;margin:26px 0 16px}.actions a{font-size:15px;font-weight:650}table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:9px 4px;border-bottom:1px solid #dce5ed}th:first-child{text-align:left}thead{background:#eef4fa}aside{padding:16px;background:#f3f7fb;border-left:4px solid #1554be}small{display:block;color:#415774;margin:18px 0}footer{margin-top:32px;border-top:1px solid #ccd9e9;padding-top:16px}@media(max-width:500px){table{font-size:13px}body{padding:0 14px 42px}.actions{gap:10px}}@media print{.actions,nav{display:none}svg,table{break-inside:avoid}}</style></head>
 <body><nav><a href="/${suffix}">Bolivia Blue</a><a href="${paths[other]}" hreflang="${other}">${t('English','Español')}</a></nav>
 <main><p class="kicker">${period} · ${t('ESTUDIO P2P','P2P STUDY')}</p><h1>${title}</h1><p class="lead">${lead}</p>
@@ -66,6 +68,7 @@ ${chart}<div class="actions"><a download href="${root}/data.csv">CSV</a><a downl
 <p>${t('Para interpretar estas diferencias, consultá','To interpret these differences, see')} <a href="/bolivian-blue${suffix}">${t('cómo leer una cotización de compra y venta','how to read buy and sell quotes')}</a>, <a href="/usdt-bolivia${suffix}">${t('cómo se usa USDT como referencia','how USDT is used as a dollar proxy')}</a> ${t('y','and')} <a href="/binance-p2p-bolivia${suffix}">${t('cómo comparar ofertas de Binance P2P','how to compare Binance P2P offers')}</a>.</p>
 <p><a href="/cotiza-dolar-paralelo${suffix}">${t('Compará dos ofertas con sus comisiones','Compare two offers after fees')} →</a></p>
 <p>${t('Si buscás dólares en efectivo en lugar de USDT, Mundo Ejecutivo Bolivia ofrece una guía sobre la compra de divisas en bancos y casas de cambio.','If you need physical dollars rather than USDT, Mundo Ejecutivo Bolivia has a guide to buying foreign currency at banks and exchange houses (in Spanish).')} <a href="https://mundoejecutivo.com.bo/finanzas/como-comprar-dolares-en-bolivia-bancos-requisitos/" rel="nofollow" hreflang="es">${t('Leer la guía de Mundo Ejecutivo Bolivia','Read the Mundo Ejecutivo Bolivia guide')}</a>. ${t('Es una lectura complementaria, no una fuente de las observaciones P2P de este estudio.','This is supplemental reading, not a source for the P2P observations in this study.')}</p>
+${roundtrip.render(lang)}
 <h2 id="data">${t('Datos y fuentes por día','Daily data and sources')}</h2>
 <p>${t('Diciembre de 2026, hora de Bolivia. Valores en Bs por 100 USDT. Cada fecha enlaza al informe de esa jornada.','December 2026, Bolivia time. Values in Bs per 100 USDT. Each linked date opens the original daily report.')}</p>
 <table><thead><tr><th scope="col">${t('Día','Day')}</th><th scope="col">${t('Lecturas','Readings')}</th><th scope="col">${a}</th><th scope="col">${b}</th></tr></thead><tbody>
@@ -85,6 +88,7 @@ function build(dist) {
     fs.writeFileSync(target,body);
   }
   write(root+'/data.csv',csv());
+  write(roundtrip.root+'/data.csv',roundtrip.csv());
   for (const lang of ['es','en']) {
     const {html,chart}=render(lang);
     write(paths[lang],html);
@@ -93,3 +97,4 @@ function build(dist) {
 }
 module.exports={build,render,paths,csv};
 if (require.main===module) build(path.join(__dirname,'../frontend/dist'));
+

@@ -32,10 +32,30 @@ for (const lang of ['es','en']) test('study discovery, data and canonical ' + la
   assert.equal(dataset.url,url);
   assert.equal(dataset.distribution.length,2);
   assert.equal(chart.match(/width="14" height="[^"]+" rx="2"/g).length,22);
-  assert.equal(html.match(/scope="row"/g).length,14);
+  assert.equal(html.match(/scope="row"/g).length,21);
 });
 test('CSV keeps missing days blank and preserves the count',()=>{
   const rows=csv().trim().split('\r\n').slice(1).map(line=>line.split(','));
   assert.deepEqual(rows.filter(r=>!r[1]).map(r=>r[0]),['2026-12-14','2026-12-15','2026-12-16']);
   assert.equal(rows.reduce((sum,row)=>sum+Number(row[1]),0),3916);
+});
+
+
+const roundtrip = require('../scripts/december-roundtrip.cjs');
+test('supplementary seven-day signed spread snapshot and provenance', () => {
+  assert.equal(roundtrip.total, 6892);
+  assert.deepEqual(roundtrip.weekly.map(p=>p.median), [5,19.35,2.9]);
+  const rows = roundtrip.csv().trim().split('\r\n').slice(1);
+  assert.equal(rows.length,21);
+  assert.equal(new Set(rows.map(row=>row.split(',').at(-1))).size,7);
+  for (const lang of ['es','en']) {
+    const {html} = render(lang);
+    const objects = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+    assert.equal(objects.length,2);
+    assert.equal(objects[1].isBasedOn.length,7);
+    assert.ok(html.includes('id="round-trip"'));
+    assert.ok(html.includes('href="'+roundtrip.root+'/data.csv"'));
+    assert.ok(html.includes('href="'+roundtrip.root+'/data.json"'));
+    assert.ok(html.includes(lang==='es'?'comisiones por referidos':'referral commissions'));
+  }
 });

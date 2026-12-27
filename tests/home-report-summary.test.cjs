@@ -106,3 +106,27 @@ test('large verified editions reuse compact data and recheck changed content', a
   row.content = 'corrupt';
   await assert.rejects(homeReportSummary(db,now), /Missing evidence/);
 });
+
+test('edition HTML cache separates languages and reflects new corrections and storage failures', async () => {
+  const db=database([record(seed)]);
+  const handler=createHandler(()=>db);
+  async function read(lang) {
+    const res=response();
+    await handler({method:'GET', query:{date:seed.date,revision:1,format:'html',lang}},res);
+    return res;
+  }
+  const en=await read('en'), es=await read('es');
+  assert.equal(en.statusCode,200);
+  assert.match(en.body,/<html lang="en"/);
+  assert.match(es.body,/<html lang="es"/);
+  assert.equal((await read('en')).body,en.body);
+  assert.doesNotMatch(en.body,/A newer revision exists/);
+  db.rows.push(record(edition(2)));
+  const corrected=await read('en');
+  assert.match(corrected.body,/A newer revision exists/);
+  assert.match(corrected.body,/v2\?lang=en/);
+  db.rows[1].content='corrupt';
+  const failed=await read('en');
+  assert.equal(failed.statusCode,503);
+  assert.equal(failed.headers['Cache-Control'],'no-store');
+});

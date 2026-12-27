@@ -26,6 +26,27 @@ async function readOnceMoreIfInterrupted(read) {
 }
 function createHandler(getClient = client) {
   const memo = publicMemo(6);
+  // Recheck current evidence and corrections on every origin request.
+  // Only reuse the final localized HTML after those reads succeed.
+  const pages = new Map();
+  let pageBytes = 0;
+  function renderEdition(report, lang, laterRevisions) {
+    const key = JSON.stringify([report.sha256, lang, laterRevisions]);
+    const hit = pages.get(key);
+    if (hit) return hit.html;
+    const html = reportHtml(report, lang, { laterRevisions });
+    const bytes = Buffer.byteLength(html) + Buffer.byteLength(key);
+    if (bytes <= 2000000) {
+      while (pages.size >= 8 || pageBytes + bytes > 2000000) {
+        const first = pages.keys().next().value;
+        pageBytes -= pages.get(first).bytes;
+        pages.delete(first);
+      }
+      pages.set(key, { html, bytes });
+      pageBytes += bytes;
+    }
+    return html;
+  }
   return async function handler(req, res) {
     if (!['GET','HEAD'].includes(req.method)) return res.status(405).end();
     const format = String(req.query.format || 'json'), lang = req.query.lang === 'en' ? 'en' : 'es';
@@ -82,7 +103,7 @@ function createHandler(getClient = client) {
       if (format === 'svg') return send(200,'image/svg+xml; charset=utf-8',chartSvg(report,lang));
       if (format === 'txt') return send(200,'text/plain; charset=utf-8',citation(report,lang)+'\n');
       const revisions = await readOnceMoreIfInterrupted(() => revisionsForDate(database, date));
-      return send(200,'text/html; charset=utf-8',reportHtml(report,lang,{laterRevisions:revisions.filter(r=>r.revision>revision)}));
+      return send(200,'text/html; charset=utf-8',renderEdition(report,lang,revisions.filter(r=>r.revision>revision)));
     } catch (error) {
       res.removeHeader?.('Content-Disposition');
       res.removeHeader?.('X-Evidence-SHA256');

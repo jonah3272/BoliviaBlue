@@ -811,7 +811,7 @@ export default async function middleware(request) {
       html = applyArchivePaginationMetadata(html, before, language);
       html = html.replace(/<section\b[^>]*data-daily-evidence-archive[^>]*>[\s\S]*?<\/section>/g, '');
       html = html.replace(/<section\b[^>]*data-press-stories[^>]*>[\s\S]*?<\/section>/g, '');
-      html = html.replace('</main>', renderPressStories(language) + '</main>');
+      html = html.replace('</main>', renderPressStories(language, before) + '</main>');
       html = html.replace('</main>', renderArchiveHtml(reports, language, { unavailable, nextBefore, olderPage: Boolean(before) }) + '</main>');
       const headers = new Headers(shell.headers); headers.set('content-type', 'text/html; charset=utf-8'); headers.set('cache-control', unavailable ? 'no-store' : 'public, s-maxage=300, stale-while-revalidate=600'); headers.delete('content-length');
       return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });

@@ -152,7 +152,7 @@ function PressKit() {
           </p>
         </header>
 
-        <PressStoryIdeas language={language} />
+        <PressStoryIdeas language={language} before={before} />
 
         <DailyEvidenceArchive key={before || 'latest'} language={language} before={before} />
 

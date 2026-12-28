@@ -44,6 +44,7 @@ import { getExchangeRateSpecification, getWebPage, getBreadcrumbList, getOrganiz
 import { buildLiveRateSeoMeta, liveBobParts } from '../utils/seoRateMeta';
 import { useAdsenseReady } from '../hooks/useAdsenseReady';
 import AdSenseAutoAds from '../components/AdSenseAutoAds';
+import GuidePlacement from '../components/GuidePlacement.jsx';
 
 // Loading fallback component for lazy-loaded components
 const ComponentLoader = () => (
@@ -56,9 +57,6 @@ function Home() {
   // Signal to AdSense that this page has sufficient content
   // This prevents ads from loading on loading screens
   useAdsenseReady();
-  
-  // Enable Auto Ads for automatic optimization
-  // Auto Ads will place ads in optimal locations automatically
   
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
@@ -213,7 +211,6 @@ function Home() {
       {/* Navigation */}
       <Navigation />
       
-      {/* Enable Auto Ads for automatic ad placement */}
       <AdSenseAutoAds />
 
       {/* Main Content */}
@@ -521,7 +518,14 @@ function Home() {
             </table>
           </div>}
           <h2 className="text-2xl font-bold">{rateReadingGuide(language).heading}</h2>
-          {rateReadingGuide(language).items.map(([question, answer]) => <div key={question}><h3 className="font-semibold">{question}</h3><p className="text-sm">{answer}</p></div>)}
+          {rateReadingGuide(language).items.map(([question, answer], index) => (
+            <div key={index}>
+              <h3 className="font-semibold">{question}</h3>
+              <p className="text-sm">{answer}</p>
+              {index === 1 && <GuidePlacement language={language}
+                observation={rateLoading || rateError ? null : examples?.iso} />}
+            </div>
+          ))}
         </section>
 
         {/* Combined Sentiment + News Card — after chart on mobile */}

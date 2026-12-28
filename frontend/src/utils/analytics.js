@@ -89,9 +89,14 @@ export const isAnalyticsDebug = () => {
 /**
  * Track custom events with consistent parameters
  */
+let guideContext;
+export function setGuideContext(read) { guideContext = read; }
+
 export const trackEvent = (eventName, eventParams = {}) => {
   const payload = {
     ...eventParams,
+    ...(['mb_assigned', 'mb_stage', 'offer_viewed', 'referral_clicked', 'web_vital'].includes(eventName)
+      ? guideContext?.() : undefined),
     event_timestamp: new Date().toISOString(),
   };
 

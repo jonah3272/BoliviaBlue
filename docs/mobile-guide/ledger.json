@@ -1,0 +1,7 @@
+{
+  "experiment": "guide_v1",
+  "currency": "USD",
+  "placementRevenue": null,
+  "holdout": { "qualified": null, "netCommission": null },
+  "unit": { "qualified": null, "netCommission": null }
+}

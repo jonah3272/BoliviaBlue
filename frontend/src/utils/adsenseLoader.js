@@ -226,7 +226,7 @@ export function loadAdSense(publisherId) {
   let checkCount = 0;
 
   const checkAndLoad = () => {
-    if (pauseMobileAutoAds()) return;
+    if (pauseMobileAutoAds() || document.querySelector('script[src*="adsbygoogle"]')) return;
     checkCount++;
     console.log(`[AdSense] Content check ${checkCount}/${MAX_CHECKS}`);
 
@@ -305,6 +305,7 @@ export function suppressVignetteTriggers() {
   window.__bbVignetteSuppressed = true;
 
   const markAnchor = (a) => {
+    if (a?.closest?.('[data-guide-placement]')) return;
     if (a && a.tagName === 'A' && a.getAttribute('data-google-vignette') !== 'false') {
       a.setAttribute('data-google-vignette', 'false');
     }

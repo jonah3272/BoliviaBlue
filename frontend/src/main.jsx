@@ -12,9 +12,13 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { RateProvider } from './contexts/RateContext';
-import { loadAdSense, blockAdsOnThisPage, suppressVignetteTriggers } from './utils/adsenseLoader';
+import { startGuidePilot } from './utils/guidePilot.js';
+import { pauseMobileAutoAds, loadAdSense, blockAdsOnThisPage, suppressVignetteTriggers } from './utils/adsenseLoader';
 
 suppressVignetteTriggers();
+// A narrow start remains protected even if the window widens before idle.
+const protectedAtBoot = pauseMobileAutoAds();
+if (protectedAtBoot) startGuidePilot();
 // Buffered browser observations keep this off the critical application bundle.
 const startVitals = () => import('./utils/coreWebVitals').then(m => m.startCoreWebVitals()).catch(() => {});
 if ('requestIdleCallback' in window) window.requestIdleCallback(startVitals, { timeout: 4000 });
@@ -97,7 +101,7 @@ const scheduleAdSenseLoad = () => {
 window.addEventListener('load', () => {
   console.log('[AdSense] Page fully loaded, waiting for React hydration...');
   // Wait for React to hydrate, then schedule AdSense load during idle time
-  setTimeout(scheduleAdSenseLoad, 2000);
+  if (!protectedAtBoot) setTimeout(scheduleAdSenseLoad, 2000);
 });
 
 // Error Boundary Component

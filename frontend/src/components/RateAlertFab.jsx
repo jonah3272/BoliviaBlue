@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -7,20 +6,9 @@ export default function RateAlertFab({ inline = false }) {
   const { language } = useLanguage();
   const es = language === 'es';
   const { pathname } = useLocation();
-  const [pastHero, setPastHero] = useState(false);
-  useEffect(() => {
-    if (inline || pathname !== '/') return;
-    const checkPosition = () => setPastHero(window.scrollY > window.innerHeight * 0.85);
-    checkPosition();
-    window.addEventListener('scroll', checkPosition, { passive: true });
-    window.addEventListener('resize', checkPosition);
-    return () => {
-      window.removeEventListener('scroll', checkPosition);
-      window.removeEventListener('resize', checkPosition);
-    };
-  }, [inline, pathname]);
-  // Home keeps the shortcut in its heading until the converter scrolls away.
-  if (!inline && pathname === '/' && !pastHero) return null;
+  // Home and Calculator offer alerts in the flow. A floating shortcut
+  // intercepted taps on the referral and input fields on narrow phones.
+  if (!inline && ['/', '/calculadora'].includes(pathname.replace(/\/+$/, '') || '/')) return null;
   const hasBuyCta = pathname.replace(/\/+$/, '') === '/comprar-dolares';
   const bottomClass = hasBuyCta
     ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--bb-buy-cta-height,4.75rem)+0.75rem+var(--bb-ad-reserved-bottom,0px))] sm:bottom-[calc(3.75rem+env(safe-area-inset-bottom)+var(--bb-ad-reserved-bottom,0px))]'

@@ -217,6 +217,10 @@ function Calculator() {
         </div>
 
         <CurrencyCalculator presetRequest={presetRequest} />
+        <a className="md:hidden inline-flex min-h-11 items-center justify-center text-sm font-semibold text-sky-700 dark:text-sky-300 underline"
+          href={language === 'en' ? '/?lang=en#price-alerts' : '/#price-alerts'}>
+          {language === 'en' ? 'Set price alert' : 'Crear alerta de precio'}
+        </a>
         <ContextualDiscoveryLink link={page.realGuidance} />
         <div dangerouslySetInnerHTML={{ __html: conversionExamples(currentRate, language) }} />
         <CalculatorStats language={language} currentRate={currentRate} weekChangePct={weekChangePct} />

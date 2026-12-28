@@ -411,7 +411,7 @@ function CurrencyCalculator({ presetRequest }) {
                       className="w-full px-4 py-3.5 pr-12 text-2xl font-mono font-bold tabular-nums bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 text-gray-900 dark:text-white"
                       placeholder={convertFromBOB ? '100.00' : '—'}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
+                    <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                       Bs.
                     </span>
                   </div>
@@ -444,7 +444,7 @@ function CurrencyCalculator({ presetRequest }) {
                       className="w-full px-4 py-3.5 pr-12 text-2xl font-mono font-bold tabular-nums bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 text-gray-900 dark:text-white"
                       placeholder={convertFromBOB ? '—' : '0.00'}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
+                    <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
                       {currencies[selectedCurrency].symbol}
                     </span>
                   </div>

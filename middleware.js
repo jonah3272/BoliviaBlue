@@ -937,7 +937,7 @@ export default async function middleware(request) {
           try {
             if (endpoint === '/api/blue-rate') {
               quote = durable.bestSnapshot([quote, await publicRate(url.origin, 1800)]);
-              if (durable.hasBoard(quote) && !quote.is_stale) break;
+              if (durable.hasBoard(quote) && !quote.is_stale && Date.now() - Date.parse(quote.updated_at_iso) <= 1200000) break;
               continue;
             }
             const res = await fetch(new URL(endpoint, url.origin), {
@@ -945,7 +945,7 @@ export default async function middleware(request) {
               signal: withTimeout(1800),
             });
             if (res.ok) quote = durable.bestSnapshot([quote, await res.json()]);
-            if (durable.hasBoard(quote) && !quote.is_stale) break;
+            if (durable.hasBoard(quote) && !quote.is_stale && Date.now() - Date.parse(quote.updated_at_iso) <= 1200000) break;
           } catch { /* Keep the verified reading or the static guide. */ }
         }
       }

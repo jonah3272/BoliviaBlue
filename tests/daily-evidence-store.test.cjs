@@ -37,3 +37,18 @@ test('only historical coverage gaps are warnings during rolling recovery', () =>
   assert.equal(historicalGap(gap, day, latest, day), false);
   assert.equal(historicalGap(new Error('Storage unavailable'), day, latest, ''), false);
 });
+
+test('publisher rejects public credentials before writing and never prints them', () => {
+  const {publisherConfig, publicationDenied} = require('../scripts/publish-daily-evidence.cjs');
+  const env = { SUPABASE_URL:'https://example.org', SUPABASE_SERVICE_KEY:'sb_publishable_fixture' };
+  assert.throws(() => publisherConfig({},false), /Missing Supabase/);
+  assert.equal(publisherConfig(env,true).key,env.SUPABASE_SERVICE_KEY);
+  for (const key of [env.SUPABASE_SERVICE_KEY, 'header.' + Buffer.from('{"role":"anon"}').toString('base64url') + '.test']) {
+    assert.throws(() => publisherConfig({...env,SUPABASE_SERVICE_KEY:key},false),
+      e => e.message.includes('Public credential') && !e.message.includes(key));
+  }
+  assert.equal(publisherConfig({...env,SUPABASE_SERVICE_ROLE_KEY:'server-fixture'},false).key,'server-fixture');
+  assert.equal(publicationDenied({code:'42501'}),true);
+  assert.equal(publicationDenied(new Error('permission denied for table blog_articles')),true);
+  assert.equal(publicationDenied(new Error('Coverage gate failed')),false);
+});

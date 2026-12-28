@@ -23,14 +23,33 @@ function historicalGap(error, date, latest, explicitDate) {
   return !explicitDate && date < latest &&
     String(error?.message).startsWith('Coverage gate failed for ' + date + ': ');
 }
+// Configuration diagnostics only. Supabase remains the authority on privileges.
+function publisherConfig(env, dryRun) {
+  const url = env.SUPABASE_URL?.trim();
+  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_SERVICE_KEY?.trim();
+  if (!url || !key) throw new Error('Missing Supabase publication URL or server key');
+  if (!dryRun) {
+    let publicRole = key.startsWith('sb_publishable_');
+    try {
+      const payload = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString());
+      publicRole ||= ['anon','authenticated'].includes(payload.role);
+    } catch { /* Opaque credentials are validated by the database. */ }
+    if (publicRole) throw new Error('Public credential configured for publication. Configure the server publisher secret in GitHub Actions. Do not grant public writes.');
+  }
+  return { url, key };
+}
+
+function publicationDenied(error) {
+  return error?.code === '42501' || /permission denied for table|violates row-level security policy/i.test(error?.message || '');
+}
+
 async function main() {
   // Backend callers supply their own client and may install dependencies only
   // under backend/. Resolve the root CLI dependency only when executing here.
   const { createClient } = require('@supabase/supabase-js');
   const now = new Date().toISOString(), explicitDate = process.env.REPORT_DATE || '', dryRun = process.env.DRY_RUN !== 'false';
   if (process.env.GITHUB_ACTIONS === 'true' && !dryRun && process.env.GITHUB_REF !== 'refs/heads/main') throw new Error('Publishing is restricted to main');
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
-  if (!url || !key) throw new Error('Existing Supabase publication environment is missing');
+  const { url, key } = publisherConfig(process.env, dryRun);
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const revision = Number(process.env.REPORT_REVISION || 1), correctionReason = process.env.CORRECTION_REASON || '';
   if (revision !== 1 && !explicitDate) throw new Error('Corrections require an explicit report date');
@@ -45,6 +64,13 @@ async function main() {
       const line = `${date}: ${result.status}; ${result.report.day.coverage.eligible}/${result.report.day.coverage.total} observations; ${Buffer.byteLength(encodeReport(result.report))} stored bytes; ${result.report.url}`;
       console.log(line); summary.push(`- ${line}`);
     } catch (error) {
+      if (publicationDenied(error)) {
+        failed = true;
+        const message = 'Database permission denied. Check the publisher credential and its read/insert grants. Keep anonymous writes disabled. Rerun catch-up after repair.';
+        console.error('::error::' + date + ': ' + message);
+        summary.push('- ' + date + ': ' + message);
+        break;
+      }
       if (historicalGap(error, date, latest, explicitDate)) {
         console.warn('::warning::Historical report withheld: ' + error.message);
         summary.push('- ' + date + ': withheld for incomplete coverage. No publication.');
@@ -56,4 +82,4 @@ async function main() {
   if (failed) throw new Error('One or more dates could not be published; rerun or dispatch that date after recovery');
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { retryRead, publishDate, historicalGap };
+module.exports = { retryRead, publishDate, historicalGap, publisherConfig, publicationDenied };

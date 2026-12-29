@@ -30,7 +30,11 @@ for (const path of rateGuidePaths) {
         const alt = 'hreflang="' + tag + '" href="' + base + path + (tag === 'en' ? '?lang=en' : '') + '"';
         assert.ok(html.includes(alt) && block.includes(alt));
       }
-      for (const [href] of guide.links) assert.equal(href.includes('?lang=en'), lang === 'en');
+      for (const [href] of guide.links) {
+        if (href.endsWith('#cash-quote')) {
+          assert.equal(href, (lang === 'en' ? '/bolivia-money-guide' : '/guia-dinero-bolivia') + '#cash-quote');
+        } else assert.equal(href.includes('?lang=en'), lang === 'en');
+      }
       const other = lang === 'es' ? 'en' : 'es';
       const translation = path + (other === 'en' ? '?lang=en' : '');
       // Match the body anchor, not the existing head-only hreflang tag.

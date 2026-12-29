@@ -1,3 +1,4 @@
+import { cashLink } from './cashQuote.js';
 import { roundTripStudyLink } from './reportLinks.js';
 // Static editorial answers shared by the built documents and React.
 // Never put a live price or a guessed publication date here.
@@ -130,8 +131,13 @@ export function rateGuide(path, language) {
   const en = language === 'en';
   const guide = guides[path][en ? 'en' : 'es'];
   const study = path === '/usdt-bolivia' ? roundTripStudyLink(language) : null;
+  const links = guide.links.map(([href, label]) => [href + (en ? '?lang=en' : ''), label]);
+  if (path === '/que-es-dolar-blue') {
+    const { href, label } = cashLink(language);
+    links.push([href, label]);
+  }
   return { ...guide, path, language: en ? 'en' : 'es',
     translation: { href: path + (en ? '' : '?lang=en'), lang: en ? 'es' : 'en', label: en ? 'Leer en español' : 'Read in English' },
     ...(study ? { study: [study.href, study.label] } : {}),
-    links: guide.links.map(([href, label]) => [href + (en ? '?lang=en' : ''), label]) };
+    links };
 }

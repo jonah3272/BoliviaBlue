@@ -1,3 +1,4 @@
+import { qrFunding } from '../frontend/src/data/qrFunding.js';
 import { qrCardPage, QR_CARD_PATH } from '../frontend/src/data/qrCardPage.js';
 import { santaCruzPage, SANTA_CRUZ_PATH, SANTA_CRUZ_PROVIDERS } from '../frontend/src/data/santaCruzExchange.js';
 const BASE = 'https://www.boliviablue.com';
@@ -16,14 +17,23 @@ function shell(html, path, search, page, body) {
     ...[['es',BASE+path],['en',BASE+path+'?lang=en'],['x-default',BASE+path]].map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="${url}" data-rh="true">`),
     ...[['og:type','website'],['og:url',canonical],['og:title',page.title],['og:description',page.description],['og:site_name','Bolivia Blue'],['og:image',BASE+'/header-og-image.jpg']].map(([property,content])=>`<meta property="${property}" content="${esc(content)}" data-rh="true">`),
     `<meta name="twitter:card" content="summary_large_image" data-rh="true">`,
-    `<script type="application/ld+json" data-rh="true">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:page.title,description:page.description,url:canonical,inLanguage:en?'en':'es-BO',dateModified:'2026-10-22'}).replaceAll('<','\\u003c')}</script>`];
+    `<script type="application/ld+json" data-rh="true">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:page.title,description:page.description,url:canonical,inLanguage:en?'en':'es-BO',dateModified:path===QR_CARD_PATH?'2026-12-29':'2026-10-22'}).replaceAll('<','\\u003c')}</script>`];
   out=out.replace('</head>',()=>tags.join('\n')+'\n</head>');
   const main=`<main data-seo-shell="payment-tool" class="max-w-4xl mx-auto px-4 py-8 space-y-8 text-gray-900 dark:text-white"><header class="space-y-4"><a href="/${en?'?lang=en':''}" class="text-sky-700 underline">Bolivia Blue</a><h1 class="text-3xl sm:text-5xl font-bold">${esc(page.heading)}</h1><p class="text-lg">${esc(page.intro)}</p></header>${body}</main>`;
   return out.replace(/(<div id="root">)[\s\S]*?(<\/div>\s*(?:<script|<\/body>))/,(_m,start,end)=>start+main+end);
 }
 export function renderQrCardHtml(html, search='') {
   const en=new URLSearchParams(search).get('lang')==='en', page=qrCardPage(en?'en':'es');
-  const body=`<section class="rounded-2xl border border-sky-200 p-6"><h2 class="text-xl font-bold">${en?'How to compare QR and card':'Cómo comparar QR y tarjeta'}</h2><ol class="list-decimal pl-5 space-y-3">${page.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><noscript><p>${en?'Enable JavaScript to enter rates and calculate both totals.':'Activá JavaScript para ingresar las tasas y calcular ambos totales.'}</p></noscript></section><p>${esc(page.note)}</p><nav class="flex flex-wrap gap-4"><a href="/efectivo-o-tarjeta-bolivia${en?'?lang=en':''}">${en?'Cash vs. card':'Efectivo vs. tarjeta'}</a><a href="/dolar-blue-santa-cruz${en?'?lang=en':''}">${en?'Santa Cruz cash quotes':'Cotizar efectivo en Santa Cruz'}</a></nav>`;
+  const guide = qrFunding(en ? 'en' : 'es');
+  const funding = `<details id="pay-qr" class="scroll-mt-24 space-y-4 rounded-xl border border-sky-300 p-4">
+    <summary class="cursor-pointer text-lg font-bold">${esc(guide.title)}</summary>
+    <p>${esc(guide.intro)}</p><h2>${esc(guide.question)}</h2>
+    ${guide.routes.map(r => `<h3>${esc(r.label)}</h3><p>${esc(r.text)}</p>`).join('')}
+    <ol class="list-decimal pl-5">${guide.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <p>${esc(guide.note)}</p><nav class="flex flex-wrap gap-3 underline">${guide.sources.map(([label, href]) =>
+      `<a hreflang="es" href="${esc(href)}">${esc(label)}</a>`).join('')}</nav>
+  </details>`;
+  const body=`${funding}<section class="rounded-2xl border border-sky-200 p-6"><h2 class="text-xl font-bold">${en?'How to compare QR and card':'Cómo comparar QR y tarjeta'}</h2><ol class="list-decimal pl-5 space-y-3">${page.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><noscript><p>${en?'Enable JavaScript to enter rates and calculate both totals.':'Activá JavaScript para ingresar las tasas y calcular ambos totales.'}</p></noscript></section><p>${esc(page.note)}</p><nav class="flex flex-wrap gap-4"><a href="/efectivo-o-tarjeta-bolivia${en?'?lang=en':''}">${en?'Cash vs. card':'Efectivo vs. tarjeta'}</a><a href="/dolar-blue-santa-cruz${en?'?lang=en':''}">${en?'Santa Cruz cash quotes':'Cotizar efectivo en Santa Cruz'}</a></nav>`;
   return shell(html,QR_CARD_PATH,search,page,body);
 }
 export function renderSantaCruzHtml(html, search='') {

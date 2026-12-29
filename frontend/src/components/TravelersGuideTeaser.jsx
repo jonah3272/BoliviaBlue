@@ -1,3 +1,4 @@
+import { cashLink } from '../data/cashQuote.js';
 import { Link } from 'react-router-dom';
 import { travelGuidePath } from '../config/travelGuide';
 import { trackRelatedLinkClicked } from '../utils/analyticsEvents';
@@ -8,6 +9,7 @@ import { trackRelatedLinkClicked } from '../utils/analyticsEvents';
 export default function TravelersGuideTeaser({ language = 'es' }) {
   const es = language === 'es';
   const to = travelGuidePath(language);
+  const cash = cashLink(language);
 
   return (
     <aside className="mt-6 max-w-2xl mx-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/60 px-5 py-4 text-center">
@@ -19,8 +21,8 @@ export default function TravelersGuideTeaser({ language = 'es' }) {
       </h2>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
         {es
-          ? 'Efectivo, tarjetas, cajeros y el dólar blue — con tasas en vivo, no con el 6,96 de blogs viejos.'
-          : 'Cash, cards, ATMs, and the blue dollar — with live rates, not leftover 6.96 blog advice.'}
+          ? 'Compará dos ofertas de cambio y guardá la pregunta para usarla sin conexión.'
+          : 'Compare two cash offers and save the Spanish question to show offline.'}
       </p>
       <Link
         to={to}
@@ -36,6 +38,7 @@ export default function TravelersGuideTeaser({ language = 'es' }) {
       >
         {es ? 'Leer la guía' : 'Read the guide'}
       </Link>
+      <Link to={cash.href} className="mt-3 block text-sm text-sky-700 underline dark:text-sky-300">{cash.label}</Link>
     </aside>
   );
 }

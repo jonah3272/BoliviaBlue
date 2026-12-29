@@ -724,10 +724,10 @@ const ROUTES = {
   <p class="text-base text-gray-700 mt-3">Blue dollar today: buy <span data-live-buy>—</span> · sell <span data-live-sell>—</span> Bs per USD. Reading: <time data-live-when datetime="">—</time>. 100 USD ≈ <span data-live-usd100>—</span> Bs (P2P buy, not a cash desk).</p>
   <p class="text-sm text-gray-600 mt-2">Pristine USD cash, cards as backup, ATMs that do not pay the parallel rate, and Binance P2P if you stay weeks. The official rate is no longer stuck at 6.96.</p>
   <nav class="flex flex-wrap gap-3 mt-4" aria-label="Links">
-    <a href="/" class="text-blue-600 font-medium">Home</a>
-    <a href="/dolar-blue-hoy" class="text-blue-600 font-medium">Blue dollar today</a>
-    <a href="/calculadora" class="text-blue-600 font-medium">Calculator</a>
-    <a href="/binance-p2p-bolivia" class="text-blue-600 font-medium">Binance P2P</a>
+    <a href="/?lang=en" class="text-blue-600 font-medium">Home</a>
+    <a href="/dolar-blue-hoy?lang=en" class="text-blue-600 font-medium">Blue dollar today</a>
+    <a href="/calculadora?lang=en" class="text-blue-600 font-medium">Calculator</a>
+    <a href="/binance-p2p-bolivia?lang=en" class="text-blue-600 font-medium">Binance P2P</a>
     <a href="/guia-dinero-bolivia" class="text-blue-600 font-medium">Español</a>
   </nav>
 </main>`.replace(/\n/g, '').trim(),
@@ -909,10 +909,17 @@ async function main() {
 
   const { renderSourceCompositionPressLink } = await import('../../seo/dataDocumentationSeo.js');
   const { getContextualDiscovery } = await import('../src/data/contextualDiscovery.js');
+  const { cashCopy, spanishQuestion } = await import('../src/data/cashQuote.js');
   const { renderContextualDiscoveryLink } = await import('../../seo/contextualDiscoverySeo.js');
   for (const [route, language] of [['/guia-dinero-bolivia', 'es'], ['/bolivia-money-guide', 'en']]) {
     const cashGuidance = renderContextualDiscoveryLink(getContextualDiscovery(language).travelerReal);
-    ROUTES[route].shell = ROUTES[route].shell.replace('<nav ', `${cashGuidance}<nav `);
+    const copy = cashCopy(language);
+    const question = `<a class="underline" href="/comparar-qr-tarjeta${language === 'en' ? '?lang=en' : ''}#pay-qr">${language === 'en' ? 'How to pay a Bolivian QR code with US dollars' : 'Cómo pagar un QR boliviano con dólares'}</a><section id="cash-quote" class="my-8 space-y-4">
+      <h2 class="text-2xl font-bold">${copy.title}</h2><p>${copy.intro}</p>
+      <p lang="es" class="text-xl font-bold">${spanishQuestion(10000)}</p>
+      ${copy.translation ? `<p>${copy.translation}</p>` : ''}
+    </section>`;
+    ROUTES[route].shell = ROUTES[route].shell.replace('<nav ', `${question}${cashGuidance}<nav `);
   }
 
   const { renderArchiveHtml, reportFeedHead } = await import('../src/data/dailyEvidenceArchive.js');

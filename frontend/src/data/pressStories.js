@@ -5,6 +5,12 @@ export function pressStories(language='es') {
     { title:'What does paying by QR or card really cost?', text:'Compare the same BOB purchase using the QR app’s final quote or stated rate and fees, alongside the card reference or the reader’s own rate. The input assumptions stay visible.', href:'/comparar-qr-tarjeta', label:'QR and card calculator' },
     { title:'Cash prices and the digital reference are different', text:'Start with the national P2P reference, request a dated physical-cash quote in Santa Cruz, then compare the net amount after fees. A directory contact is not a verified cash price.', href:'/dolar-blue-santa-cruz', label:'Santa Cruz cash comparison' },
   ] : [
+    {
+      title: '¿Cuánto recibe una familia en Bolivia por 5 000 pesos mexicanos?',
+      text: 'El 27 de diciembre de 2026, cuatro servicios cotizaron importes con una diferencia de hasta Bs 70,05 antes del pago. Para el envío inverso solo obtuvimos cifras de un proveedor.',
+      href: '/estudios/remesas-mexico-bolivia.html',
+      label: 'Ver la guía y las 15 cotizaciones'
+    },
     { title:'¿Cuánto variaba el precio de USDT entre plataformas?', text:'Analizamos 3.916 lecturas del 7 al 20 de diciembre de 2026. Incluye gráfico editable, fuentes y CSV. Tres días no tienen informe publicado.', href:'/estudios/dolar-paralelo-bolivia-diciembre-2026.html', label:'Ver el estudio' },
     { title:'Una referencia diaria con fuentes auditables', text:'Usá un informe de día completo con la canasta fija Binance, El Dorado y Bybit. Cada edición fechada enlaza su gráfico, observaciones exactas y metodología. Revisá cobertura y correcciones antes de citar una tendencia.', href:'/prensa#informes-diarios', label:'Informes diarios y evidencia' },
     { title:'¿Cuánto cuesta realmente pagar por QR o tarjeta?', text:'Compará la misma compra en Bs con el total final de la app QR o su tasa y comisiones, junto con la referencia de tarjeta o la tasa que ingrese el lector. Los supuestos quedan visibles.', href:'/comparar-qr-tarjeta', label:'Comparador QR y tarjeta' },

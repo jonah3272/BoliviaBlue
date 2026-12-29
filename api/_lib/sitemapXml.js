@@ -16,6 +16,7 @@ const BASE = 'https://www.boliviablue.com';
 // The methodology gained a reproducible source-composition example on 2026-10-10.
 const study = { es: '/estudios/dolar-paralelo-bolivia-diciembre-2026.html', en: '/research/bolivia-blue-dollar-december-2026.html' };
 const PAGES = [
+  { path: '/estudios/remesas-mexico-bolivia.html', changefreq: 'yearly', priority: '0.7' },
   ...Object.values(study).map(path => ({ path, lastmod: '2026-12-21', changefreq: 'yearly', priority: '0.7' })),
   ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
   { path: '/', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },

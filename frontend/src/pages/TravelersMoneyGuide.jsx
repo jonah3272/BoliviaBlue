@@ -1,3 +1,5 @@
+import { localizedHref } from '../utils/pageLocale.js';
+import CashQuoteCard from '../components/CashQuoteCard';
 import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
@@ -37,7 +39,7 @@ export default function TravelersMoneyGuide() {
       : 'The Bolivia Money Guide for Travelers (2026)',
     description,
     datePublished: PUBLISHED,
-    dateModified: PUBLISHED,
+    dateModified: '2026-12-29',
     inLanguage: es ? 'es-BO' : 'en',
     author: { '@type': 'Organization', name: 'Bolivia Blue', url: SITE_URL },
     publisher: {
@@ -152,6 +154,7 @@ export default function TravelersMoneyGuide() {
 
   const toc = es
     ? [
+        { id: 'cash-quote', label: 'Comparar ofertas de efectivo' },
         { id: 'tasas', label: 'Referencias y hora de lectura' },
         { id: 'payment-cost-comparison', label: '¿BOB o USD al pagar?' },
         { id: '2026', label: 'Qué cambió en 2026' },
@@ -163,6 +166,7 @@ export default function TravelersMoneyGuide() {
         { id: 'faq', label: 'Preguntas' },
       ]
     : [
+        { id: 'cash-quote', label: 'Ask for a cash quote in Spanish' },
         { id: 'tasas', label: 'References and observation time' },
         { id: 'payment-cost-comparison', label: 'Pay in BOB or USD?' },
         { id: '2026', label: 'What changed in 2026' },
@@ -218,7 +222,7 @@ export default function TravelersMoneyGuide() {
             : 'Uyuni, La Paz, Santa Cruz: how to exchange, when a card is fine, and when the parallel (blue) rate matters. References with observation times, not cash quotes.'}
         </p>
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          {es ? 'Actualizado el 14 sep 2026 · ~8 min' : 'Updated 14 Sep 2026 · ~8 min read'}
+          {es ? 'Actualizado el 29 dic 2026 · ~8 min' : 'Updated 29 Dec 2026 · ~8 min read'}
         </p>
 
         <nav className="mt-6 flex flex-wrap gap-2" aria-label={es ? 'Contenido' : 'On this page'}>
@@ -232,6 +236,12 @@ export default function TravelersMoneyGuide() {
             </a>
           ))}
         </nav>
+
+        <Link to={localizedHref('/comparar-qr-tarjeta#pay-qr', language)}
+          className="mt-4 inline-block text-sky-800 underline dark:text-sky-200">
+          {es ? 'Cómo pagar un QR boliviano con dólares' : 'How to pay a Bolivian QR code with US dollars'}
+        </Link>
+        <CashQuoteCard language={language} />
 
         <section id="tasas" className="mt-10 scroll-mt-24">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -249,7 +259,7 @@ export default function TravelersMoneyGuide() {
             {es ? 'Las tarjetas consultan datos por separado. Sin una hora de observación válida, no se puede confirmar la vigencia de la lectura.' : 'Cards fetch data separately. Without a valid observation time, the freshness of a reading cannot be confirmed.'}
           </p>
           <PaymentCostChecker language={language} />
-          <Link to="/calculadora" className="mt-3 inline-block text-sm font-medium text-blue-700 dark:text-blue-300">
+          <Link to={localizedHref('/calculadora', language)} className="mt-3 inline-block text-sm font-medium text-blue-700 dark:text-blue-300">
             {es ? 'Calculadora completa →' : 'Full calculator →'}
           </Link>
         </section>
@@ -326,8 +336,8 @@ export default function TravelersMoneyGuide() {
           </h2>
           <p className="mt-3 text-gray-700 dark:text-gray-300">
             {es
-              ? 'El blue que ves arriba es una mediana de ofertas P2P (USDT/BOB), no el precio de una ventanilla. Si vas a estar semanas y podés recibir bolivianos (cuenta, QR Simple, o alguien de confianza), P2P suele acercarte a esa lectura. Para 10 días de Uyuni + Copacabana, el efectivo gana en simpleza.'
-              : 'The blue rate above is a median of P2P offers (USDT/BOB), not a teller price. If you are here for weeks and can receive bolivianos (account, QR Simple, or someone you trust), P2P usually gets you close to that reading. For a 10-day Uyuni + Copacabana loop, cash wins on simplicity.'}
+              ? 'El blue que ves arriba es una mediana de ofertas P2P (USDT/BOB), no el precio de una ventanilla. Si vas a estar semanas y podés recibir bolivianos (un medio de cobro a tu nombre), P2P suele acercarte a esa lectura. Para 10 días de Uyuni + Copacabana, el efectivo gana en simpleza.'
+              : 'The blue rate above is a median of P2P offers (USDT/BOB), not a teller price. If you are here for weeks and can receive bolivianos (a payout method in your own name), P2P usually gets you close to that reading. For a 10-day Uyuni + Copacabana loop, cash wins on simplicity.'}
           </p>
           <p className="mt-3 text-gray-700 dark:text-gray-300">
             {es
@@ -348,7 +358,7 @@ export default function TravelersMoneyGuide() {
                 {language === 'es' ? 'Ver invitación Binance' : 'View Binance invitation'}
               </BinanceButton>
               <Link
-                to="/binance-p2p-bolivia"
+                to={localizedHref('/binance-p2p-bolivia', language)}
                 className="inline-flex items-center rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-100"
               >
                 {es ? 'Cómo usar P2P' : 'How P2P works'}
@@ -376,7 +386,7 @@ export default function TravelersMoneyGuide() {
               {es ? (
                 <>
                   <strong>La Paz / El Alto:</strong> más casas de cambio cerca de Sagárnaga y el centro. Compará dos ventanillas.{' '}
-                  <Link to="/dolar-blue-la-paz" className="text-blue-700 dark:text-blue-300 hover:underline">
+                  <Link to={localizedHref('/dolar-blue-la-paz', language)} className="text-blue-700 dark:text-blue-300 hover:underline">
                     Cotización La Paz
                   </Link>
                   . El Alto es aeropuerto: cambia poco ahí; las tasas de aeropuerto son flojas.
@@ -384,7 +394,7 @@ export default function TravelersMoneyGuide() {
               ) : (
                 <>
                   <strong>La Paz / El Alto:</strong> more casas de cambio around Sagárnaga and downtown. Compare two windows.{' '}
-                  <Link to="/dolar-blue-la-paz" className="text-blue-700 dark:text-blue-300 hover:underline">
+                  <Link to={localizedHref('/dolar-blue-la-paz', language)} className="text-blue-700 dark:text-blue-300 hover:underline">
                     La Paz quote
                   </Link>
                   . El Alto is the airport — change little there; airport rates are weak.
@@ -395,7 +405,7 @@ export default function TravelersMoneyGuide() {
               {es ? (
                 <>
                   <strong>Santa Cruz:</strong> Equipetrol y el centro manejan más volumen. Útil si aterrizás en VVI.{' '}
-                  <Link to="/dolar-blue-santa-cruz" className="text-blue-700 dark:text-blue-300 hover:underline">
+                  <Link to={localizedHref('/dolar-blue-santa-cruz', language)} className="text-blue-700 dark:text-blue-300 hover:underline">
                     Cotización Santa Cruz
                   </Link>
                   .
@@ -403,7 +413,7 @@ export default function TravelersMoneyGuide() {
               ) : (
                 <>
                   <strong>Santa Cruz:</strong> Equipetrol and downtown see more volume. Useful if you land at VVI.{' '}
-                  <Link to="/dolar-blue-santa-cruz" className="text-blue-700 dark:text-blue-300 hover:underline">
+                  <Link to={localizedHref('/dolar-blue-santa-cruz', language)} className="text-blue-700 dark:text-blue-300 hover:underline">
                     Santa Cruz quote
                   </Link>
                   .
@@ -478,7 +488,7 @@ export default function TravelersMoneyGuide() {
             {es ? (
               <>
                 ¿Querés un aviso cuando se mueva el paralelo?{' '}
-                <Link to="/#price-alerts" className="font-medium text-blue-700 dark:text-blue-300 hover:underline">
+                <Link to={localizedHref('/#price-alerts', language)} className="font-medium text-blue-700 dark:text-blue-300 hover:underline">
                   Creá una alerta de precio
                 </Link>
                 .
@@ -486,7 +496,7 @@ export default function TravelersMoneyGuide() {
             ) : (
               <>
                 Want a ping when the parallel rate moves?{' '}
-                <Link to="/#price-alerts" className="font-medium text-blue-700 dark:text-blue-300 hover:underline">
+                <Link to={localizedHref('/#price-alerts', language)} className="font-medium text-blue-700 dark:text-blue-300 hover:underline">
                   Set a price alert
                 </Link>
                 .
@@ -506,16 +516,16 @@ export default function TravelersMoneyGuide() {
             <li>{es ? 'P2P si te quedás; no para un tour de una semana.' : 'P2P if you stay; skip it for a one-week tour.'}</li>
           </ol>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/" className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
+            <Link to={localizedHref('/', language)} className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
               {es ? 'Cotización en vivo' : 'Live quote'}
             </Link>
-            <Link to="/dolar-blue-hoy" className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
+            <Link to={localizedHref('/dolar-blue-hoy', language)} className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
               {es ? 'Dólar blue hoy' : 'Blue dollar today'}
             </Link>
-            <Link to="/comprar-dolares" className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
+            <Link to={localizedHref('/comprar-dolares', language)} className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
               {es ? 'Cómo comprar dólares' : 'How to buy dollars'}
             </Link>
-            <Link to="/fuente-de-datos" className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
+            <Link to={localizedHref('/fuente-de-datos', language)} className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline">
               {es ? 'Metodología' : 'Methodology'}
             </Link>
           </div>

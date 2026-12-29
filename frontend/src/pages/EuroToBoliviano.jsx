@@ -1,3 +1,4 @@
+import QrShortcut from '../components/QrShortcut';
 import { euroRateModel, euroExamples, euroSeed, bestEuroQuote, euroConversion, euroConversionTable, euroSearchMeta } from '../utils/euroRateModel.js';
 import comparisonPaths from '../../../shared/bolivianoPaths.cjs';
 import { useState, useEffect } from 'react';
@@ -214,6 +215,9 @@ function EuroToBoliviano() {
             </div>
           </div>
         </div>
+        <div className="mx-auto mb-3 max-w-md">
+          <QrShortcut language={language} placement="euro_qr" initialSource="sepa" />
+        </div>
         <details className="google-anno-skip mx-auto mb-4 max-w-md rounded-xl border border-sky-200 p-3 text-left text-gray-900 dark:text-white" data-referral-task="euro">
           <summary className="min-h-11 py-2 cursor-pointer text-sm font-semibold">
             {language === 'es' ? '¿Te pagan en euros desde el exterior?' : 'Getting paid in euros from abroad?'}
@@ -385,4 +389,3 @@ function EuroToBoliviano() {
 }
 
 export default EuroToBoliviano;
-

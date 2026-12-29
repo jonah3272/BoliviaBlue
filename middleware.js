@@ -1,5 +1,6 @@
 import { isReservedBlogSlug } from './frontend/src/data/blogPublication.js';
 import durable from './shared/dollarSnapshot.cjs';
+import rateProvenance from './shared/rateProvenance.cjs';
 import { bolivianoRates, comparisonLanguage, renderComparison } from './seo/boliviano.js';
 import { renderPressStories } from './frontend/src/data/pressStories.js';
 import { renderQrCardHtml, renderSantaCruzHtml } from './seo/paymentToolsSeo.js';
@@ -652,11 +653,10 @@ async function publicRate(origin, timeout = RATE_TIMEOUT_MS) {
   });
   if (!response.ok) return null;
   const value = await response.json();
-  const observed = Date.parse(value?.updated_at_iso);
-  const now = Date.now();
-  if (origin === productionOrigin && !value?.is_stale && observed <= now && observed > now - 1200000
-      && Number(value.buy_bob_per_usd) > 0 && Number(value.sell_bob_per_usd) > 0) {
-    latestRate = { value, until: Math.min(now + 30000, observed + 1200000) };
+  const until = rateProvenance.publicRateCacheUntil(value);
+  if (origin === productionOrigin && until
+      && (!latestRate || Date.parse(value.updated_at_iso) >= Date.parse(latestRate.value.updated_at_iso))) {
+    latestRate = { value, until };
   }
   return value;
 }

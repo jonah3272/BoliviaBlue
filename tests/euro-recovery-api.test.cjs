@@ -38,7 +38,11 @@ test('EUR recovery reads one complete stored pair, keeps its time and rejects in
 test('carried EUR cannot taint subsequent rows, and a cached public rate never answers card requests', async () => {
   let reads = 0, cards = 0;
   const t = new Date(Date.now()-1000).toISOString();
-  const row = { t, buy:11.8, sell:11.7, official_mid:11.6 };
+  const official = require('../shared/officialProvenance.cjs');
+  const sources = require('../shared/rateProvenance.cjs');
+  const board = official.createOfficialObservation({buy:11.6,sell:11.6,source_date:new Date(Date.parse(t)-4*3600000).toISOString().slice(0,10)}, t);
+  const row = { t, buy:11.8, sell:11.7, ...official.observationPayload(board),
+    source_observation:sources.createSourceObservation({buy:11.8,sell:11.7,platforms:[{id:'binance',buy:11.8,sell:11.7}]},t) };
   for (const code of ['cop','ars','pen','clp']) {
     row['buy_bob_per_' + code] = 1;
     row['sell_bob_per_' + code] = 1;
@@ -48,8 +52,8 @@ test('carried EUR cannot taint subsequent rows, and a cached public rate never a
     maybeSingle(){return {data:{t:'2026-01-02T03:04:05Z', buy_bob_per_eur:12, sell_bob_per_eur:11.98}};} };
   const api = handler('blue-rate.js', {
     './_lib/binanceRefresh': { createSupabaseClient:()=>db, isRateStale:()=>false, STALE_MS:1200000 },
-    '../shared/officialProvenance.cjs': { officialPayload:()=>({official_mid:11.6}) },
-    '../shared/rateProvenance.cjs': { sourcePayload:()=>({source_count:3}) },
+    '../shared/officialProvenance.cjs': official,
+    '../shared/rateProvenance.cjs': sources,
     './_lib/officialRate': { attachOfficial:r=>r },
     './_lib/cardRate': { attachFreshCardRate:()=>{ cards++; return {visa:11.7}; },toPayload:r=>r },
   });

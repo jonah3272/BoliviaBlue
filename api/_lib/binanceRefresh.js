@@ -92,7 +92,7 @@ async function getOfficialFallback(supabase) {
  * Cross-source P2P medians (Binance + El Dorado + OKX + Bybit) and insert rates row.
  * @returns {{ row: object, buyPrices: number[], sellPrices: number[], sourcesUsed: string[] }}
  */
-async function refreshBlueFromBinance(supabase = createSupabaseClient()) {
+async function refreshBlueFromBinance(supabase = createSupabaseClient(), { refreshCard = true } = {}) {
   const cross = await fetchCrossSourceBobRates();
   const buy = cross.buy;
   const sell = cross.sell;
@@ -212,10 +212,14 @@ async function refreshBlueFromBinance(supabase = createSupabaseClient()) {
   if (error) throw error;
 
   let cardRate = null;
-  try {
-    cardRate = await refreshCardRates(supabase);
-  } catch (err) {
-    console.warn('[refresh] card rates failed:', err.message || err);
+  // The scheduled collector still refreshes card rates. Traffic-triggered
+  // USD repair does not need to block on an unrelated Wise lookup.
+  if (refreshCard) {
+    try {
+      cardRate = await refreshCardRates(supabase);
+    } catch (err) {
+      console.warn('[refresh] card rates failed:', err.message || err);
+    }
   }
 
   return {

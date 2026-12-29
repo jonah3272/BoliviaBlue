@@ -1,5 +1,5 @@
 const { officialPayload } = require('../shared/officialProvenance.cjs');
-const { sourcePayload } = require('../shared/rateProvenance.cjs');
+const { sourcePayload, publicRateCacheUntil } = require('../shared/rateProvenance.cjs');
 const {
   STALE_MS,
   createSupabaseClient,
@@ -11,6 +11,11 @@ const { attachFreshCardRate, toPayload: toCardPayload } = require('./_lib/cardRa
 
 // Derivation belongs to the specific observation, never to the warm instance.
 let cachedRate;
+let inFlightRate;
+let publicClient;
+function getPublicClient() {
+  return publicClient ||= createSupabaseClient();
+}
 const LAST_VALID_PAIRS = [
   {
     buy: 'buy_bob_per_eur',
@@ -144,91 +149,104 @@ module.exports = async function handler(req, res) {
     if (view !== 'card' && cachedRate?.until > Date.now()) {
       return sendRate(res, cachedRate.payload);
     }
-    const supabase = createSupabaseClient();
     if (view === 'card') {
-      const row = await attachFreshCardRate(supabase);
+      const row = await attachFreshCardRate(getPublicClient());
       if (!row) {
         return res.status(503).json({ error: 'No card rate data available yet' });
       }
       const card = toCardPayload(row);
-      if (!card.is_stale) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
+      const now = Date.now();
+      const observed = Date.parse(card.updated_at_iso);
+      if (observed > now) card.is_stale = true;
+      const seconds = Math.min(60, Math.floor((observed + STALE_MS - now) / 1000));
+      if (!card.is_stale && observed <= now && seconds > 0) {
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
+      }
       return res.status(200).json(card);
     }
 
-    let { data, error } = await supabase
-      .from('rates')
-      .select('*')
-      .order('t', { ascending: false })
-      .limit(1)
-      .single();
-
-    if (error || !data) {
-      return res.status(503).json({
-        error: 'No rate data available yet',
-        message: error?.message || 'Empty rates table',
-      });
+    // Concurrent cold misses in one Node instance share the same read/repair.
+    // Failures and incomplete observations are not retained as cache hits.
+    if (!inFlightRate) {
+      inFlightRate = loadRate().finally(() => { inFlightRate = undefined; });
     }
-
-    if (isRateStale(data.t, STALE_MS)) {
-      try {
-        // Re-check age in case another instance just wrote.
-        const { data: latest } = await supabase
-          .from('rates')
-          .select('t')
-          .order('t', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (isRateStale(latest?.t, STALE_MS)) {
-          const refreshed = await refreshBlueFromBinance(supabase);
-          const { row } = refreshed;
-          data = { ...row };
-          for (const code of ['eur', 'cop', 'pen', 'ars', 'clp']) {
-            data[code + '_derivation'] = refreshed[code + 'Derivation'];
-          }
-        } else {
-          const { data: fresh } = await supabase
-            .from('rates')
-            .select('*')
-            .order('t', { ascending: false })
-            .limit(1)
-            .single();
-          if (fresh) data = fresh;
-        }
-      } catch (healErr) {
-        console.error('[blue-rate] self-heal failed:', healErr.message || healErr);
-        // Fall through with stale row rather than 500ing the public API.
-      }
-    }
-
-    // Only look up missing pairs. Card data has its own endpoint and refresh job.
-    const pairs = await Promise.all(LAST_VALID_PAIRS.map(spec => attachLastValidPair(supabase, data, spec)));
-    data = Object.assign({}, data, ...pairs);
-    data = await attachOfficial(data, supabase);
-    const payload = toPayload(data);
-    const now = Date.now();
-    const observed = Date.parse(data.t);
-    // Keep only complete, fresh public responses. Never cache a partial EUR outage.
-    if (observed <= now && observed > now - STALE_MS && !payload.is_stale
-        && payload.buy_bob_per_usd > 0 && payload.sell_bob_per_usd > 0
-        && payload.buy_bob_per_eur >= 1 && payload.sell_bob_per_eur >= 1
-        && payload.eur_derivation !== 'usdt-cross-last-valid'
-        && Date.parse(payload.eur_updated_at_iso) === observed
-        && payload.official_mid > 0 && payload.source_count > 0
-        && (!cachedRate || observed >= Date.parse(cachedRate.payload.updated_at_iso))) {
-      cachedRate = { payload, until: Math.min(now + 20000, observed + STALE_MS) };
-    }
-    return sendRate(res, payload);
+    const result = await inFlightRate;
+    if (result.status !== 200) return res.status(result.status).json(result.payload);
+    return sendRate(res, result.payload);
   } catch (err) {
     return res.status(500).json({ error: 'Internal server error', message: err.message });
   }
 };
 
+async function loadRate() {
+  const supabase = getPublicClient();
+  let { data, error } = await supabase
+    .from('rates')
+    .select('*')
+    .order('t', { ascending: false })
+    .limit(1)
+    .single();
+
+  if (error || !data) {
+    return { status: 503, payload: {
+      error: 'No rate data available yet',
+      message: error?.message || 'Empty rates table',
+    } };
+  }
+
+  if (isRateStale(data.t, STALE_MS)) {
+    try {
+      // Re-check age in case another instance just wrote.
+      const { data: latest } = await supabase
+        .from('rates')
+        .select('t')
+        .order('t', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (isRateStale(latest?.t, STALE_MS)) {
+        const refreshed = await refreshBlueFromBinance(supabase, { refreshCard: false });
+        const { row } = refreshed;
+        data = { ...row };
+        for (const code of ['eur', 'cop', 'pen', 'ars', 'clp']) {
+          data[code + '_derivation'] = refreshed[code + 'Derivation'];
+        }
+      } else {
+        const { data: fresh } = await supabase
+          .from('rates')
+          .select('*')
+          .order('t', { ascending: false })
+          .limit(1)
+          .single();
+        if (fresh) data = fresh;
+      }
+    } catch (healErr) {
+      console.error('[blue-rate] self-heal failed:', healErr.message || healErr);
+      // Fall through with stale row rather than 500ing the public API.
+    }
+  }
+
+  // Only look up missing pairs. Card data has its own endpoint and refresh job.
+  const pairs = await Promise.all(LAST_VALID_PAIRS.map(spec => attachLastValidPair(supabase, data, spec)));
+  data = Object.assign({}, data, ...pairs);
+  data = await attachOfficial(data, supabase);
+  const payload = toPayload(data);
+  const until = publicRateCacheUntil(payload, Date.now());
+  if (until && (!cachedRate || Date.parse(payload.updated_at_iso) >= Date.parse(cachedRate.payload.updated_at_iso))) {
+    cachedRate = { payload, until };
+  }
+  return { status: 200, payload };
+}
+
 function sendRate(res, payload) {
-  const seconds = Math.min(60, Math.floor((Date.parse(payload.updated_at_iso) + STALE_MS - Date.now()) / 1000));
-  if (!payload.is_stale && seconds > 0 && payload.buy_bob_per_usd > 0 && payload.sell_bob_per_usd > 0
-      && payload.buy_bob_per_eur >= 1 && payload.sell_bob_per_eur >= 1
-      && payload.eur_derivation !== 'usdt-cross-last-valid') {
+  const now = Date.now();
+  // A request completing on the freshness boundary must not renew stale data.
+  const until = publicRateCacheUntil(payload, now);
+  const current = until ? payload : { ...payload, ...officialPayload(payload, { now }),
+    is_stale: payload.is_stale || Date.parse(payload.updated_at_iso) > now || isRateStale(payload.updated_at_iso, STALE_MS) };
+  // Never extend an expired cache by reclassifying an observation at send time.
+  const seconds = Math.floor((until - now) / 1000);
+  if (seconds > 0) {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
   }
-  return res.status(200).json(payload);
+  return res.status(200).json(current);
 }

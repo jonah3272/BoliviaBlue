@@ -1,6 +1,7 @@
 /** Persist only the platform quotes actually used by this observation.
  * No raw ads, merchant identifiers, inferred failures, or historical backfill.
  */
+const { MAX_OBSERVATION_AGE_MS, readOfficialObservation } = require('./officialProvenance.cjs');
 const SOURCE_IDS = ['binance', 'eldorado', 'okx', 'bybit'];
 const METHOD = 'median_of_platform_quotes';
 const positive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
@@ -50,4 +51,33 @@ function sourcePayload(row) {
     quote_kind: 'usdt_p2p_median',
   };
 }
-module.exports = { METHOD, SOURCE_IDS, createSourceObservation, readSourceObservation, sourcePayload };
+// One freshness budget across the API, CDN and HTML middleware. Reading a cached
+// response never renews its generation or observation time.
+const PUBLIC_RATE_CACHE_MS = 120000;
+const PUBLIC_RATE_STALE_MS = 1200000;
+function publicRateCacheUntil(value, now = Date.now()) {
+  if (!value || value.is_stale !== false) return 0;
+  const observed = observationTime(value.updated_at_iso);
+  const generated = observationTime(value.generated_at_iso);
+  if (observed === null || generated === null || observed > generated || generated > now) return 0;
+  if (![value.buy_bob_per_usd, value.sell_bob_per_usd, value.official_mid].every(positive)
+      || ![value.buy_bob_per_eur, value.sell_bob_per_eur].every(n => positive(n) && n >= 1)
+      || value.eur_derivation === 'usdt-cross-last-valid'
+      || observationTime(value.eur_updated_at_iso) !== observed
+      || !Number.isInteger(value.source_count) || value.source_count < 1
+      || readSourceObservation(value)?.platforms.length !== value.source_count) return 0;
+  const officialObserved = observationTime(value.official_observed_at);
+  const officialDay = value.official_source_date;
+  const official = readOfficialObservation(value);
+  if (!official || official.observed_at !== value.official_observed_at || official.source_date !== officialDay
+      || official.status !== value.official_status || value.official_source !== 'bcb' || !['verified', 'stale'].includes(value.official_status)
+      || officialObserved === null || !/^\d{4}-\d{2}-\d{2}$/.test(officialDay || '')) return 0;
+  let until = Math.min(generated + PUBLIC_RATE_CACHE_MS, observed + PUBLIC_RATE_STALE_MS);
+  if (value.official_status === 'verified') {
+    // BCB freshness also changes at Bolivia midnight and six hours after retrieval.
+    until = Math.min(until, officialObserved + MAX_OBSERVATION_AGE_MS,
+      Date.parse(officialDay + 'T00:00:00-04:00') + 86400000);
+  }
+  return Number.isFinite(until) && until > now ? until : 0;
+}
+module.exports = { METHOD, SOURCE_IDS, createSourceObservation, readSourceObservation, sourcePayload, publicRateCacheUntil };

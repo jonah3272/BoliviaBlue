@@ -63,7 +63,13 @@ test('polls pause when hidden, resume once and clean up', async t => {
 test('ES and EN receive one localized page and distinct canonicals with shared upstream reads', async t => {
   const origin = 'https://www.boliviablue.com';
   const stamp = new Date(Date.now() - 10000).toISOString();
-  const api = {buy_bob_per_usd:row.buy, sell_bob_per_usd:row.sell, updated_at_iso:stamp, source_observation:{...row.source_observation, observed_at:stamp}};
+  const { createOfficialObservation, observationPayload } = require('../shared/officialProvenance.cjs');
+  const board = createOfficialObservation({buy:11.5, sell:11.5, source_date:new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10)}, stamp);
+  const api = {buy_bob_per_usd:row.buy, sell_bob_per_usd:row.sell,
+    buy_bob_per_eur:13, sell_bob_per_eur:14, eur_derivation:'p2p-usdt', eur_updated_at_iso:stamp,
+    updated_at_iso:stamp, generated_at_iso:new Date().toISOString(), is_stale:false,
+    source_count:row.source_observation.platforms.length, source_observation:{...row.source_observation, observed_at:stamp},
+    ...observationPayload(board)};
   const shell = '<html lang="es"><head><title>Original</title><link rel="canonical" href="' + origin + '/"></head><body><main data-seo-shell="home"></main></body></html>';
   const calls = {};
   t.mock.method(globalThis, 'fetch', async url => {

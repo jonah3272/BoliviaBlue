@@ -8,6 +8,22 @@ export function pressTranslation(language, before) {
 }
 
 export function pressStories(language='es', before=null) {
+  const remittances = language === 'en' ? {
+      title: 'How much would a family in Bolivia receive for 5,000 Mexican pesos?',
+      text: 'On December 27, 2026, the highest and lowest prepayment quotes from four services differed by Bs 70.05. Only one provider quoted the reverse direction.',
+      href: '/estudios/remesas-mexico-bolivia.html',
+      label: 'Read the Spanish guide and see all 15 quotes'
+    } : {
+      title: '¿Cuánto recibe una familia en Bolivia por 5 000 pesos mexicanos?',
+      text: 'El 27 de diciembre de 2026, cuatro servicios cotizaron importes con una diferencia de hasta Bs 70,05 antes del pago. Para el envío inverso solo obtuvimos cifras de un proveedor.',
+      href: '/estudios/remesas-mexico-bolivia.html',
+      label: 'Ver la guía y las 15 cotizaciones'
+    };
+  const stories = localizedStories(language, before);
+  return [remittances, ...stories];
+}
+
+function localizedStories(language, before) {
   const paths = archiveLocalePaths(before);
   return language==='en' ? [
     { title:'How far apart were three USDT quotes?', text:'Compare 3,916 observations from December 7–20, 2026. The study includes an editable chart, the source reports and a CSV. Three dates have no published report.', href:'/research/bolivia-blue-dollar-december-2026.html', label:'Read the study' },

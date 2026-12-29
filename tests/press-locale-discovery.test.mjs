@@ -35,3 +35,16 @@ for (const lang of ['es','en']) {
     });
   }
 }
+
+test('link the Spanish remittance study once in each kit without inventing an English URL', () => {
+  const path = '/estudios/remesas-mexico-bolivia.html';
+  const xml = buildSitemapXml();
+  assert.equal(xml.split('<loc>' + BASE + path + '</loc>').length, 2);
+  assert.ok(!xml.includes(path + '?'));
+  for (const lang of ['es', 'en']) {
+    const html = renderPressStories(lang);
+    assert.equal(html.split('href="' + path + '"').length, 2);
+    assert.ok(!html.includes(path + '?'));
+    if (lang === 'en') assert.match(html, /Spanish guide/);
+  }
+});

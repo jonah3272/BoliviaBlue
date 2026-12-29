@@ -550,31 +550,6 @@ const ROUTES = {
       []
     )
   },
-  '/noticias': {
-    title: 'Noticias del Dólar y Tipo de Cambio en Bolivia',
-    description: 'Consulta noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.',
-    canonical: BASE_URL + '/noticias',
-    shell: `
-<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="noticias">
-  <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Noticias del Dólar en Bolivia</h1>
-    <p class="text-base text-gray-600 max-w-2xl mx-auto">Noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.</p>
-    <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Enlaces relacionados">
-      <a href="/" class="text-blue-600 font-medium">Inicio</a>
-      <a href="/blog" class="text-blue-600 font-medium">Blog</a>
-      <a href="/comparacion" class="text-blue-600 font-medium">Comparación</a>
-      <a href="/datos-historicos" class="text-blue-600 font-medium">Datos históricos</a>
-    </nav>
-  </div>
-</main>`.replace(/\n/g, '').trim(),
-    getJsonLd: () => buildStaticJsonLd(
-      '/noticias',
-      'Noticias',
-      'Noticias del Dólar en Bolivia',
-      'Consulta noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.',
-      []
-    )
-  },
   '/euro-a-boliviano': {
     title: 'Euro Blue Bolivia | EUR a BOB (Mercado Paralelo)',
     description: 'Euro blue en Bolivia: EUR a BOB derivado vía USDT en P2P. Cotización, conversor y metodología. No es tipo oficial ni de ventanilla.',
@@ -956,7 +931,6 @@ async function main() {
     '/preguntas-frecuentes',
     '/comparacion',
     '/blog',
-    '/noticias',
     '/euro-a-boliviano',
     '/real-a-boliviano',
     '/peso-a-boliviano',

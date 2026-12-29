@@ -975,13 +975,15 @@ export default async function middleware(request) {
       return new Response(request.method === 'HEAD' ? null : `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta name="robots" content="noindex, follow"><title>${title} | Bolivia Blue</title></head><body><h1>${title}</h1></body></html>`, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, follow', 'retry-after': '60' } });
     }
   }
+  // The bilingual news index assets are static documents, never article slugs.
+  if (path === '/noticias/english.html' || path === '/noticias/spanish.html') return;
   let article;
   try { article = articleRequest(path, url.search); } catch { return; }
   if (article) {
     try {
       const [content, shell] = await Promise.all([
         loadArticle(article),
-        fetch(new URL(`/${article.kind}/index.html`, url.origin), {
+        fetch(new URL(article.kind === 'noticias' ? '/noticias/spanish.html' : '/blog/index.html', url.origin), {
           headers: { [SKIP_HEADER]: '1', Accept: 'text/html' },
           signal: withTimeout(HTML_TIMEOUT_MS),
         }),

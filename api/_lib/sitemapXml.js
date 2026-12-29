@@ -5,7 +5,7 @@
 
 const comparisonPaths = require('../../shared/bolivianoPaths.cjs');
 const englishPages = new Set([
-  '/prensa', '/usdt-bolivia', '/binance-p2p-bolivia',
+  '/noticias', '/prensa', '/usdt-bolivia', '/binance-p2p-bolivia',
   '/que-es-dolar-blue', '/comparacion', '/bancos', '/cotiza-dolar-paralelo',
   '/comparar-qr-tarjeta', '/dolar-blue-santa-cruz', '/acerca-de', '/plataformas', '/comprar-dolares',
   '/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',

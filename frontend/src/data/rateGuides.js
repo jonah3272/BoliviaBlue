@@ -2,6 +2,26 @@ import { roundTripStudyLink } from './reportLinks.js';
 // Static editorial answers shared by the built documents and React.
 // Never put a live price or a guessed publication date here.
 const guides = {
+  '/noticias': {
+    es: {
+      heading: 'Noticias del dólar en Bolivia',
+      title: 'Noticias del Dólar y Tipo de Cambio en Bolivia',
+      description: 'Leé noticias económicas de Bolivia y contrastá el dólar paralelo con el valor del BCB y las cotizaciones P2P de la misma fecha.',
+      intro: 'Usá la hora de publicación de cada noticia para buscar la cotización del mismo día en el gráfico. Los titulares enlazan a las fuentes originales.',
+      question: '¿Qué dólar menciona la noticia?',
+      answer: 'El valor referencial del BCB, un precio en efectivo y una oferta de USDT pueden diferir. Para comparar dos cifras, verificá la hora, la moneda y si la persona compra o vende.',
+      links: [['/', 'Dólar blue hoy en Bolivia'], ['/dolar-blue-hoy', 'Gráfico por fecha'], ['/comparacion', 'Paralelo y oficial'], ['/datos-historicos', 'Datos históricos'], ['/fuente-de-datos', 'Metodología']],
+    },
+    en: {
+      heading: 'Bolivia blue dollar news',
+      title: 'Bolivia blue dollar news | Exchange rates and market coverage',
+      description: 'Read Bolivian currency news and check the blue dollar rate on the day of each story. Compare cash quotes, P2P offers and the central bank reference.',
+      intro: 'Headlines link to the original reporting, often in Spanish. Use the chart to check the rate on the publication date before comparing it with today’s quote.',
+      question: 'Which dollar rate does the headline mean?',
+      answer: 'Dólar paralelo can refer to a cash quote or a digital market price. Bolivia Blue tracks P2P offers for USDT in bolivianos. Check the time and the buy or sell side before comparing an offer with the central bank reference.',
+      links: [['/', 'Blue dollar rate in Bolivia today'], ['/dolar-blue-hoy', 'Chart by date'], ['/comparacion', 'Parallel vs. official rate'], ['/datos-historicos', 'Historical data'], ['/fuente-de-datos', 'How the rate is calculated']],
+    },
+  },
   '/usdt-bolivia': {
     es: {
       heading: 'USDT en Bolivia',

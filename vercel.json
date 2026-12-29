@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/noticias/index.html", "destination": "/noticias", "permanent": true },
     { "source": "/binance-p2p-bolivia/index.html", "destination": "/binance-p2p-bolivia", "permanent": true },
     { "source": "/usdt-bolivia/index.html", "destination": "/usdt-bolivia", "permanent": true },
     {"source":"/api-docs/llms.txt","destination":"/llms.txt","permanent":true},
@@ -218,7 +219,8 @@
     { "source": "/comparacion", "destination": "/comparacion/spanish.html" },
     { "source": "/calculadora", "destination": "/calculadora/index.html" },
     { "source": "/blog", "destination": "/blog/index.html" },
-    { "source": "/noticias", "destination": "/noticias/index.html" },
+    { "source": "/noticias", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/noticias/english.html" },
+    { "source": "/noticias", "destination": "/noticias/spanish.html" },
     { "source": "/euro-a-boliviano", "destination": "/euro-a-boliviano/index.html" },
     { "source": "/real-a-boliviano", "destination": "/real-a-boliviano/index.html" },
     { "source": "/peso-a-boliviano", "destination": "/peso-a-boliviano/index.html" },
@@ -255,7 +257,7 @@
     { "source": "/comentarios", "destination": "/chat/index.html" },
     { "source": "/comunidad", "destination": "/chat/index.html" },
     { "source": "/blog/:slug", "destination": "/blog/index.html" },
-    { "source": "/noticias/:slug", "destination": "/noticias/index.html" },
+    { "source": "/noticias/:slug", "destination": "/noticias/spanish.html" },
     { "source": "/reporte-mensual/:month/:year", "destination": "/index.html" }
   ],
   "headers": [

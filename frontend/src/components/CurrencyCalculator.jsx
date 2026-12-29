@@ -1,3 +1,4 @@
+import QrShortcut from './QrShortcut';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchBlueRate } from '../utils/api';
@@ -303,6 +304,7 @@ function CurrencyCalculator({ presetRequest }) {
   const rate = getRate();
   const forwardRate = getRate(false);
   const reverseRate = getRate(true);
+  const showTrade = !useOfficial && (selectedCurrency === 'USDT' || (convertFromBOB && selectedCurrency === 'USD'));
   const p2pReference = !useOfficial && isP2PReferenceCurrency(selectedCurrency);
   const validResult = !isLoading && rate > 0 && Number.isFinite(Number(bobAmount)) && Number(bobAmount) > 0 && Number.isFinite(Number(usdAmount)) && Number(usdAmount) > 0;
   const rateDecimals = ['COP', 'ARS', 'CLP'].includes(selectedCurrency) ? 4 : selectedCurrency === 'BRL' ? 3 : 2;
@@ -554,10 +556,14 @@ function CurrencyCalculator({ presetRequest }) {
                       {copied ? (es ? 'Copiado' : 'Copied') : (es ? 'Copiar' : 'Copy')}
                     </button>
                   </div>
-                  {!useOfficial && selectedCurrency === 'USD' && (
+                  {!useOfficial && !convertFromBOB && ['USD', 'EUR'].includes(selectedCurrency) && (
+                    <QrShortcut key={selectedCurrency} language={language} placement="calculator_qr"
+                      initialSource={selectedCurrency === 'EUR' ? 'sepa' : ''} />
+                  )}
+                  {showTrade && (
                     <FinancialOfferButton
                       placement="calculator_result"
-                      offer={{ ...getFinancialOffer(language), variant: 'direction_v3',
+                      offer={{ ...getFinancialOffer(language), variant: 'direction_v4',
                         id: convertFromBOB ? 'eldorado_bob_usdt' : 'eldorado_usdt_bob',
                         intent: convertFromBOB ? 'buy_usdt' : 'sell_usdt',
                         cta: convertFromBOB ? (es ? 'Comprar USDT en El Dorado' : 'Buy USDT on El Dorado')
@@ -565,7 +571,7 @@ function CurrencyCalculator({ presetRequest }) {
                       className="h-11 w-full text-sm"
                     />
                   )}
-                  {!useOfficial && selectedCurrency === 'USD' && <p className="google-anno-skip text-[11px] text-gray-500 dark:text-gray-400">{es ? 'Enlace de referido; podemos recibir una comisión. USDT es un criptoactivo. Confirmá precio y costos en El Dorado; esta referencia no se transfiere a una orden.' : 'Referral link; we may earn a commission. USDT is a cryptoasset. Confirm price and costs in El Dorado; this reference does not carry into an order.'}</p>}
+                  {showTrade && <p className="google-anno-skip text-[11px] text-gray-500 dark:text-gray-400">{es ? 'Enlace de referido; podemos recibir una comisión. USDT es un criptoactivo. Confirmá precio y costos en El Dorado; esta referencia no se transfiere a una orden.' : 'Referral link; we may earn a commission. USDT is a cryptoasset. Confirm price and costs in El Dorado; this reference does not carry into an order.'}</p>}
                 </div>
               )}
 
@@ -677,4 +683,3 @@ function CurrencyCalculator({ presetRequest }) {
 }
 
 export default CurrencyCalculator;
-

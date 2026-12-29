@@ -1,3 +1,5 @@
+import { InlineFunding } from '../components/QrShortcut';
+import { trackEvent } from '../utils/analytics';
 import { cashLink } from '../data/cashQuote.js';
 import { localizedHref } from '../utils/pageLocale.js';
 import QuoteCheck from '../components/QuoteCheck.jsx';
@@ -84,7 +86,8 @@ function Home() {
     field?.setSelectionRange(initial.cursor, initial.cursor);
   }, [initial]);
   const [fromBob, setFromBob] = useState(false);
-  const [p2pSelected, setP2pSelected] = useState(false);
+  const [task, setTask] = useState('');
+  const p2pSelected = task === 'p2p';
 
   const exchange = homeExchange(currentRate, language);
   const { quote, select, setFeeId, cardRate, cardUpdatedAt } = useHomeQuotes(currentRate, language);
@@ -317,8 +320,15 @@ function Home() {
               <h2 className="mb-2 font-bold" id="money-task">{es ? '¿Qué querés hacer?' : 'What do you want to do?'}</h2>
               <div role="group" aria-labelledby="money-task" className="grid grid-cols-2 gap-2 rounded-xl bg-white p-1 dark:bg-gray-800">
                 <Link className="flex min-h-11 items-center justify-center rounded-lg text-center text-sm font-semibold text-sky-800 underline dark:text-sky-200"
-                  to={localizedHref('/comparar-qr-tarjeta#pay-qr', language)}>
-                  {es ? 'Pagar un QR con USD' : 'Pay a QR code with USD'}
+                  to={localizedHref('/comparar-qr-tarjeta#pay-qr', language)}
+                  aria-expanded={task === 'qr'}
+                  onClick={event => {
+                    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (task !== 'qr') trackEvent('qr_guide_opened', { language, placement: 'home_qr', funding_route: 'choose' });
+                    setTask(task === 'qr' ? '' : 'qr');
+                  }}>
+                  {es ? 'Pagar con QR' : 'Pay by QR'}
                 </Link>
                 <Link className="flex min-h-11 items-center justify-center rounded-lg text-center text-sm font-semibold text-sky-800 underline dark:text-sky-200"
                   to={cashLink(language).href}>
@@ -328,7 +338,10 @@ function Home() {
                   <button type="button" key={String(buy)} data-buy-preview={buy || undefined} aria-pressed={p2pSelected && buy === fromBob}
                     className={`min-h-11 rounded-lg text-sm font-semibold ${p2pSelected && buy === fromBob ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : ''}`}
                     onClick={() => {
-                      setP2pSelected(true);
+                      setTask('p2p');
+                      if (!p2pSelected || buy !== fromBob) {
+                        trackEvent('p2p_direction_selected', { language, placement: 'home_converter', intent: buy ? 'buy_usdt' : 'sell_usdt' });
+                      }
                       if (buy === fromBob) return;
                       setTarget(false);
                       setFromBob(buy);
@@ -338,6 +351,7 @@ function Home() {
                   </button>
                 ))}
               </div>
+              {task === 'qr' && <InlineFunding language={language} placement="home_qr" />}
               {p2pSelected && <>
                 <h3 aria-live="polite" className="mt-3 font-bold break-words">{fromBob
                   ? (es ? `Buscá ofertas para Bs ${normalizedAmount}` : `Find offers for ${normalizedAmount} BOB`)

@@ -15,10 +15,15 @@ for (const language of ['en', 'es']) {
     assert.equal(html.split('id="pay-qr"').length, 2);
     assert.match(html, /noindex/);
     assert.ok(html.includes('rel="canonical" href="https://www.boliviablue.com' + path + '"'));
-    assert.deepEqual(guide.routes.map(r => r.id), ['ach', 'international', 'card', 'balance']);
+    assert.deepEqual(guide.routes.map(r => r.id), ['ach', 'international', 'sepa', 'card', 'balance', 'wallet']);
+    assert.deepEqual(guide.routes.filter(r => r.bank).map(r => r.id), ['ach', 'international', 'sepa']);
+    for (const [id, word] of [['sepa', 'IBAN'], ['wallet', 'Airtm'], ['ach', 'ACH'], ['international', 'SWIFT']]) {
+      assert.ok(guide.routes.find(r => r.id === id).text.includes(word));
+    }
     for (const entry of [...guide.steps, ...guide.routes.map(r => r.text)]) assert.ok(html.includes(entry));
     for (const [label, href] of guide.sources) {
-      assert.equal(new URL(href).host, 'help.takenos.com');
+      assert.equal(new URL(href).protocol, 'https:');
+      assert.ok(['help.takenos.com', 'eldorado.io', 'www.airtm.com'].includes(new URL(href).host));
       assert.ok(html.includes('href="' + href + '">' + label));
     }
     assert.ok(!html.includes('takenos.go.link'));

@@ -103,7 +103,7 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
     : page === 'bolivian-blue'
     ? (es ? 'Qué significa dólar paralelo en Bolivia, por qué difiere del tipo de cambio del BCB y cómo comparar ofertas con comisiones.' : 'Learn how Bolivia’s blue dollar differs from the official rate and compare two exchange offers after fees with a worked example.')
     : page === 'home'
-    ? (es ? 'Compará el dólar paralelo (USDT/BOB) con el tipo de cambio oficial del BCB. Calculá cuánto recibís por 100 dólares antes de comisiones y revisá cada fuente.' : 'How many bolivianos is $100 worth? Compare Bolivia’s blue dollar rate (USDT/BOB) with the official BCB rate and check buy and sell quotes by platform.')
+    ? (es ? 'Compará el dólar paralelo en Bolivia hoy con el tipo de cambio oficial del BCB. Mirá compra, venta y cuánto recibís por 100 dólares antes de comisiones (USDT/BOB).' : 'How many bolivianos is $100 worth? Compare Bolivia’s blue dollar rate (USDT/BOB) with the official BCB rate and check buy and sell quotes by platform.')
     : (es ? 'Referencia P2P USDT/BOB del dólar blue en Bolivia: consultá compra, venta, hora de lectura y metodología. No es cotización de efectivo.' : 'Bolivia blue dollar P2P USDT/BOB reference: see buy and sell rates, observation time, and methodology. Not a cash quote.');
   let answer = `${quoteDescription} ${es
     ? 'USDT se usa como referencia del USD. Se intentan actualizaciones periódicas y puede haber demoras. Consultá la metodología y el historial; la composición de fuentes de esta lectura no está confirmada aquí.'
@@ -118,8 +118,11 @@ export function buildDollarRateSearchCopy({ page = 'home', buy, sell, updatedAt,
       : (es ? 'Desglose de fuentes no disponible para este registro; no equivale a cero plataformas consultadas.' : 'Source breakdown unavailable for this record; this does not mean zero platforms were queried.');
     answer = `${quoteDescription} ${es ? 'USDT se usa como referencia del USD. Se intentan actualizaciones periódicas y puede haber demoras.' : 'USDT is used as a USD proxy. Updates are attempted periodically and may be delayed.'} ${evidence} ${es ? 'Consultá la metodología y el historial.' : 'See the methodology and history.'}`;
   }
-  if (page === 'home' && es && observedAt && !stale && Number.isFinite(now) && Date.parse(observedAt) <= now) {
-    answer = answer.replace(quote, `Dólar blue en Bolivia (P2P): comprás 1 USDT por Bs ${buyStr} y recibís Bs ${sellStr} al venderlo.`);
+  if (page === 'home' && observedAt && !stale && Number.isFinite(now) && Date.parse(observedAt) <= now) {
+    const firstLine = es
+      ? `En Bolivia, comprar 1 USDT cuesta Bs ${buyStr} y venderlo rinde Bs ${sellStr} antes de comisiones.`
+      : `In Bolivia, buying 1 USDT costs Bs ${buyStr} and selling it returns Bs ${sellStr} before fees.`;
+    answer = answer.replace(quote, firstLine);
   }
   return { title, description, analyticsTitle, answer, observation, observedAt, buyStr, sellStr, hasRates, isStale: stale, language: lang };
 }

@@ -5,7 +5,7 @@
 
 const comparisonPaths = require('../../shared/bolivianoPaths.cjs');
 const englishPages = new Set([
-  '/prensa', '/usdt-bolivia', '/binance-p2p-bolivia',
+  '/noticias', '/prensa', '/usdt-bolivia', '/binance-p2p-bolivia',
   '/que-es-dolar-blue', '/comparacion', '/bancos', '/cotiza-dolar-paralelo',
   '/comparar-qr-tarjeta', '/dolar-blue-santa-cruz', '/acerca-de', '/plataformas', '/comprar-dolares',
   '/', '/euro-a-boliviano', '/dolar-blue-hoy', '/bolivian-blue', '/calculadora',
@@ -19,12 +19,12 @@ const PAGES = [
   { path: '/estudios/remesas-mexico-bolivia.html', changefreq: 'yearly', priority: '0.7' },
   ...Object.values(study).map(path => ({ path, lastmod: '2026-12-27', changefreq: 'yearly', priority: '0.7' })),
   ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
-  { path: '/', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
+  { path: '/', lastmod: '2026-12-28', changefreq: 'hourly', priority: '1.0' },
   { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
   { path: '/efectivo-o-tarjeta-bolivia', lastmod: '2026-10-22', changefreq: 'daily', priority: '0.9' },
   { path: '/dolar-blue-hoy', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
   { path: '/bolivian-blue', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.95' },
-  { path: '/calculadora', changefreq: 'daily', priority: '0.9' },
+  { path: '/calculadora', lastmod: '2026-12-28', changefreq: 'daily', priority: '0.9' },
   { path: '/cuanto-esta-dolar-bolivia', changefreq: 'hourly', priority: '0.85' },
   { path: '/cotiza-dolar-paralelo', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.85' },
   { path: '/que-es-dolar-blue', lastmod: '2026-12-21', changefreq: 'weekly', priority: '0.85' },

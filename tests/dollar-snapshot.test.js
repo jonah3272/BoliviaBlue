@@ -115,10 +115,10 @@ test('calculator HTML shows both directions, original clock and dated BCB, inclu
       const res = await middleware(new Request('https://www.boliviablue.com/calculadora?lang=en', { headers: { accept: 'text/html' } }));
       const html = await res.text();
       assert.ok(html.includes(row.t));
-      assert.ok(html.includes('178.80 Bs'));
-      assert.ok(html.includes('83.33 USD'));
-      assert.ok(html.includes('BCB ' + row.official_observation.source_date));
-      assert.equal(html.includes('Older reading'), stale);
+      assert.equal(html.includes('178.80 Bs'), !stale);
+      assert.equal(html.includes('83.33 USD'), !stale);
+      assert.equal(html.includes('BCB ' + row.official_observation.source_date), !stale);
+      assert.equal(html.includes('data-calculator-delayed'), stale);
       assert.ok(!html.includes('</script>private'));
     }
   } finally { globalThis.fetch = previous; }

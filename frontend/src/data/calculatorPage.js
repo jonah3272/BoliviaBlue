@@ -9,11 +9,11 @@ export function getCalculatorPage(language = 'es') {
   const discovery = getContextualDiscovery(language);
   const local = (path) => path + (es ? '' : `${path.includes('?') ? '&' : '?'}lang=en`);
   const title = es
-    ? 'Dólares a bolivianos: calculadora USD/BOB | Bolivia Blue'
-    : 'Dollars to bolivianos: USD/BOB calculator | Bolivia Blue';
+    ? 'Dólares a bolivianos hoy | Calculadora blue y oficial'
+    : 'USD to BOB calculator | Bolivia blue and official rates';
   const description = es
-    ? '¿Cuántos bolivianos recibís por 15, 30 o 100 dólares? Convertí cualquier monto en USD o Bs y compará el dólar P2P con la referencia oficial del BCB.'
-    : 'How many bolivianos will you get for $15, $30 or $100? Convert USD to BOB or BOB to USD and compare Bolivia’s P2P and official rates.';
+    ? 'Convertí dólares a bolivianos o Bs a dólares. Mirá cuánto recibís por 19, 100 o 1.200 USD al cambio paralelo P2P y al oficial del BCB.'
+    : 'Convert US dollars to Bolivian bolivianos or BOB to USD. Compare what $100 buys at Bolivia’s blue rate (USDT) and the official BCB rate before fees.';
   const heading = es ? 'Calculadora de dólares a bolivianos' : 'Dollars to bolivianos calculator';
   const canonical = BASE + local(PATH);
   const presets = [
@@ -92,8 +92,8 @@ export function getCalculatorPage(language = 'es') {
     language: es ? 'es' : 'en', title, description, heading, canonical, presets, sections,
     realGuidance: discovery.calculatorReal,
     introduction: es
-      ? 'Ingresá cuánto querés convertir de dólares a bolivianos o de bolivianos a dólares. Elegí referencia P2P o tipo oficial y revisá qué tasa se aplica antes de comparar el resultado.'
-      : 'Enter how much you want to convert from dollars to bolivianos or from bolivianos to dollars. Choose the P2P reference or official rate and check which rate applies before comparing the result.',
+      ? 'Ingresá dólares o bolivianos. Compará cuánto recibís al cambio paralelo (USDT) y al oficial del BCB antes de comisiones.'
+      : 'Enter dollars or bolivianos to compare the blue rate (USDT) with the official BCB rate before fees.',
     presetsHeading: es ? 'Montos frecuentes para convertir' : 'Common amounts to convert',
     presetsNote: es
       ? 'Estos enlaces cargan el monto y la dirección con referencia P2P. Podés cambiar el monto o elegir Oficial después.'

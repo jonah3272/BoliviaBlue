@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { rateGuide } from '../data/rateGuides';
+import { RateGuideIntro } from '../components/RateGuideIntro';
+import { SITE_URL } from '../config/brand';
 import Header from '../components/Header';
 import PageMeta from '../components/PageMeta';
 import Navigation from '../components/Navigation';
@@ -42,6 +45,7 @@ function News() {
   const languageContext = useLanguage();
   const t = languageContext?.t || ((key) => key || '');
   const language = languageContext?.language || 'es';
+  const guide = rateGuide('/noticias', language);
   const [showOfficial, setShowOfficial] = useState(false);
   const [news, setNews] = useState([]);
   const [allNews, setAllNews] = useState([]); // Store all news for search
@@ -63,7 +67,8 @@ function News() {
     "description": language === 'es'
       ? "Últimas noticias financieras y económicas de Bolivia relacionadas con el tipo de cambio del dólar blue"
       : "Latest financial and economic news from Bolivia related to the blue dollar exchange rate",
-    "url": "https://boliviablue.com/noticias",
+    "url": SITE_URL + '/noticias' + (language === 'en' ? '?lang=en' : ''),
+    "inLanguage": language === 'en' ? 'en-US' : 'es-BO',
     "mainEntity": {
       "@type": "ItemList",
       "itemListElement": news.slice(0, 10).map((article, index) => ({
@@ -73,7 +78,7 @@ function News() {
           "@type": "NewsArticle",
           "headline": article.title,
           "description": article.summary || article.title,
-          "url": `https://boliviablue.com${newsArticlePath(article)}`,
+          "url": `${SITE_URL}${newsArticlePath(article)}`,
           "datePublished": article.published_at_iso,
           "publisher": {
             "@type": "Organization",
@@ -155,12 +160,8 @@ function News() {
   return (
     <div className="min-h-screen bg-brand-bg dark:bg-gray-900 transition-colors">
       <PageMeta
-        title={language === 'es' 
-          ? "Noticias Dólar Blue Bolivia | Actualizado Cada 5 Min | Análisis IA"
-          : "Bolivia Blue Dollar News | Updated Every 5 Min | AI Analysis"}
-        description={language === 'es'
-          ? "Últimas noticias financieras y económicas de Bolivia relacionadas con el tipo de cambio del dólar blue. Actualizado cada 5 minutos. Análisis de sentimiento con IA. Gratis."
-          : "Latest financial and economic news from Bolivia related to the blue dollar exchange rate. Updated every 5 minutes. AI sentiment analysis. Free."}
+        title={guide.title}
+        description={guide.description}
         keywords={language === 'es'
           ? "noticias bolivia, noticias económicas bolivia, noticias dólar blue, economía bolivia, noticias tipo cambio bolivia, noticias mercado cambiario bolivia, análisis sentimiento dólar bolivia, noticias financieras bolivia, mejor fuente noticias bolivia"
           : "bolivia news, economic news bolivia, blue dollar news, bolivia economy, bolivia exchange rate news, bolivia currency market news, bolivia dollar sentiment analysis, bolivia financial news, best bolivia news source"}
@@ -189,13 +190,9 @@ function News() {
               {language === 'es' ? 'Actualizado cada 5 minutos' : 'Updated every 5 minutes'}
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-              {language === 'es' ? 'Noticias del Mercado Cambiario' : 'Currency Market News'}
+              {guide.heading}
             </h1>
-            <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              {language === 'es' 
-                ? 'Análisis con IA del sentimiento de noticias económicas y su impacto en el dólar blue. Mantente informado sobre lo que mueve el mercado.' 
-                : 'AI-powered sentiment analysis of economic news and its impact on the blue dollar. Stay informed about what moves the market.'}
-            </p>
+            <RateGuideIntro guide={guide} />
           </div>
           
           {/* Quick Stats - Improved Design */}
@@ -499,4 +496,3 @@ function News() {
 }
 
 export default News;
-

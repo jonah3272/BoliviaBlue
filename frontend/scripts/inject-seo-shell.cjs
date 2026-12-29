@@ -416,7 +416,7 @@ const ROUTES = {
     shell: `
 <main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="bolivian-blue">
   <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Bolivian Blue – Tipo de Cambio Dólar Blue Bolivia</h1>
+    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Cómo leer la cotización de Bolivian Blue</h1>
     <p class="text-base text-gray-600 max-w-2xl mx-auto">Bolivian Blue hoy: compra <span data-live-buy>—</span> · venta <span data-live-sell>—</span> Bs por USD. Lectura: <time data-live-when datetime="">—</time> (hora de Bolivia). Referencia P2P, no cotización de efectivo. Se intentan actualizaciones periódicas y puede haber demoras.</p>
     <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Related links">
       <a href="/" class="text-blue-600 font-medium">Inicio</a>
@@ -426,7 +426,7 @@ const ROUTES = {
     </nav>
   </div>
 </main>`.replace(/\n/g, '').trim(),
-    getJsonLd: () => buildStaticJsonLd('/bolivian-blue', 'Bolivian Blue', 'Bolivian Blue – Tipo de Cambio Dólar Blue Bolivia', 'Bolivian Blue: referencia P2P USDT/BOB del dólar paralelo en Bolivia, no cotización de efectivo.', [])
+    getJsonLd: () => buildStaticJsonLd('/bolivian-blue', 'Bolivian Blue', 'Cómo leer la cotización de Bolivian Blue', 'Bolivian Blue: referencia P2P USDT/BOB del dólar paralelo en Bolivia, no cotización de efectivo.', [])
   },
   '/que-es-dolar-blue': {
     title: '¿Qué es el dólar blue en Bolivia? Guía y referencia P2P',
@@ -547,31 +547,6 @@ const ROUTES = {
       'Blog',
       'Guías y Análisis',
       'Consulta guías, análisis y explicaciones sobre el dólar blue, el tipo de cambio y el mercado cambiario en Bolivia.',
-      []
-    )
-  },
-  '/noticias': {
-    title: 'Noticias del Dólar y Tipo de Cambio en Bolivia',
-    description: 'Consulta noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.',
-    canonical: BASE_URL + '/noticias',
-    shell: `
-<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="noticias">
-  <div class="text-center space-y-4 mb-8">
-    <h1 class="text-3xl sm:text-5xl font-bold text-gray-900">Noticias del Dólar en Bolivia</h1>
-    <p class="text-base text-gray-600 max-w-2xl mx-auto">Noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.</p>
-    <nav class="flex flex-wrap justify-center gap-3 mt-4" aria-label="Enlaces relacionados">
-      <a href="/" class="text-blue-600 font-medium">Inicio</a>
-      <a href="/blog" class="text-blue-600 font-medium">Blog</a>
-      <a href="/comparacion" class="text-blue-600 font-medium">Comparación</a>
-      <a href="/datos-historicos" class="text-blue-600 font-medium">Datos históricos</a>
-    </nav>
-  </div>
-</main>`.replace(/\n/g, '').trim(),
-    getJsonLd: () => buildStaticJsonLd(
-      '/noticias',
-      'Noticias',
-      'Noticias del Dólar en Bolivia',
-      'Consulta noticias y actualizaciones sobre el dólar, el tipo de cambio y el mercado cambiario en Bolivia.',
       []
     )
   },
@@ -956,7 +931,6 @@ async function main() {
     '/preguntas-frecuentes',
     '/comparacion',
     '/blog',
-    '/noticias',
     '/euro-a-boliviano',
     '/real-a-boliviano',
     '/peso-a-boliviano',

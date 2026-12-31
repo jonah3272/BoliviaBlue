@@ -1,4 +1,5 @@
 import { qrFunding } from '../frontend/src/data/qrFunding.js';
+import { travelGuideTeaserCopy } from '../frontend/src/config/travelGuide.js';
 import { qrCardPage, QR_CARD_PATH } from '../frontend/src/data/qrCardPage.js';
 import { santaCruzPage, SANTA_CRUZ_PATH, SANTA_CRUZ_PROVIDERS } from '../frontend/src/data/santaCruzExchange.js';
 const BASE = 'https://www.boliviablue.com';
@@ -25,6 +26,7 @@ function shell(html, path, search, page, body) {
 export function renderQrCardHtml(html, search='') {
   const en=new URLSearchParams(search).get('lang')==='en', page=qrCardPage(en?'en':'es');
   const guide = qrFunding(en ? 'en' : 'es');
+  const travel = travelGuideTeaserCopy(en ? 'en' : 'es');
   const funding = `<details id="pay-qr" class="scroll-mt-24 space-y-4 rounded-xl border border-sky-300 p-4">
     <summary class="cursor-pointer text-lg font-bold">${esc(guide.title)}</summary>
     <p>${esc(guide.intro)}</p><h2>${esc(guide.question)}</h2>
@@ -33,7 +35,7 @@ export function renderQrCardHtml(html, search='') {
     <p>${esc(guide.note)}</p><nav class="flex flex-wrap gap-3 underline">${guide.sources.map(([label, href]) =>
       `<a href="${esc(href)}">${esc(label)}</a>`).join('')}</nav>
   </details>`;
-  const body=`${funding}<section class="rounded-2xl border border-sky-200 p-6"><h2 class="text-xl font-bold">${en?'How to compare QR and card':'Cómo comparar QR y tarjeta'}</h2><ol class="list-decimal pl-5 space-y-3">${page.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><noscript><p>${en?'Enable JavaScript to enter rates and calculate both totals.':'Activá JavaScript para ingresar las tasas y calcular ambos totales.'}</p></noscript></section><p>${esc(page.note)}</p><nav class="flex flex-wrap gap-4"><a href="/efectivo-o-tarjeta-bolivia${en?'?lang=en':''}">${en?'Cash vs. card':'Efectivo vs. tarjeta'}</a><a href="/dolar-blue-santa-cruz${en?'?lang=en':''}">${en?'Santa Cruz cash quotes':'Cotizar efectivo en Santa Cruz'}</a></nav>`;
+  const body=`${funding}<section class="rounded-2xl border border-sky-200 p-6"><h2 class="text-xl font-bold">${en?'How to compare QR and card':'Cómo comparar QR y tarjeta'}</h2><ol class="list-decimal pl-5 space-y-3">${page.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><noscript><p>${en?'Enable JavaScript to enter rates and calculate both totals.':'Activá JavaScript para ingresar las tasas y calcular ambos totales.'}</p></noscript></section><p>${esc(page.note)}</p><nav class="flex flex-wrap gap-4"><a href="/efectivo-o-tarjeta-bolivia${en?'?lang=en':''}">${en?'Cash vs. card':'Efectivo vs. tarjeta'}</a><a href="/dolar-blue-santa-cruz${en?'?lang=en':''}">${en?'Santa Cruz cash quotes':'Cotizar efectivo en Santa Cruz'}</a><a href="${esc(travel.href)}">${esc(travel.label)}</a></nav>`;
   return shell(html,QR_CARD_PATH,search,page,body);
 }
 export function renderSantaCruzHtml(html, search='') {

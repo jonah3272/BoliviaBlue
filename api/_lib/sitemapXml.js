@@ -15,12 +15,15 @@ const BASE = 'https://www.boliviablue.com';
 // Set lastmod only for a verified significant edit; ordinary deploys must not bump it.
 // The methodology gained a reproducible source-composition example on 2026-10-10.
 const study = { es: '/estudios/dolar-paralelo-bolivia-diciembre-2026.html', en: '/research/bolivia-blue-dollar-december-2026.html' };
+// PR #79 (merged 2026-12-29) added the bilingual QR payment instructions,
+// funding choices and discovery links on the home, QR and traveler guides.
+const QR_GUIDE_REVISED = '2026-12-29';
 const PAGES = [
   { path: '/estudios/remesas-mexico-bolivia.html', changefreq: 'yearly', priority: '0.7' },
   ...Object.values(study).map(path => ({ path, lastmod: '2026-12-27', changefreq: 'yearly', priority: '0.7' })),
   ...Object.values(comparisonPaths).map(path => ({ path, lastmod: '2026-12-14', changefreq: 'hourly', priority: '0.9' })),
-  { path: '/', lastmod: '2026-12-28', changefreq: 'hourly', priority: '1.0' },
-  { path: '/comparar-qr-tarjeta', lastmod: '2026-10-22', changefreq: 'monthly', priority: '0.9' },
+  { path: '/', lastmod: QR_GUIDE_REVISED, changefreq: 'hourly', priority: '1.0' },
+  { path: '/comparar-qr-tarjeta', lastmod: QR_GUIDE_REVISED, changefreq: 'monthly', priority: '0.9' },
   { path: '/efectivo-o-tarjeta-bolivia', lastmod: '2026-10-22', changefreq: 'daily', priority: '0.9' },
   { path: '/dolar-blue-hoy', lastmod: '2026-12-21', changefreq: 'hourly', priority: '1.0' },
   { path: '/bolivian-blue', lastmod: '2026-12-21', changefreq: 'hourly', priority: '0.95' },
@@ -51,8 +54,8 @@ const PAGES = [
   { path: '/api-docs', changefreq: 'monthly', priority: '0.75' },
   { path: '/widget', changefreq: 'monthly', priority: '0.9' },
   { path: '/prensa', changefreq: 'monthly', priority: '0.9' },
-  { path: '/guia-dinero-bolivia', changefreq: 'weekly', priority: '0.9' },
-  { path: '/bolivia-money-guide', changefreq: 'weekly', priority: '0.9' },
+  { path: '/guia-dinero-bolivia', lastmod: QR_GUIDE_REVISED, changefreq: 'weekly', priority: '0.9' },
+  { path: '/bolivia-money-guide', lastmod: QR_GUIDE_REVISED, changefreq: 'weekly', priority: '0.9' },
   { path: '/publicitar', changefreq: 'monthly', priority: '0.85' },
   { path: '/acerca-de', changefreq: 'monthly', priority: '0.85' },
   { path: '/contacto', changefreq: 'monthly', priority: '0.65' },

@@ -1,4 +1,5 @@
 import { cashLink } from '../frontend/src/data/cashQuote.js';
+import { travelGuideTeaserCopy } from '../frontend/src/config/travelGuide.js';
 import { marketExamples } from '../frontend/src/utils/marketExamples.js';
 import { homeExchange } from '../frontend/src/utils/homeExchange.js';
 import { estimateSale } from '../frontend/src/utils/estimateSale.js';
@@ -163,8 +164,13 @@ export function renderDollarRateHtml(html, path, rates = null, language = 'es', 
     </div></div>
   </section>`;
 
+  // Keep the existing React traveler teaser discoverable before JavaScript runs.
+  const travel = travelGuideTeaserCopy(model.language);
+  const travelerCash = cashLink(model.language);
+  const travelerTeaser = `<aside data-travel-guide-teaser class="mt-6 max-w-2xl mx-auto rounded-2xl border border-gray-200 px-5 py-4 text-center"><p class="text-xs font-semibold text-gray-500">${escape(travel.eyebrow)}</p><h2 class="mt-1 text-lg font-semibold text-gray-900">${escape(travel.heading)}</h2><p class="mt-1 text-sm text-gray-600">${escape(travel.description)}</p><a href="${escape(travel.href)}" class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">${escape(travel.label)}</a><a href="${escape(travelerCash.href)}" class="mt-3 block text-sm text-sky-700 underline">${escape(travelerCash.label)}</a></aside>`;
+
   const shell = path === '/'
-    ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${nav}${exampleTable}${readingGuide}</main>`
+    ? `<main class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-5 sm:py-8 md:py-6 space-y-6 sm:space-y-8 md:space-y-10" data-seo-shell="${es ? 'home' : 'english'}">${homeHero}<div class="bb-evidence">${sourceComparison}<div class="my-4 flex flex-wrap justify-center gap-4 text-sm text-blue-700 underline">${reportLinks(language).map(([href,label]) => `<a href="${escape(href)}">${escape(label)}</a>`).join('')}</div></div>${cashCardLink}<aside class="max-w-3xl mx-auto rounded-xl border border-sky-200 p-4"><h2 class="font-semibold">${es?'¿Pagar con QR o tarjeta?':'Pay by QR or card?'}</h2><p>${es?'Compará la cotización de tu app y todas las comisiones para la misma compra.':'Compare your app quote and all fees for the same purchase.'}</p><a href="${homeHref('/comparar-qr-tarjeta')}" class="text-sky-700 underline">${es?'Comparar QR y tarjeta':'Compare QR and card'} →</a></aside>${travelerTeaser}${nav}${exampleTable}${readingGuide}</main>`
     : `<main class="max-w-7xl mx-auto px-4 py-8" data-seo-shell="${es ? DOLLAR_SEARCH_PAGES[path] : 'english'}"><div class="text-center space-y-4 mb-8"><h1 ${headingAttributes}>${['/bolivian-blue', '/dolar-blue-hoy', '/cotiza-dolar-paralelo'].includes(path) ? HEADINGS[path][model.language] : es ? HEADINGS[path].es : escape(model.title)}</h1><p class="text-base text-gray-600 max-w-3xl mx-auto" data-dollar-rate-answer>${escape(model.answer)}</p>${conversion}${comparison}${guideActions}${nav}</div>${summaryHtml}${sourceComparison}${readingGuide}</main>`;
   out = out.replace(mainPattern, () => shell);
   out = out.replace(/<script\b[^>]*id=["']home-market-summary-data["'][^>]*>[\s\S]*?<\/script>/gi, '');

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import middleware, { config } from '../middleware.js';
 import { DATA_DOCUMENTATION_PATHS, getDataDocumentationPage, PUBLIC_HISTORY_CSV, PUBLIC_HISTORY_JSON } from '../frontend/src/data/dataDocumentation.js';
 import { dataDocumentationPageForSearch, renderDataDocumentationHtml } from '../seo/dataDocumentationSeo.js';
+import { historicalEvidenceSample, HISTORICAL_EVIDENCE_SAMPLE } from '../frontend/src/data/historicalEvidenceSample.js';
 import { languageForLocation } from '../frontend/src/utils/pageLocale.js';
 
 const template = readFileSync(new URL('../frontend/index.html', import.meta.url), 'utf8');
@@ -62,17 +63,51 @@ describe('shared initial methodology and history documentation', () => {
       assertPage(html, page);
       const text = decode(main(html));
       for (const value of [page.historyIntroduction, page.initialDataNotice, page.copy.datasetDescription, page.copy.chartDescription, page.copy.recordsDescription, page.copy.downloadsDescription, page.copy.publicRangeDescription, page.methodology.provenanceDescription, page.methodology.coverageDescription, page.methodology.citation]) assert.ok(text.includes(value), value);
-      assert.doesNotMatch(html, /<table|<time|dateModified|datePublished|temporalCoverage|updateFrequency|ExchangeRateSpecification|12\.34|12\.56|fixture|50,000|50\.000|No data for this period/);
+      const sample = html.match(/<section id="historical-evidence-sample"[\s\S]*?<\/section>/)?.[0];
+      assert.ok(sample, 'The fixed dated evidence is visible in initial HTML');
+      assert.doesNotMatch(html.replace(sample, ''), /<table|<time|dateModified|datePublished|temporalCoverage|updateFrequency|ExchangeRateSpecification|12\.34|12\.56|fixture|50,000|50\.000|No data for this period/);
       assert.equal(schemas(html).some((schema) => schema['@type'] === 'FAQPage'), false);
       assert.deepEqual(page.datasetSchema.distribution.map((d) => d.contentUrl), [PUBLIC_HISTORY_CSV, PUBLIC_HISTORY_JSON]);
       assert.ok(tags(main(html), 'a').some((a) => a.href === page.local('/contacto#data-request')));
     }
   });
+  it('publishes exactly seven dated source-linked evidence rows in both locales, never live prices', () => {
+    assert.deepEqual(HISTORICAL_EVIDENCE_SAMPLE.map(row => row.date), Array.from({ length: 7 }, (_, i) => '2026-12-' + (17 + i)));
+    assert.equal(HISTORICAL_EVIDENCE_SAMPLE.reduce((sum, row) => sum + row.eligible, 0), 6892);
+    assert.deepEqual(HISTORICAL_EVIDENCE_SAMPLE.map(({buy, sell}) => [buy, sell]), [[11.89,11.84],[11.9,11.84],[11.925,11.87],[11.92,11.86],[11.87,11.81],[11.83,11.785],[11.81,11.75]]);
+    for (const language of ['es', 'en']) {
+      const sample = historicalEvidenceSample(language);
+      const html = renderDataDocumentationHtml(template, '/datos-historicos', '?lang=' + language);
+      const section = html.match(/<section id="historical-evidence-sample"[\s\S]*?<\/section>/)[0];
+      assert.ok(section.includes(sample.heading) && section.includes(sample.caption) && section.includes(sample.limitations));
+      assert.equal(tags(section, 'table').length, 1);
+      assert.equal(tags(section, 'time').length, 7);
+      assert.equal(tags(section, 'tr').length, 8);
+      assert.equal(tags(section, 'td').length, 21);
+      for (const row of sample.rows) {
+        assert.match(row.sha256, /^[a-f0-9]{64}$/);
+        const evidenceRow = [...section.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].find(match => match[0].includes(row.sha256))[0];
+        assert.ok(evidenceRow.includes(row.href) && evidenceRow.includes(row.date));
+        const values = [...evidenceRow.matchAll(/<td\b[^>]*>([^<]*)<\/td>/g)].map(match => match[1]);
+        assert.deepEqual(values, [row.buyText, row.sellText, row.eligibleText]);
+      }
+      assert.ok(tags(section, 'a').some(a => a.href === sample.archiveHref));
+      assert.doesNotMatch(renderDataDocumentationHtml(template, '/fuente-de-datos', '?lang=' + language), /id="historical-evidence-sample"/);
+    }
+    const component = readFileSync(new URL('../frontend/src/components/HistoricalEvidenceSample.jsx', import.meta.url), 'utf8');
+    assert.ok(component.includes('historicalEvidenceSample(language)'));
+    assert.match(readFileSync(new URL('../frontend/src/pages/DatosHistoricos.jsx', import.meta.url), 'utf8'), /<HistoricalEvidenceSample language=\{language\} \/>/);
+  });
   it('retains English on internal links and leaves exact public export query contracts untouched', () => {
     for (const path of DATA_DOCUMENTATION_PATHS) for (const language of ['es', 'en']) {
       const page = getDataDocumentationPage(path, language);
       const html = renderDataDocumentationHtml(template, path, `?lang=${language}&range=all&utm_source=arbitrary`);
-      for (const a of tags(main(html), 'a').filter((a) => a.href.startsWith('/') && !a.href.startsWith('/data/examples/'))) assert.equal(new URL(a.href, 'https://www.boliviablue.com').searchParams.get('lang'), language === 'en' ? 'en' : null);
+      for (const a of tags(main(html), 'a').filter((a) => a.href.startsWith('/') && !a.href.startsWith('/data/examples/'))) {
+        // The fixed December study has dedicated language-specific paths; it is not a query-locale page.
+        if (a.href === '/research/bolivia-blue-dollar-december-2026.html') assert.equal(language, 'en');
+        else if (a.href === '/estudios/dolar-paralelo-bolivia-diciembre-2026.html') assert.equal(language, 'es');
+        else assert.equal(new URL(a.href, 'https://www.boliviablue.com').searchParams.get('lang'), language === 'en' ? 'en' : null);
+      }
       const exports = tags(main(html), 'a').filter((a) => a.href.includes('/api/historical-data.'));
       assert.deepEqual(exports.map((a) => a.href), [PUBLIC_HISTORY_CSV, PUBLIC_HISTORY_JSON]);
       assert.equal(identity(html, 'link', 'rel', 'canonical')[0].href, page.canonical);

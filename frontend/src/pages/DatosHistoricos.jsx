@@ -1,4 +1,5 @@
 import ReportLinks from '../components/ReportLinks';
+import HistoricalEvidenceSample from '../components/HistoricalEvidenceSample';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { getDataDocumentationPage } from '../data/dataDocumentation';
 import { getContextualDiscovery } from '../data/contextualDiscovery';
@@ -757,6 +758,8 @@ function DatosHistoricos() {
             </p>
           </div>
         </section>
+
+        <HistoricalEvidenceSample language={language} />
 
         <section id="citar" className="rounded-xl border border-blue-200 bg-blue-50 p-6 dark:border-blue-800 dark:bg-blue-900/20">
           <h2 className="mb-3 text-xl font-bold text-gray-900 dark:text-white">{page.methodology.citeHeading}</h2>

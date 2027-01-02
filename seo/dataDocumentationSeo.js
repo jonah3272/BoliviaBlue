@@ -1,4 +1,5 @@
 import { reportLinks } from '../frontend/src/data/reportLinks.js';
+import { historicalEvidenceSample } from '../frontend/src/data/historicalEvidenceSample.js';
 import { getDataDocumentationPage, PUBLIC_HISTORY_CSV, PUBLIC_HISTORY_JSON } from '../frontend/src/data/dataDocumentation.js';
 import { getSourceCompositionExample } from '../frontend/src/data/sourceCompositionExample.js';
 import { getDataInquiry } from '../frontend/src/data/dataInquiry.js';
@@ -63,6 +64,16 @@ function sourceContent(page) {
     + nav([[local('/contacto'), c.contactLabel], [local('/datos-historicos'), c.historyLabel], [local('/api-docs'), c.apiLabel]]);
 }
 
+export function renderHistoricalEvidenceSample(language) {
+  const sample = historicalEvidenceSample(language);
+  return `<section id="historical-evidence-sample" aria-labelledby="historical-evidence-heading" class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 space-y-4 dark:border-gray-700 dark:bg-gray-800">
+<h2 id="historical-evidence-heading" class="text-xl font-bold">${esc(sample.heading)}</h2>${paragraph(sample.introduction)}
+<div class="overflow-x-auto" role="region" aria-label="${esc(sample.caption)}" tabindex="0"><table class="w-full text-sm text-left"><caption class="text-left pb-3 text-gray-600 dark:text-gray-400">${esc(sample.caption)}</caption>
+<thead><tr class="border-b border-gray-300 dark:border-gray-600">${[sample.dateLabel, sample.buyLabel, sample.sellLabel, sample.samplesLabel].map(label => `<th scope="col" class="p-2">${esc(label)}</th>`).join('')}</tr></thead>
+<tbody>${sample.rows.map(row => `<tr data-edition-sha256="${esc(row.sha256)}" class="border-b border-gray-200 dark:border-gray-700"><th scope="row" class="p-2 whitespace-nowrap"><a class="text-blue-600 dark:text-blue-400 underline" href="${esc(row.href)}"><time datetime="${esc(row.date)}">${esc(row.date)}</time></a></th>${[row.buyText, row.sellText, row.eligibleText].map(value => `<td class="p-2 tabular-nums">${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="text-sm text-gray-600 dark:text-gray-400">${esc(sample.limitations)}</p>${link(sample.archiveHref, sample.archiveLabel)}</section>`;
+}
+
 function historyContent(page) {
   const { copy: c, methodology: m, local } = page;
   const inquiry = getDataInquiry(page.language);
@@ -70,10 +81,11 @@ function historyContent(page) {
     + section('historical-chart-heading', c.chartHeading, paragraph(page.initialDataNotice) + paragraph(c.chartDescription))
     + section('', c.recordsHeading, paragraph(c.recordsDescription) + paragraph(c.tableCsvDescription))
     + section('descargas', c.downloadsHeading, paragraph(c.downloadsDescription) + paragraph(c.noSignup) + paragraph(c.publicRangeDescription) + nav([[PUBLIC_HISTORY_CSV, 'CSV'], [PUBLIC_HISTORY_JSON, 'JSON']]) + paragraph(c.teamsDescription) + paragraph(inquiry.limitation) + nav([[local('/api-docs'), 'API'], [inquiry.href, c.extendedAccessLabel]]))
+    + renderHistoricalEvidenceSample(page.language)
     + citation(page);
 }
 
-/** Editorial content only: no history/rate/backend calls. Methodology includes a fixed, dated case study. */
+/** Editorial content only: no history/rate/backend calls. Includes fixed, dated evidence samples. */
 export function renderDataDocumentationHtml(html, path, search = '') {
   const rootPattern = /(<div id="root">)[\s\S]*?(<\/div>\s*(?:<script|<\/body>))/;
   if (!/<html\b/i.test(html) || !/<\/head>/i.test(html) || !rootPattern.test(html)) throw new Error('Documentation shell is invalid');
